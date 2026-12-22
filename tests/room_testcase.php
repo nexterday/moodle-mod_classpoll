@@ -56,8 +56,12 @@ abstract class room_testcase extends \core_external\tests\externallib_testcase {
         $poll = $generator->create_module('classpoll', ['course' => $course->id] + $settings);
         $this->teacher = $generator->create_and_enrol($course, 'editingteacher');
         $this->students = [];
-        for ($i = 0; $i < 3; $i++) {
-            $this->students[] = $generator->create_and_enrol($course, 'student');
+        // Random names of the generator can be the same for two students.
+        foreach (['Ada' => 'Berg', 'Ebru' => 'Çelik', '伟' => '陈'] as $firstname => $lastname) {
+            $this->students[] = $generator->create_and_enrol($course, 'student', [
+                'firstname' => $firstname,
+                'lastname' => $lastname,
+            ]);
         }
         $this->room = room::from_id((int) $poll->id);
         $this->manager = new session_manager($this->room);

@@ -6,10 +6,10 @@ Feature: Tools for the lecture
 
   Background:
     Given the following "users" exist:
-      | username | firstname | lastname |
-      | teacher  | Tina      | Teacher  |
-      | student  | Sam       | Student  |
-      | other    | Olga      | Other    |
+      | username | firstname | lastname | password           |
+      | teacher  | Tina      | Teacher  | teacher            |
+      | student  | Sam       | Student  | student            |
+      | other    | Olga      | Other    | Kelp-quartz-71-fen |
     And the following "courses" exist:
       | fullname | shortname |
       | Biology  | BIO       |
@@ -108,8 +108,9 @@ Feature: Tools for the lecture
     And the "[id^=clp-responder]" "css_element" should meet accessibility standards with "best-practice" extra tests
     And I visit "/mod/classpoll/respond.php?code=K7QX"
     And I click on "Log in" "link" in the "[data-region=clp-welcome]" "css_element"
+    # Chrome covers the page with a warning after a login with a password that is known from a data leak.
     And I set the field "Username" to "other"
-    And I set the field "Password" to "other"
+    And I set the field "Password" to "Kelp-quartz-71-fen"
     And I press "Log in"
     And I should see "Open day"
     And I click on "No" "button" in the "[id^=clp-responder]" "css_element"

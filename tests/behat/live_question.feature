@@ -62,11 +62,18 @@ Feature: Ask a question in class
     And the focused element is "Question (leave empty if it is on your slide)" "field"
 
   Scenario: Join with a PIN
-    Given I visit "/mod/classpoll/join.php"
+    # Chrome covers the page with a warning after a login with a password that is known from a data leak.
+    Given the following "users" exist:
+      | username | firstname | lastname | password           |
+      | pia      | Pia       | Pin      | Kelp-quartz-71-fen |
+    And the following "course enrolments" exist:
+      | user | course | role    |
+      | pia  | BIO    | student |
+    And I visit "/mod/classpoll/join.php"
     And I set the field "Enter the PIN shown on the projector" to "k7qx"
     When I press "Join"
-    And I set the field "Username" to "student"
-    And I set the field "Password" to "student"
+    And I set the field "Username" to "pia"
+    And I set the field "Password" to "Kelp-quartz-71-fen"
     And I press "Log in"
     Then I should see "Waiting for the next question"
     And I should see "Back to the course"
