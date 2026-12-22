@@ -6,9 +6,9 @@ Feature: Ask a question in class
 
   Background:
     Given the following "users" exist:
-      | username | firstname | lastname |
-      | teacher  | Tina      | Teacher  |
-      | student  | Sam       | Student  |
+      | username | firstname | lastname | password           |
+      | teacher  | Tina      | Teacher  | teacher            |
+      | student  | Sam       | Student  | Kelp-quartz-71-fen |
     And the following "courses" exist:
       | fullname | shortname |
       | Biology  | BIO       |
@@ -65,8 +65,9 @@ Feature: Ask a question in class
     Given I visit "/mod/classpoll/join.php"
     And I set the field "Enter the PIN shown on the projector" to "k7qx"
     When I press "Join"
+    # Chrome covers the page with a warning after a login with a password that is known from a data leak.
     And I set the field "Username" to "student"
-    And I set the field "Password" to "student"
+    And I set the field "Password" to "Kelp-quartz-71-fen"
     And I press "Log in"
     Then I should see "Waiting for the next question"
     And I should see "Back to the course"
