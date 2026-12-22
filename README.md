@@ -7,11 +7,11 @@ short PIN and answer on their phones. Everything runs on your own Moodle server.
 
 This is a hobby project, built and maintained in spare time. Support and fixes come as time allows.
 
-![Projector console with the results of a second round](docs/screenshots/console.png)
+![Projector with the question, the results and the QR code to join](docs/screenshots/console.png)
 
 | Answer on the phone | Questions about a picture |
 | --- | --- |
-| ![Answer screen on a phone](docs/screenshots/phone.png) | ![Heat map with correct areas](docs/screenshots/picture.png) |
+| ![Answer screen on a phone](docs/screenshots/phone.png) | ![Heat map of the places students marked in a picture](docs/screenshots/picture.png) |
 
 ## What it does
 
@@ -178,7 +178,7 @@ a grade for correct answers do not get it.
 
 ## Analytics and export
 
-![Results of the questions of a room](docs/screenshots/analytics.png)
+![Results of a question](docs/screenshots/analytics.png)
 
 Open the room and choose **Analytics**. The page can show names of students, so don't open it while the projector is on.
 
