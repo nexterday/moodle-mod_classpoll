@@ -57,7 +57,7 @@ final class get_results extends external_api {
         $room = room::from_id($pollid);
         self::validate_context($room->context);
         require_capability('mod/classpoll:control', $room->context);
-        return results::current($pollid);
+        return results::current($room);
     }
 
     /**
@@ -92,6 +92,10 @@ final class get_results extends external_api {
             ]), 'Words of a word cloud'),
             'texts' => new external_multiple_structure(new external_value(PARAM_RAW, 'Answer, plain text'), 'Open answers'),
             'note' => new external_value(PARAM_RAW, 'Statistics, plain text'),
+            'discussing' => new external_value(PARAM_BOOL, 'Whether the class is discussing before the next round'),
+            'seconds' => new external_value(PARAM_INT, 'Seconds left to discuss'),
+            'lost' => new external_value(PARAM_INT, 'Students who said in the last minutes that they are lost'),
+            'recap' => new external_value(PARAM_BOOL, 'Whether these are enough to call for a recap'),
         ]);
     }
 }

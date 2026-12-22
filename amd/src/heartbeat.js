@@ -63,6 +63,18 @@ export default class Heartbeat {
     }
 
     /**
+     * Change the pause. It applies at once.
+     *
+     * @param {Number} pause Milliseconds between two requests.
+     */
+    setPause(pause) {
+        if (this.pause !== pause) {
+            this.pause = pause;
+            this.plan();
+        }
+    }
+
+    /**
      * Stop until the next start.
      */
     stop() {

@@ -33,11 +33,22 @@ final class results {
     /**
      * Results of the running session of a room.
      *
-     * @param int $pollid Room.
-     * @return array See {@see self::for_session()}.
+     * @param room $room Room.
+     * @return array See {@see self::for_room()}.
      */
-    public static function current(int $pollid): array {
-        return self::for_session(session_manager::find_active($pollid));
+    public static function current(room $room): array {
+        return self::for_room($room, session_manager::find_active($room->id()));
+    }
+
+    /**
+     * Results of a session together with what is known about the room.
+     *
+     * @param room $room Room.
+     * @param \stdClass|null $session Session of the room, null if no question was asked.
+     * @return array See {@see self::for_session()} and {@see confusion::summary()}.
+     */
+    public static function for_room(room $room, ?\stdClass $session): array {
+        return self::for_session($session) + (new confusion($room))->summary();
     }
 
     /**
@@ -46,6 +57,7 @@ final class results {
      * @param \stdClass|null $session Record of classpoll_sessions, null if no question was asked.
      * @return array Keys:
      *     - status, sessionid, questionid, qtype, round, revealed, prompt and total, the number of answers in this round,
+     *     - discussing and seconds: whether the class is discussing, and how long it still may,
      *     - solvable: whether the question has a correct answer,
      *     - solution: the correct answer, empty until it may be shown,
      *     - bars: each with key, label, count, percent, previous (percentage of the round before, -1 in the first round) and
@@ -59,7 +71,7 @@ final class results {
         if (!$session) {
             return [
                 'status' => 'waiting', 'sessionid' => 0, 'questionid' => 0, 'qtype' => '', 'round' => 0, 'revealed' => false,
-                'solvable' => false, 'solution' => '', 'prompt' => '', 'total' => 0,
+                'solvable' => false, 'solution' => '', 'prompt' => '', 'total' => 0, 'discussing' => false, 'seconds' => 0,
             ] + $nothing;
         }
         $question = question::find((int) $session->questionid);
@@ -80,6 +92,8 @@ final class results {
             'solution' => $solved ? $type->solution() : '',
             'prompt' => $question->prompt,
             'total' => array_sum($now),
+            'discussing' => (bool) $session->timediscussion,
+            'seconds' => max(0, $session->timediscussion - \core\di::get(\core\clock::class)->time()),
         ];
         if ($type->shows_texts()) {
             $results['texts'] = self::texts($session);

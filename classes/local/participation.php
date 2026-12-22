@@ -138,7 +138,7 @@ final class participation {
     }
 
     /**
-     * Users who answered a session.
+     * Users who answered a session. Visitors are not among them.
      *
      * @param room $room Room.
      * @param \stdClass $session Session.
@@ -147,7 +147,7 @@ final class participation {
     private static function voters(room $room, \stdClass $session): array {
         global $DB;
         if (!$session->anonymous) {
-            $sql = 'SELECT DISTINCT userid FROM {classpoll_responses} WHERE sessionid = ? ORDER BY userid';
+            $sql = 'SELECT DISTINCT userid FROM {classpoll_responses} WHERE sessionid = ? AND userid > 0 ORDER BY userid';
             return array_map('intval', $DB->get_fieldset_sql($sql, [$session->id]));
         }
         $keys = $DB->get_fieldset_sql('SELECT DISTINCT voterkey FROM {classpoll_responses} WHERE sessionid = ?', [$session->id]);
@@ -168,7 +168,13 @@ final class participation {
     private static function correct_voters(\stdClass $session): array {
         global $DB;
         $type = question::find((int) $session->questionid)->type();
-        $rows = $DB->get_records('classpoll_responses', ['sessionid' => $session->id], 'round, id', 'id, userid, answer');
+        $rows = $DB->get_records_select(
+            'classpoll_responses',
+            'sessionid = ? AND userid > 0',
+            [$session->id],
+            'round, id',
+            'id, userid, answer'
+        );
         // Later rounds overwrite earlier ones, so the last answer remains.
         $answers = array_column($rows, 'answer', 'userid');
         return array_keys(array_filter($answers, fn(string $answer): bool => $type->is_correct($answer) === true));

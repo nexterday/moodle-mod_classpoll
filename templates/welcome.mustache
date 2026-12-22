@@ -1,0 +1,41 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_classpoll/welcome
+
+    Asks people who are not logged in how they want to take part in an open room.
+
+    Context variables required for this template:
+    * name - name of the room
+    * loginurl - address of the login page
+    * visitorurl - address to take part without an account
+
+    Example context (json):
+    {
+        "name": "Open day",
+        "loginurl": "https://moodle.example.edu/login/index.php",
+        "visitorurl": "https://moodle.example.edu/mod/classpoll/respond.php?code=K7QX&visitor=1"
+    }
+}}
+<div class="clp-phone" data-region="clp-welcome">
+    <div class="clp-card clp-join">
+        <h1 class="clp-title">{{{name}}}</h1>
+        <p>{{#str}}welcome, mod_classpoll{{/str}}</p>
+        <a class="btn btn-primary btn-lg" href="{{loginurl}}">{{#str}}welcome:login, mod_classpoll{{/str}}</a>
+        <a class="btn btn-outline-secondary btn-lg" href="{{visitorurl}}">{{#str}}welcome:visitor, mod_classpoll{{/str}}</a>
+    </div>
+</div>

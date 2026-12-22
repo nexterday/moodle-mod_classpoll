@@ -89,5 +89,45 @@ function xmldb_classpoll_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122202, 'classpoll');
     }
 
+    if ($oldversion < 2026122203) {
+        $number = fn(string $name, string $length, string $previous): xmldb_field =>
+            new xmldb_field($name, XMLDB_TYPE_INTEGER, $length, null, XMLDB_NOTNULL, null, '0', $previous);
+        $fields = [
+            'classpoll' => [
+                $number('confusion', '1', 'anonymous'),
+                $number('discussion', '10', 'confusion'),
+                $number('rotating', '1', 'discussion'),
+                $number('conference', '1', 'rotating'),
+            ],
+            'classpoll_sessions' => [
+                $number('timediscussion', '10', 'timefrozen'),
+            ],
+        ];
+        foreach ($fields as $tablename => $newfields) {
+            $table = new xmldb_table($tablename);
+            foreach ($newfields as $field) {
+                if (!$dbman->field_exists($table, $field)) {
+                    $dbman->add_field($table, $field);
+                }
+            }
+        }
+
+        $table = new xmldb_table('classpoll_confusion');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE);
+        $table->add_field('pollid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL);
+        $table->add_field('voterkey', XMLDB_TYPE_CHAR, '64', null, XMLDB_NOTNULL);
+        $table->add_field('userid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_key('pollid', XMLDB_KEY_FOREIGN, ['pollid'], 'classpoll', ['id']);
+        $table->add_key('userid', XMLDB_KEY_FOREIGN, ['userid'], 'user', ['id']);
+        $table->add_index('pollid-voterkey', XMLDB_INDEX_UNIQUE, ['pollid', 'voterkey']);
+        $table->add_index('timecreated', XMLDB_INDEX_NOTUNIQUE, ['timecreated']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+        upgrade_mod_savepoint(true, 2026122203, 'classpoll');
+    }
+
     return true;
 }

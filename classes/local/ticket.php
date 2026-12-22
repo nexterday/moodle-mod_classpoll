@@ -38,12 +38,12 @@ final class ticket {
      * Create a ticket. Call only after the full access checks.
      *
      * @param int $pollid Room.
-     * @param int $userid User.
+     * @param int|string $holder User ID, or a name for somebody without one.
      * @return string
      */
-    public static function issue(int $pollid, int $userid): string {
+    public static function issue(int $pollid, int|string $holder): string {
         $expires = \core\di::get(\core\clock::class)->time() + self::LIFETIME;
-        return $expires . '-' . self::sign($pollid, $userid, $expires);
+        return $expires . '-' . self::sign($pollid, $holder, $expires);
     }
 
     /**
@@ -51,32 +51,37 @@ final class ticket {
      *
      * @param string $ticket Ticket.
      * @param int $pollid Room it is used for.
-     * @param int $userid User who presents it.
+     * @param int|string $holder Who presents it, see {@see self::issue()}.
      * @return bool
      */
-    public static function is_valid(string $ticket, int $pollid, int $userid): bool {
+    public static function is_valid(string $ticket, int $pollid, int|string $holder): bool {
         if (!preg_match('/^(\d{1,12})-([0-9a-f]{64})$/', $ticket, $parts)) {
             return false;
         }
         $expires = (int) $parts[1];
         return $expires >= \core\di::get(\core\clock::class)->time()
-            && hash_equals(self::sign($pollid, $userid, $expires), $parts[2]);
+            && hash_equals(self::sign($pollid, $holder, $expires), $parts[2]);
+    }
+
+    /**
+     * Whether more than half of the time of a valid ticket has passed.
+     *
+     * @param string $ticket Ticket.
+     * @return bool
+     */
+    public static function is_ageing(string $ticket): bool {
+        return (int) $ticket < \core\di::get(\core\clock::class)->time() + self::LIFETIME / 2;
     }
 
     /**
      * Signature of a ticket.
      *
      * @param int $pollid Room.
-     * @param int $userid User.
+     * @param int|string $holder Who the ticket belongs to.
      * @param int $expires Time the ticket runs out.
      * @return string
      */
-    private static function sign(int $pollid, int $userid, int $expires): string {
-        $secret = get_config('mod_classpoll', 'ticketsecret');
-        if (!$secret) {
-            $secret = bin2hex(random_bytes(32));
-            set_config('ticketsecret', $secret, 'mod_classpoll');
-        }
-        return hash_hmac('sha256', "$pollid:$userid:$expires", $secret);
+    private static function sign(int $pollid, int|string $holder, int $expires): string {
+        return site_key::sign("ticket:$pollid:$holder:$expires");
     }
 }

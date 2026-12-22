@@ -59,7 +59,10 @@ final class restore_test extends room_testcase {
      */
     private function prepare(): void {
         global $DB;
-        $this->create_room(['grade' => 40, 'grade_correctness' => 60, 'cleanup' => 2, 'completionanswers' => 3]);
+        $this->create_room([
+            'grade' => 40, 'grade_correctness' => 60, 'cleanup' => 2, 'completionanswers' => 3, 'confusion' => 0,
+            'discussion' => 60, 'rotating' => 1, 'conference' => 1,
+        ]);
         $DB->set_field('classpoll', 'intro', $this->room->cm->url->out(false), ['id' => $this->room->id()]);
         $deck = new deck($this->room);
         $deck->add([question::from_labels('Which?', ['One', 'Two'], [0]), new question('text', 'Why?')]);
@@ -120,7 +123,11 @@ final class restore_test extends room_testcase {
         $this->prepare();
         $copy = $this->copy_course(true);
 
-        foreach (['name', 'anonymous', 'recap', 'grade', 'grade_correctness', 'cleanup', 'completionanswers'] as $field) {
+        $fields = [
+            'name', 'anonymous', 'recap', 'grade', 'grade_correctness', 'cleanup', 'completionanswers', 'confusion', 'discussion',
+            'rotating', 'conference',
+        ];
+        foreach ($fields as $field) {
             $this->assertSame($this->room->poll->$field, $copy->poll->$field, $field);
         }
         $this->assertNotSame($this->room->poll->joincode, $copy->poll->joincode);

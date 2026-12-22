@@ -23,6 +23,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use mod_classpoll\local\course_notice;
 use mod_classpoll\local\gradebook;
 use mod_classpoll\local\join_code;
 use mod_classpoll\local\live_state;
@@ -101,7 +102,7 @@ function classpoll_delete_instance(int $id): bool {
         'SELECT id FROM {classpoll_sessions} WHERE pollid = ?',
         [$id]
     );
-    foreach (['classpoll_sessions', 'classpoll_questions', 'classpoll_participation'] as $table) {
+    foreach (['classpoll_sessions', 'classpoll_questions', 'classpoll_participation', 'classpoll_confusion'] as $table) {
         $DB->delete_records($table, ['pollid' => $id]);
     }
     (new gradebook($poll))->delete_items();
@@ -147,6 +148,17 @@ function classpoll_get_coursemodule_info($coursemodule) {
         $info->customdata['customcompletionrules']['completionanswers'] = (int) $poll->completionanswers;
     }
     return $info;
+}
+
+/**
+ * Show on the course page whether a question is running. This changes all the time, so it stays out of the course cache.
+ *
+ * @param cm_info $cm Course module.
+ */
+function classpoll_cm_info_view(cm_info $cm): void {
+    if ($cm->uservisible) {
+        $cm->set_after_link(course_notice::badge($cm));
+    }
 }
 
 /**

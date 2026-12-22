@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace mod_classpoll\task;
 
 use mod_classpoll\local\cleanup;
+use mod_classpoll\local\confusion;
 use mod_classpoll\local\room;
 
 /**
@@ -37,6 +38,7 @@ final class clean_up extends \core\task\scheduled_task {
 
     #[\Override]
     public function execute() {
+        confusion::delete_old();
         foreach (cleanup::due() as $pollid) {
             // A problem in one room must not stop the others. The next run tries again.
             try {

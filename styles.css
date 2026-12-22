@@ -135,6 +135,25 @@
     color: var(--clp-onaccent);
 }
 
+.clp-recapwanted {
+    background: var(--clp-before);
+    border-color: var(--clp-before);
+    color: var(--clp-bg);
+    font-weight: 600;
+}
+
+.clp-discussion p {
+    margin: 0;
+}
+
+.clp-timer {
+    color: var(--clp-before);
+    font-size: 4em;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
 .clp-btn {
     background: transparent;
     border: 1px solid var(--clp-line);
@@ -436,6 +455,15 @@
     text-align: center;
 }
 
+.clp-lost {
+    text-align: center;
+}
+
+.clp-lost p {
+    margin: 0.5rem 0 0;
+    min-height: 1.5rem;
+}
+
 .clp-typed {
     display: grid;
     gap: 0.75rem;
@@ -461,6 +489,43 @@
 .clp-recap .clp-card,
 .clp-deck .clp-card {
     margin-bottom: 1rem;
+}
+
+/* Link to a running question on course pages. It is centred, because Moodle has buttons in both lower corners. */
+.clp-pill {
+    inset-block-end: 1.5rem;
+    inset-inline: 0;
+    margin: 0 auto;
+    max-width: calc(100vw - 9rem);
+    position: fixed;
+    width: fit-content;
+    z-index: 1020;
+}
+
+.clp-pill a {
+    align-items: center;
+    box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.3);
+    display: flex;
+    gap: 0.5rem;
+}
+
+.clp-pillname {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.clp-pill strong {
+    flex: none;
+}
+
+.clp-pilldot {
+    animation: clp-pulse 1.6s ease-in-out infinite;
+    background: currentcolor;
+    border-radius: 50%;
+    flex: none;
+    height: 0.625rem;
+    width: 0.625rem;
 }
 
 /* Pages where lecturers prepare questions. */
@@ -504,6 +569,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .clp-pulse,
+    .clp-pilldot,
     .clp-fill {
         animation: none;
         transition: none;

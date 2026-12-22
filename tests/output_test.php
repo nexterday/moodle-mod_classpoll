@@ -20,6 +20,7 @@ namespace mod_classpoll;
 
 use mod_classpoll\local\deck;
 use mod_classpoll\local\question;
+use mod_classpoll\local\visitor;
 use mod_classpoll\output\console;
 use mod_classpoll\output\deck_page;
 use mod_classpoll\output\recap_page;
@@ -79,6 +80,23 @@ final class output_test extends room_testcase {
         $this->assertStringContainsString('data-answer="B"', $html);
         $this->assertStringContainsString('Physics &amp; more', $html);
         $this->assertStringNotContainsString('&amp;amp;', $html);
+    }
+
+    /**
+     * Visitors get a ticket of their own, and no links to pages they cannot open.
+     */
+    public function test_visitor(): void {
+        global $PAGE;
+        $this->create_room(['conference' => 1]);
+        $PAGE->set_url('/');
+        $visitor = visitor::from_session($this->room);
+        $output = $PAGE->get_renderer('core');
+        $context = (new responder($this->room, 0, true, $visitor))->export_for_template($output);
+        $this->assertStringStartsWith($visitor->key . '-', $context['ticket']);
+        $html = $output->render_from_template('mod_classpoll/responder', $context);
+        $this->assertStringContainsString('data-visitor="1"', $html);
+        $this->assertStringContainsString('data-region="lost"', $html);
+        $this->assertStringNotContainsString('<a ', $html);
     }
 
     /**

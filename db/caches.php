@@ -36,4 +36,10 @@ $definitions = [
         'mode' => cache_store::MODE_APPLICATION,
         'simplekeys' => true,
     ],
+    // Wrong PINs per person, in rooms where the PIN changes.
+    'failures' => [
+        'mode' => cache_store::MODE_APPLICATION,
+        'simplekeys' => true,
+        'ttl' => 900,
+    ],
 ];

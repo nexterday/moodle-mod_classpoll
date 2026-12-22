@@ -13,6 +13,10 @@
         <FIELD NAME="introformat" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Format of the description"/>
         <FIELD NAME="joincode" TYPE="char" LENGTH="6" NOTNULL="true" SEQUENCE="false" COMMENT="PIN students enter to join"/>
         <FIELD NAME="anonymous" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether new questions are asked anonymously"/>
+        <FIELD NAME="confusion" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether students can say that they are lost"/>
+        <FIELD NAME="discussion" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Seconds to discuss before the next round, 0 for no timer"/>
+        <FIELD NAME="rotating" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether a part of the PIN changes all the time"/>
+        <FIELD NAME="conference" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether people who are not enrolled can take part"/>
         <FIELD NAME="recap" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="2" SEQUENCE="false" COMMENT="What students see after class: 0 nothing, 1 own answers, 2 own and correct answers"/>
         <FIELD NAME="grade" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Points for full participation, 0 for no grade"/>
         <FIELD NAME="grade_correctness" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Points if all answers are correct, 0 for no grade"/>
@@ -63,6 +67,7 @@
         <FIELD NAME="tallies" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON of the final counts per round, kept after answers are purged"/>
         <FIELD NAME="timestarted" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="timefrozen" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When voting was last paused"/>
+        <FIELD NAME="timediscussion" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the discussion before the next round ends, 0 if there is none"/>
         <FIELD NAME="timeended" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the session closed, 0 while it runs"/>
         <FIELD NAME="timepurged" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the answers were deleted by the clean-up, 0 if they were not"/>
       </FIELDS>
@@ -78,7 +83,7 @@
         <FIELD NAME="sessionid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Session"/>
         <FIELD NAME="round" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Round of the session"/>
         <FIELD NAME="voterkey" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" COMMENT="One value per voter and session, a keyed hash for anonymous sessions"/>
-        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Voter, 0 for anonymous sessions"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Voter, 0 for anonymous sessions and visitors"/>
         <FIELD NAME="answer" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Key of the choice, or what the student typed"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the answer was last changed, 0 for anonymous sessions"/>
       </FIELDS>
@@ -108,6 +113,24 @@
       </KEYS>
       <INDEXES>
         <INDEX NAME="pollid-userid" UNIQUE="true" FIELDS="pollid, userid"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="classpoll_confusion" COMMENT="Students who said a few minutes ago that they are lost">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="pollid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Room"/>
+        <FIELD NAME="voterkey" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" COMMENT="One value per person"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Student, 0 for visitors"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="pollid" TYPE="foreign" FIELDS="pollid" REFTABLE="classpoll" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="pollid-voterkey" UNIQUE="true" FIELDS="pollid, voterkey"/>
+        <INDEX NAME="timecreated" UNIQUE="false" FIELDS="timecreated"/>
       </INDEXES>
     </TABLE>
   </TABLES>

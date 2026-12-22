@@ -59,7 +59,7 @@ final class ask_question extends external_api {
         $room = room::from_id($params['pollid']);
         self::validate_context($room->context);
         require_capability('mod/classpoll:control', $room->context);
-        return results::for_session((new session_manager($room))->ask($params['questionid']));
+        return results::for_room($room, (new session_manager($room))->ask($params['questionid']));
     }
 
     /**

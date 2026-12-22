@@ -33,4 +33,10 @@ if ($ADMIN->fulltree) {
         '',
         PARAM_URL
     ));
+    $settings->add(new admin_setting_configcheckbox(
+        'mod_classpoll/allowconference',
+        new lang_string('setting:allowconference', 'mod_classpoll'),
+        new lang_string('setting:allowconference_desc', 'mod_classpoll'),
+        0
+    ));
 }

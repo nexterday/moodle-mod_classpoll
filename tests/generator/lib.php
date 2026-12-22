@@ -28,6 +28,10 @@ class mod_classpoll_generator extends testing_module_generator {
         global $DB;
         $record = (object) (array) $record;
         $record->anonymous ??= 0;
+        $record->confusion ??= 1;
+        $record->discussion ??= 120;
+        $record->rotating ??= 0;
+        $record->conference ??= 0;
         $record->recap ??= 2;
         $record->grade ??= 100;
         $record->grade_correctness ??= 0;

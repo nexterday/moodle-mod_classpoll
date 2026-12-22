@@ -46,8 +46,9 @@ class backup_classpoll_activity_structure_step extends backup_activity_structure
         $userinfo = $this->get_setting_value('userinfo');
 
         $poll = new backup_nested_element('classpoll', ['id'], [
-            'name', 'intro', 'introformat', 'joincode', 'anonymous', 'recap', 'grade', 'grade_correctness', 'cleanup',
-            'cleanupdelay', 'completionanswers', 'timehidden', 'timecreated', 'timemodified',
+            'name', 'intro', 'introformat', 'joincode', 'anonymous', 'confusion', 'discussion', 'rotating',
+            'conference', 'recap', 'grade', 'grade_correctness', 'cleanup', 'cleanupdelay', 'completionanswers', 'timehidden',
+            'timecreated', 'timemodified',
         ]);
         $questions = new backup_nested_element('questions');
         $question = new backup_nested_element('question', ['id'], [

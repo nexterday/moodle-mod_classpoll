@@ -49,6 +49,7 @@ final class reset_test extends room_testcase {
         $this->vote(0, 'A');
         $this->manager->start('abcd');
         $this->vote(0, 'A');
+        (new confusion($this->room))->signal((int) $this->students[0]->id);
         (new gradebook($this->room->poll))->update_grades();
         $this->assertNotSame(0, $DB->count_records_select('grade_grades', 'rawgrade IS NOT NULL'));
 
@@ -59,7 +60,7 @@ final class reset_test extends room_testcase {
         $data = ['courseid' => $courseid, 'timeshift' => 0] + classpoll_reset_course_form_defaults(get_course($courseid));
         $status = classpoll_reset_userdata((object) $data);
         $this->assertFalse($status[0]['error']);
-        foreach (['classpoll_sessions', 'classpoll_responses', 'classpoll_participation'] as $table) {
+        foreach (['classpoll_sessions', 'classpoll_responses', 'classpoll_participation', 'classpoll_confusion'] as $table) {
             $this->assertSame(0, $DB->count_records($table), $table);
         }
         $this->assertSame(1, $DB->count_records('classpoll_questions'));

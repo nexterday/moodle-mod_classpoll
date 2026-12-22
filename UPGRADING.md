@@ -2,6 +2,18 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.4.0
+
+- Existing rooms keep working as before. Turn on the "I am lost" button, the discussion timer and the changing PIN in their
+  settings. New rooms start with the button and a timer of two minutes.
+- "Discuss and ask again" is now called "Ask again". With a timer there is a second button, "Discuss".
+- Open rooms need the new site setting "Allow open rooms", which is off.
+- Web services: `mod_classpoll_get_entry`, `mod_classpoll_signal_confusion`, `mod_classpoll_visitor_state`,
+  `mod_classpoll_visitor_vote` and `mod_classpoll_visitor_confusion` are new. The last three run without login and need a
+  signed ticket. Results have the new fields `discussing`, `seconds`, `lost` and `recap`, the state has `discussing`.
+  `mod_classpoll_control_session` knows the new actions `discuss` and `reopen`.
+- In rooms with a changing PIN, `get_state` and `submit_vote` answer with `error:notadmitted` until the user has entered it.
+
 ## 0.3.0
 
 - Existing rooms get no grades and no clean-up until you turn them on in their settings.

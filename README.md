@@ -3,7 +3,7 @@
 A Moodle activity for asking your class a question and watching the answers come in. Students scan a QR code or type a
 short PIN and answer on their phones. Everything runs on your own Moodle server.
 
-**Status:** development version 0.3.0, not ready for production.
+**Status:** development version 0.4.0, not ready for production.
 
 This is a hobby project, built and maintained in spare time. Support and fixes come as time allows.
 
@@ -17,9 +17,11 @@ This is a hobby project, built and maintained in spare time. Support and fixes c
   multiple choice and true/false questions from the question bank.
 - **Typed answers.** Ask for a number, a word for a word cloud, or a sentence.
 - **Results when you want them.** The projector shows only the number of answers until you show the results.
-- **Second rounds.** Let the class discuss, ask again and compare both rounds.
+- **Second rounds.** Let the class discuss, with a timer if you like, ask again and compare both rounds.
+- **A quiet way to say "I am lost".** The projector shows when a recap would help, but not who asked for it.
 - **Anonymous if you like.** Students still get credit for taking part. Once the question ends, nobody can tell who gave
   which answer.
+- **Easy to find.** While a question runs, the course page shows a badge, and students get a link on pages of the course.
 - **Something to take home.** After a question has ended, students can look up their own and the correct answer. Each room
   decides how much they see.
 - **Grades without effort.** Participation goes to the gradebook by itself, correct answers too if you like.
@@ -64,6 +66,35 @@ the question, because the class can see the projector.
 - A question from the question bank is copied as plain text. Questions with pictures or media, with several answers to
   select, or with more than 10 choices cannot be imported. Formulas are shown as they were typed.
 - Multiple choice and true/false questions are found in the question banks of the course that you may use.
+
+## In class
+
+- **"I am lost" button:** each student can use it once in 10 minutes. The projector asks for a recap when at least two students
+  and 15% of the class used it in the last 3 minutes. The size of the class is taken from the last questions.
+- **Discussion timer:** **Discuss** pauses voting and starts the clock. The next round opens when the time is up, as long as the
+  console is open in a browser, or when you choose **Open the next round**.
+- **Link to a running question:** it appears when a page of the course is loaded, not while it is open. Quiz attempts and other
+  pages where students work never show it.
+
+### Changing PIN
+
+With this setting two characters of the PIN and the QR code change every 15 seconds. A PIN is accepted for at least 30 seconds.
+Students enter it once per lecture (4 hours), also when they come from the course page. After five wrong PINs they have to wait
+15 minutes. The time of the scan counts, so a slow login does no harm.
+
+This makes it harder to answer from elsewhere, but cannot rule it out: somebody in the room can still pass on a fresh PIN at
+once.
+
+### Open rooms
+
+For a public lecture, an administrator can turn on **Allow open rooms** under **Site administration > Plugins > Activity
+modules > Class poll**. Lecturers can then open a room to everybody who has its PIN.
+
+- People who are not enrolled take part without a name, whether they have an account or not. They get no grades.
+- People who are not logged in choose between logging in and taking part without an account. If your site forces users to log in,
+  they need an account. New Moodle 5.3 sites do this by default; the setting is **Force users to log in**.
+- There is one answer per browser. Somebody who really wants to can answer more than once, so don't use open rooms for votes that
+  matter.
 
 ## Grades and completion
 
@@ -113,6 +144,9 @@ To try the student side as a teacher, switch your role to student.
 The plugin stores answers and how many questions each student answered. No data leaves your server. For anonymous
 questions no user ID or time is stored with an answer. A key links students to their answers while the question runs, so
 they can change them, and is erased when it ends.
+
+When a student uses the "I am lost" button, the user ID and the time are stored for about 10 to 30 minutes, so nobody counts
+twice. People who are not enrolled are stored with a random key of their browser session and never with their account.
 
 Open answers and word clouds appear on the projector as they were typed, without names. A final count is kept with every
 question. For word clouds it contains the words, for open answers only their number.

@@ -22,6 +22,7 @@ use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
+use mod_classpoll\local\admission;
 use mod_classpoll\local\ballot;
 use mod_classpoll\local\room;
 
@@ -66,6 +67,7 @@ final class submit_vote extends external_api {
         $room = room::from_id($params['pollid']);
         self::validate_context($room->context);
         require_capability('mod/classpoll:vote', $room->context);
+        admission::require($room);
         $ballot = new ballot($room);
         return ['answer' => $ballot->submit($params['sessionid'], $params['round'], $params['answer'], (int) $USER->id)];
     }

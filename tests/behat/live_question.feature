@@ -38,7 +38,7 @@ Feature: Ask a question in class
     And I am on the "Poll room" "classpoll activity" page logged in as teacher
     And I press "Show results"
     And I should see "100% (1)"
-    And I press "Discuss and ask again"
+    And I press "Ask again"
     And I should see "Round 2"
     And I press "Show results"
     And I should see "Round before: 100%"

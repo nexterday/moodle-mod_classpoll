@@ -21,17 +21,25 @@
 
     Context variables required for this template:
     * action - address the PIN is sent to
-    * maxlength - length of a PIN
+    * maxlength - longest text that can be typed
+    * standalone - whether the page has no other heading
 
     Example context (json):
     {
         "action": "https://moodle.example.edu/mod/classpoll/join.php",
-        "maxlength": 4
+        "maxlength": 7,
+        "standalone": true
     }
 }}
 <div class="clp-phone">
     <form class="clp-card clp-join" action="{{action}}" method="get">
-        <h1 class="clp-title">{{#str}}joinroom, mod_classpoll{{/str}}</h1>
+        {{#standalone}}
+            <h1 class="clp-title">{{#str}}joinroom, mod_classpoll{{/str}}</h1>
+        {{/standalone}}
+        {{^standalone}}
+            <h2 class="clp-title">{{#str}}joinroom, mod_classpoll{{/str}}</h2>
+            <p>{{#str}}rotating_note, mod_classpoll{{/str}}</p>
+        {{/standalone}}
         <label for="clp-code">{{#str}}enterpin, mod_classpoll{{/str}}</label>
         <input id="clp-code" class="form-control clp-pininput" name="code" type="text" maxlength="{{maxlength}}" required
             autofocus autocomplete="off" autocapitalize="characters" spellcheck="false">

@@ -44,7 +44,13 @@ final class session_manager {
     public const CLOSED = 'closed';
 
     /** @var string[] What {@see self::act()} can do. */
-    public const ACTIONS = ['freeze', 'resume', 'reveal', 'solve', 'hide', 'repoll', 'finish'];
+    public const ACTIONS = ['freeze', 'resume', 'reveal', 'solve', 'hide', 'discuss', 'reopen', 'repoll', 'finish'];
+
+    /** @var int[] Times for a discussion to choose from, in seconds. */
+    public const DISCUSSIONS = [30, MINSECS, 2 * MINSECS, 3 * MINSECS, 5 * MINSECS];
+
+    /** @var int Time for a discussion in new rooms, in seconds. */
+    public const DEFAULTDISCUSSION = 2 * MINSECS;
 
     /** @var \core\clock Clock. */
     private readonly \core\clock $clock;
@@ -126,6 +132,10 @@ final class session_manager {
                 $this->close($session);
                 return $session;
             }
+            // Every open projector tab asks for the next round when the time is up. Only the first one gets it.
+            if ($action === 'reopen' && !$session->timediscussion) {
+                return $session;
+            }
             foreach ($this->changes($session, $action) as $field => $value) {
                 $session->$field = $value;
             }
@@ -186,17 +196,30 @@ final class session_manager {
      * @param \stdClass $session Session.
      * @param string $action Action other than finish.
      * @return array Field => value.
+     * @throws \invalid_parameter_exception If the room has no time for discussions.
      */
     private function changes(\stdClass $session, string $action): array {
+        $now = $this->clock->time();
+        $seconds = (int) $this->room->poll->discussion;
+        if ($action === 'discuss' && !$seconds) {
+            throw new \invalid_parameter_exception('This room has no time for discussions');
+        }
         return match ($action) {
-            'freeze' => ['status' => self::FROZEN, 'timefrozen' => $this->clock->time()],
-            'resume' => ['status' => self::OPEN, 'timefrozen' => 0],
+            'freeze' => ['status' => self::FROZEN, 'timefrozen' => $now, 'timediscussion' => 0],
+            'resume' => ['status' => self::OPEN, 'timefrozen' => 0, 'timediscussion' => 0],
+            // A pause that began earlier keeps its time, or late answers would be accepted once more.
+            'discuss' => [
+                'status' => self::FROZEN,
+                'timefrozen' => $session->status === self::FROZEN ? $session->timefrozen : $now,
+                'timediscussion' => $now + $seconds,
+            ],
             'reveal' => ['revealed' => 1],
             'solve' => ['revealed' => 1, 'solved' => 1],
             'hide' => ['revealed' => 0, 'solved' => 0],
-            'repoll' => [
+            'reopen', 'repoll' => [
                 'status' => self::OPEN,
                 'timefrozen' => 0,
+                'timediscussion' => 0,
                 'revealed' => 0,
                 'solved' => 0,
                 'round' => $session->round + 1,
@@ -221,6 +244,7 @@ final class session_manager {
         $session->counted = $tallies ? 1 : 0;
         $session->scored = $scored ? 1 : 0;
         $session->salt = null;
+        $session->timediscussion = 0;
         $DB->update_record('classpoll_sessions', $session);
         session_ended::from_session($this->room, (int) $session->id)->trigger();
         if ($tallies) {

@@ -17,38 +17,64 @@
 /**
  * Answer screen without the site navigation, opened by QR code or PIN.
  *
+ * Whether a PIN exists is only told after login, except for rooms that are open to everybody.
+ *
  * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use mod_classpoll\local\admission;
 use mod_classpoll\local\join_code;
 use mod_classpoll\local\room;
+use mod_classpoll\local\visitor;
 use mod_classpoll\output\responder;
 
 require(__DIR__ . '/../../config.php');
 
 $code = join_code::normalise(required_param('code', PARAM_ALPHANUM));
+$url = new moodle_url('/mod/classpoll/respond.php', ['code' => $code]);
 
-// The PIN is only looked up for people who are logged in, so rooms cannot be guessed from outside.
-$PAGE->set_url('/mod/classpoll/respond.php', ['code' => $code]);
+$PAGE->set_url($url);
 $PAGE->set_context(context_system::instance());
-require_login(null, false);
+$PAGE->set_pagelayout('embedded');
 
 $room = room::from_code($code);
-if (!$room) {
-    redirect(
-        new moodle_url('/mod/classpoll/join.php'),
-        get_string('error:unknowncode', 'mod_classpoll', $code),
-        null,
-        \core\output\notification::NOTIFY_ERROR
-    );
+$open = $room && visitor::are_welcome($room);
+$hasaccount = isloggedin() && !isguestuser();
+if ($hasaccount || !$open || !empty($CFG->forcelogin)) {
+    require_login(null, false);
+} else if (!optional_param('visitor', false, PARAM_BOOL)) {
+    // Students who are not logged in yet would get no credit, so they have to choose.
+    $SESSION->wantsurl = $url->out(false);
+    $PAGE->set_title($room->name());
+    echo $OUTPUT->header();
+    echo $OUTPUT->render_from_template('mod_classpoll/welcome', [
+        'name' => $room->name(),
+        'loginurl' => get_login_url(),
+        'visitorurl' => (new moodle_url($url, ['visitor' => 1]))->out(false),
+    ]);
+    echo $OUTPUT->footer();
+    die;
 }
 
-require_login($room->cm->get_course(), true, $room->cm);
-if (!has_capability('mod/classpoll:vote', $room->context)) {
-    redirect(new moodle_url('/mod/classpoll/view.php', ['id' => $room->cm->id]));
+$joinurl = new moodle_url('/mod/classpoll/join.php');
+if (!$room) {
+    $problem = get_string('error:unknowncode', 'mod_classpoll', $code);
+    redirect($joinurl, $problem, null, \core\output\notification::NOTIFY_ERROR);
+}
+
+$visitor = $open && !visitor::is_member($room) ? visitor::from_session($room) : null;
+if (!$visitor) {
+    require_login($room->cm->get_course(), true, $room->cm);
+    if (!has_capability('mod/classpoll:vote', $room->context)) {
+        redirect(new moodle_url('/mod/classpoll/view.php', ['id' => $room->cm->id]));
+    }
+}
+$problem = admission::admit($room, $code);
+if ($problem) {
+    redirect($joinurl, get_string($problem, 'mod_classpoll'), null, \core\output\notification::NOTIFY_ERROR);
 }
 
 $PAGE->set_pagelayout('embedded');
@@ -58,9 +84,11 @@ if (method_exists($PAGE, 'set_show_navigation_footer')) {
     // Moodle 5.3 adds links to the next activity at the bottom of every activity page.
     $PAGE->set_show_navigation_footer(false);
 }
-$room->mark_viewed();
+if (!$visitor) {
+    $room->mark_viewed();
+}
 
 echo $OUTPUT->header();
-$responder = new responder($room, (int) $USER->id, true);
+$responder = new responder($room, $visitor ? 0 : (int) $USER->id, true, $visitor);
 echo $OUTPUT->render_from_template('mod_classpoll/responder', $responder->export_for_template($OUTPUT));
 echo $OUTPUT->footer();

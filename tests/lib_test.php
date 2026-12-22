@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace mod_classpoll;
 
 use mod_classpoll\event\course_module_viewed;
+use mod_classpoll\local\confusion;
 use PHPUnit\Framework\Attributes\CoversFunction;
 
 defined('MOODLE_INTERNAL') || die();
@@ -60,12 +61,16 @@ final class lib_test extends room_testcase {
      */
     public function test_delete(): void {
         global $DB;
-        $tables = ['classpoll', 'classpoll_questions', 'classpoll_sessions', 'classpoll_responses', 'classpoll_participation'];
+        $tables = [
+            'classpoll', 'classpoll_questions', 'classpoll_sessions', 'classpoll_responses', 'classpoll_participation',
+            'classpoll_confusion',
+        ];
         for ($i = 0; $i < 2; $i++) {
             $this->create_room();
             $id = (int) $this->manager->start('abcd')->id;
             $this->vote(0, 'A');
             $this->manager->act($id, 'finish');
+            (new confusion($this->room))->signal((int) $this->students[0]->id);
         }
         $this->assertTrue(classpoll_delete_instance($this->room->id()));
         foreach ($tables as $table) {

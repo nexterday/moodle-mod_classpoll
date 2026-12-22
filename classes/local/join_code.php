@@ -30,6 +30,9 @@ final class join_code {
     /** @var int Number of characters. */
     public const LENGTH = 4;
 
+    /** @var int Longest text to type: both parts of a changing PIN and a space between them. */
+    public const MAXTYPED = self::LENGTH + rotating_code::LENGTH + 1;
+
     /** @var string Characters in use. Pairs that look alike on a projector (0 and O, 1, I and L) are left out. */
     private const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 
@@ -47,6 +50,36 @@ final class join_code {
             }
         } while ($DB->record_exists('classpoll', ['joincode' => $code]));
         return $code;
+    }
+
+    /**
+     * A character that can be part of a PIN.
+     *
+     * @param int $number Any number that is not negative.
+     * @return string
+     */
+    public static function character(int $number): string {
+        return self::ALPHABET[$number % strlen(self::ALPHABET)];
+    }
+
+    /**
+     * The part of a PIN that belongs to the room and never changes.
+     *
+     * @param string $code PIN as returned by {@see self::normalise()}.
+     * @return string
+     */
+    public static function base(string $code): string {
+        return strlen($code) === self::LENGTH + rotating_code::LENGTH ? substr($code, 0, self::LENGTH) : $code;
+    }
+
+    /**
+     * The changing part of a PIN.
+     *
+     * @param string $code PIN as returned by {@see self::normalise()}.
+     * @return string Empty if there is none.
+     */
+    public static function suffix(string $code): string {
+        return substr($code, strlen(self::base($code)));
     }
 
     /**

@@ -25,6 +25,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use mod_classpoll\local\admission;
 use mod_classpoll\local\join_code;
 
 // phpcs:ignore moodle.Files.RequireLogin.Missing
@@ -32,6 +33,8 @@ require(__DIR__ . '/../../config.php');
 
 $code = join_code::normalise(optional_param('code', '', PARAM_ALPHANUM));
 if ($code !== '') {
+    // Logging in can take longer than a changing PIN lasts, so the time of the scan is noted here.
+    admission::arrive($code);
     redirect(new moodle_url('/mod/classpoll/respond.php', ['code' => $code]));
 }
 
@@ -43,6 +46,7 @@ $PAGE->set_title(get_string('joinroom', 'mod_classpoll'));
 echo $OUTPUT->header();
 echo $OUTPUT->render_from_template('mod_classpoll/join', [
     'action' => (new moodle_url('/mod/classpoll/join.php'))->out(false),
-    'maxlength' => join_code::LENGTH,
+    'maxlength' => join_code::MAXTYPED,
+    'standalone' => true,
 ]);
 echo $OUTPUT->footer();

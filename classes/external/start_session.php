@@ -64,7 +64,7 @@ final class start_session extends external_api {
         $room = room::from_id($params['pollid']);
         self::validate_context($room->context);
         require_capability('mod/classpoll:control', $room->context);
-        return results::for_session((new session_manager($room))->start($params['preset'], $params['prompt']));
+        return results::for_room($room, (new session_manager($room))->start($params['preset'], $params['prompt']));
     }
 
     /**

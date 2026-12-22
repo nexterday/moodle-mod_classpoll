@@ -23,7 +23,7 @@ namespace mod_classpoll\local;
  *
  * Named sessions use the user ID. Anonymous sessions use a hash keyed with a random salt of the session. The salt is
  * needed while the session runs, so people can change their answer and get credit for taking part. It is erased when the
- * session closes, and from then on nobody can tell who gave an answer.
+ * session closes, and from then on nobody can tell who gave an answer. Visitors have no user ID, a random key stands for them.
  *
  * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
@@ -35,10 +35,24 @@ final class voter {
      * Key of a user in a session that has not been closed.
      *
      * @param \stdClass $session Record of classpoll_sessions.
-     * @param int $userid User.
+     * @param int $userid User, 0 for visitors.
+     * @param visitor|null $visitor Visitor.
      * @return string
      */
-    public static function key(\stdClass $session, int $userid): string {
-        return $session->anonymous ? hash_hmac('sha256', (string) $userid, $session->salt) : 'u' . $userid;
+    public static function key(\stdClass $session, int $userid, ?visitor $visitor = null): string {
+        return $session->anonymous
+            ? hash_hmac('sha256', $visitor->key ?? (string) $userid, $session->salt)
+            : self::name($userid, $visitor);
+    }
+
+    /**
+     * Name of a person that does not depend on a session.
+     *
+     * @param int $userid User, 0 for visitors.
+     * @param visitor|null $visitor Visitor.
+     * @return string
+     */
+    public static function name(int $userid, ?visitor $visitor = null): string {
+        return $visitor ? 'v' . $visitor->key : 'u' . $userid;
     }
 }

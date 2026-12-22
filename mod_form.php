@@ -25,6 +25,7 @@
 
 use mod_classpoll\local\cleanup;
 use mod_classpoll\local\recap;
+use mod_classpoll\local\session_manager;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -64,11 +65,39 @@ class mod_classpoll_mod_form extends moodleform_mod {
         $mform->setDefault('recap', recap::SOLUTIONS);
         $mform->addHelpButton('recap', 'recapsetting', 'mod_classpoll');
 
+        $this->add_classroom_elements();
         $this->add_cleanup_elements();
         $this->add_grade_elements();
 
         $this->standard_coursemodule_elements();
         $this->add_action_buttons();
+    }
+
+    /**
+     * Tools for the lecture.
+     */
+    private function add_classroom_elements(): void {
+        $mform = $this->_form;
+        $mform->addElement('header', 'classroomheader', get_string('classroom', 'mod_classpoll'));
+        $mform->addElement('advcheckbox', 'confusion', get_string('confusion', 'mod_classpoll'));
+        $mform->setDefault('confusion', 1);
+        $mform->addHelpButton('confusion', 'confusion', 'mod_classpoll');
+
+        $times = [0 => get_string('discussion:none', 'mod_classpoll')];
+        foreach (session_manager::DISCUSSIONS as $seconds) {
+            $times[$seconds] = format_time($seconds);
+        }
+        $mform->addElement('select', 'discussion', get_string('discussion', 'mod_classpoll'), $times);
+        $mform->setDefault('discussion', session_manager::DEFAULTDISCUSSION);
+        $mform->addHelpButton('discussion', 'discussion', 'mod_classpoll');
+
+        $mform->addElement('advcheckbox', 'rotating', get_string('rotating', 'mod_classpoll'));
+        $mform->addHelpButton('rotating', 'rotating', 'mod_classpoll');
+
+        if (get_config('mod_classpoll', 'allowconference')) {
+            $mform->addElement('advcheckbox', 'conference', get_string('conference', 'mod_classpoll'));
+            $mform->addHelpButton('conference', 'conference', 'mod_classpoll');
+        }
     }
 
     /**

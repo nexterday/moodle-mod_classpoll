@@ -26,7 +26,10 @@
     * ticket - ticket for the heartbeat
     * state - state of the room as JSON
     * answer - answer already given in this round, may be empty
-    * courseurl - address of the course
+    * visitor - whether the person takes part without being enrolled
+    * confusion - whether there is a button for people who are lost
+    * wait - seconds until that button can be used again
+    * courseurl - address of the course, empty for visitors
     * recapurl - address of the page with own answers, empty if it is turned off
     * attended, total, percent - participation of the student
 
@@ -36,8 +39,11 @@
         "name": "Biology 101",
         "standalone": true,
         "ticket": "",
-        "state": "{\"status\":\"waiting\",\"sessionid\":0,\"round\":0,\"anonymous\":false,\"qtype\":\"\",\"prompt\":\"\",\"choices\":[],\"maxlength\":0}",
+        "state": "{\"status\":\"waiting\",\"sessionid\":0,\"round\":0,\"anonymous\":false,\"qtype\":\"\",\"prompt\":\"\",\"choices\":[],\"maxlength\":0,\"discussing\":false}",
         "answer": "",
+        "visitor": false,
+        "confusion": true,
+        "wait": 0,
         "courseurl": "https://moodle.example.edu/course/view.php?id=2",
         "recapurl": "https://moodle.example.edu/mod/classpoll/recap.php?id=2",
         "attended": 18,
@@ -46,11 +52,11 @@
     }
 }}
 <div class="clp-phone" id="clp-responder-{{uniqid}}" data-pollid="{{pollid}}" data-ticket="{{ticket}}" data-state="{{state}}"
-    data-answer="{{answer}}">
+    data-answer="{{answer}}" data-visitor="{{#visitor}}1{{/visitor}}" data-wait="{{wait}}">
     {{#standalone}}
         <header class="clp-phonebar">
             <h1 class="clp-title">{{{name}}}</h1>
-            <a href="{{courseurl}}">{{#str}}backtocourse, mod_classpoll{{/str}}</a>
+            {{#courseurl}}<a href="{{courseurl}}">{{#str}}backtocourse, mod_classpoll{{/str}}</a>{{/courseurl}}
         </header>
     {{/standalone}}
 
@@ -81,6 +87,12 @@
     </section>
 
     <p class="clp-status" data-region="status" role="status"></p>
+    {{#confusion}}
+        <div class="clp-lost">
+            <button type="button" class="btn btn-outline-secondary" data-region="lost">{{#str}}lost, mod_classpoll{{/str}}</button>
+            <p data-region="lostnote" role="status"></p>
+        </div>
+    {{/confusion}}
     <p class="clp-status clp-offline" data-region="offline" role="alert" hidden>{{#str}}offline, mod_classpoll{{/str}}</p>
 </div>
 {{#js}}

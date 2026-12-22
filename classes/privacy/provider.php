@@ -57,6 +57,11 @@ final class provider implements
             'correct' => 'privacy:metadata:classpoll_participation:correct',
             'timemodified' => 'privacy:metadata:classpoll_participation:timemodified',
         ], 'privacy:metadata:classpoll_participation');
+        $collection->add_database_table('classpoll_confusion', [
+            'userid' => 'privacy:metadata:classpoll_confusion:userid',
+            'voterkey' => 'privacy:metadata:classpoll_confusion:voterkey',
+            'timecreated' => 'privacy:metadata:classpoll_confusion:timecreated',
+        ], 'privacy:metadata:classpoll_confusion');
         $collection->add_subsystem_link('core_grades', [], 'privacy:metadata:core_grades');
         return $collection;
     }
@@ -73,6 +78,7 @@ final class provider implements
             "$from JOIN {classpoll_participation} p ON p.pollid = cm.instance WHERE p.userid = :userid",
             $params
         );
+        $list->add_from_sql("$from JOIN {classpoll_confusion} c ON c.pollid = cm.instance WHERE c.userid = :userid", $params);
         $list->add_from_sql(
             "$from JOIN {classpoll_sessions} s ON s.pollid = cm.instance
                    JOIN {classpoll_responses} r ON r.sessionid = s.id
@@ -89,6 +95,8 @@ final class provider implements
             return;
         }
         $userlist->add_from_sql('userid', 'SELECT userid FROM {classpoll_participation} WHERE pollid = ?', [$pollid]);
+        $lost = 'SELECT userid FROM {classpoll_confusion} WHERE pollid = ? AND userid > 0';
+        $userlist->add_from_sql('userid', $lost, [$pollid]);
         $userlist->add_from_sql(
             'userid',
             'SELECT r.userid
@@ -131,6 +139,10 @@ final class provider implements
                 'answer' => $questions[$row->questionid]->type()->describe($row->answer),
                 'time' => transform::datetime($row->timemodified),
             ], array_values($rows));
+            $lost = $DB->get_field('classpoll_confusion', 'timecreated', ['pollid' => $pollid, 'userid' => $user->id]);
+            if ($lost) {
+                $data->lost = transform::datetime($lost);
+            }
             writer::with_context($context)->export_data([], $data);
             helper::export_context_files($context, $user);
         }
@@ -149,6 +161,7 @@ final class provider implements
                 [$pollid]
             );
             $DB->delete_records('classpoll_participation', ['pollid' => $pollid]);
+            $DB->delete_records('classpoll_confusion', ['pollid' => $pollid]);
         }
     }
 
@@ -184,6 +197,7 @@ final class provider implements
             $params
         );
         $DB->delete_records_select('classpoll_participation', "userid $insql AND pollid = :pollid", $params);
+        $DB->delete_records_select('classpoll_confusion', "userid $insql AND pollid = :pollid", $params);
     }
 
     /**

@@ -104,7 +104,7 @@ final class session_manager_test extends room_testcase {
         $this->vote(0, 'A');
         $this->vote(1, 'B');
         $this->manager->act($id, 'reveal');
-        $this->assertTrue(results::current($this->room->id())['revealed']);
+        $this->assertTrue(results::current($this->room)['revealed']);
 
         $session = $this->manager->act($id, 'repoll');
         $clock->bump(2);
@@ -116,7 +116,7 @@ final class session_manager_test extends room_testcase {
         $this->vote(0, 'B');
         $this->vote(1, 'B');
         $clock->bump(2);
-        $results = results::current($this->room->id());
+        $results = results::current($this->room);
         $this->assertSame([0, 2, 0, 0], array_column($results['bars'], 'count'));
         $this->assertSame([0, 100, 0, 0], array_column($results['bars'], 'percent'));
     }

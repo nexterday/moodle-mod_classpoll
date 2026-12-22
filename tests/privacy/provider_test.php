@@ -23,7 +23,9 @@ use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
+use mod_classpoll\local\confusion;
 use mod_classpoll\local\participation;
+use mod_classpoll\local\visitor;
 use mod_classpoll\room_testcase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -57,7 +59,7 @@ final class provider_test extends room_testcase {
      */
     public function test_metadata(): void {
         $items = provider::get_metadata(new collection('mod_classpoll'))->get_collection();
-        $this->assertCount(3, $items);
+        $this->assertCount(4, $items);
         foreach ($items as $item) {
             foreach ([$item->get_summary(), ...array_values($item->get_privacy_fields())] as $string) {
                 $this->assertTrue(get_string_manager()->string_exists($string, 'mod_classpoll'), $string);
@@ -78,6 +80,30 @@ final class provider_test extends room_testcase {
         $list = new userlist($this->room->context, 'mod_classpoll');
         provider::get_users_in_context($list);
         $this->assertEqualsCanonicalizing([$this->students[0]->id, $this->students[1]->id], $list->get_userids());
+    }
+
+    /**
+     * People who said that they are lost are found, exported and deleted. Visitors have no name to look for.
+     */
+    public function test_confusion(): void {
+        global $DB;
+        $this->create_room();
+        $student = $this->students[2];
+        $confusion = new confusion($this->room);
+        $confusion->signal((int) $student->id);
+        $confusion->signal(0, visitor::from_session($this->room));
+        $this->assertCount(1, provider::get_contexts_for_userid((int) $student->id)->get_contextids());
+        $list = new userlist($this->room->context, 'mod_classpoll');
+        provider::get_users_in_context($list);
+        $this->assertEquals([$student->id], $list->get_userids());
+
+        $list = new approved_contextlist($student, 'mod_classpoll', [$this->room->context->id]);
+        provider::export_user_data($list);
+        $this->assertNotEmpty(writer::with_context($this->room->context)->get_data([])->lost);
+        provider::delete_data_for_user($list);
+        $this->assertSame(1, $DB->count_records('classpoll_confusion'));
+        provider::delete_data_for_all_users_in_context($this->room->context);
+        $this->assertSame(0, $DB->count_records('classpoll_confusion'));
     }
 
     /**

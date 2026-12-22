@@ -23,6 +23,8 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use mod_classpoll\local\admission;
+use mod_classpoll\local\join_code;
 use mod_classpoll\local\room;
 use mod_classpoll\output\console;
 use mod_classpoll\output\responder;
@@ -41,6 +43,12 @@ $room->mark_viewed();
 echo $OUTPUT->header();
 if (has_capability('mod/classpoll:control', $room->context)) {
     echo $OUTPUT->render_from_template('mod_classpoll/console', (new console($room))->export_for_template($OUTPUT));
+} else if (has_capability('mod/classpoll:vote', $room->context) && !admission::is_admitted($room)) {
+    echo $OUTPUT->render_from_template('mod_classpoll/join', [
+        'action' => (new moodle_url('/mod/classpoll/join.php'))->out(false),
+        'maxlength' => join_code::MAXTYPED,
+        'standalone' => false,
+    ]);
 } else if (has_capability('mod/classpoll:vote', $room->context)) {
     $responder = new responder($room, (int) $USER->id);
     echo $OUTPUT->render_from_template('mod_classpoll/responder', $responder->export_for_template($OUTPUT));

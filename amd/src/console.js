@@ -26,10 +26,19 @@ import Notification from 'core/notification';
 import Pending from 'core/pending';
 import {getString} from 'core/str';
 import Heartbeat from './heartbeat';
-import {askQuestion, controlSession, getResults, startSession} from './repository';
+import {askQuestion, controlSession, getEntry, getResults, startSession} from './repository';
 
 /** Milliseconds between two counts. */
 const PAUSE = 1500;
+
+/** The same while no question is running. */
+const IDLE_PAUSE = 5000;
+
+/** Milliseconds before another try to open the next round. */
+const RETRY = 3000;
+
+/** How far the clock may run apart from the server before it is corrected, in milliseconds. */
+const TOLERANCE = 1500;
 
 /** Where the browser remembers the theme of the projector. */
 const THEME_KEY = 'mod_classpoll/theme';
@@ -47,7 +56,15 @@ class Console {
         this.changes = 0;
         this.announced = '';
         this.next = Number(root.dataset.next);
+        this.clock = null;
+        this.deadline = 0;
+        this.retryat = 0;
         this.heartbeat = new Heartbeat(() => this.refresh(), PAUSE);
+        const rotating = Number(root.dataset.rotating);
+        if (rotating) {
+            this.entry = new Heartbeat(() => this.refreshEntry(), rotating * 1000);
+            this.entry.start();
+        }
         root.dataset.clpTheme = this.storedTheme() ?? root.dataset.clpTheme;
         root.addEventListener('click', (e) => this.click(e.target.closest('button')));
         this.region('ask').addEventListener('keydown', (e) => {
@@ -130,8 +147,9 @@ class Console {
      * Change the session and show the result.
      *
      * @param {Function} request Sends the change.
+     * @param {Function} fail Takes the error if there is one.
      */
-    async change(request) {
+    async change(request, fail = Notification.exception) {
         const pending = new Pending('mod_classpoll/change');
         const buttons = this.root.querySelectorAll('[data-action], [data-preset], [data-ask]');
         this.changes++;
@@ -142,7 +160,7 @@ class Console {
             await this.show(await request());
             this.region('ask').value = '';
         } catch (error) {
-            Notification.exception(error);
+            fail(error);
         }
         buttons.forEach((button) => {
             button.disabled = false;
@@ -169,6 +187,17 @@ class Console {
     }
 
     /**
+     * Get the next PIN and QR code.
+     */
+    async refreshEntry() {
+        const {pin, qr, seconds} = await getEntry(this.pollid);
+        this.region('pin').textContent = pin;
+        const image = new DOMParser().parseFromString(qr, 'image/svg+xml').documentElement;
+        this.region('qrcode').replaceChildren(document.importNode(image, true));
+        this.entry.pause = seconds * 1000;
+    }
+
+    /**
      * Show results.
      *
      * @param {Object} results Results from the server.
@@ -177,7 +206,8 @@ class Console {
         const old = this.results;
         // Another tab may have ended the question. Keep the last results on the screen.
         if (results.status === 'waiting' && old?.sessionid) {
-            results = {...old, status: 'closed'};
+            const {lost, recap} = results;
+            results = {...old, status: 'closed', discussing: false, lost, recap};
         }
         this.results = results;
         if (results.questionid && results.questionid !== old?.questionid) {
@@ -185,11 +215,14 @@ class Console {
         }
         const running = ['open', 'frozen'].includes(results.status);
         const revealed = results.revealed || results.status === 'closed';
-        if (running) {
+        if (running || this.region('pace')) {
+            this.heartbeat.setPause(running ? PAUSE : IDLE_PAUSE);
             this.heartbeat.start();
         } else {
             this.heartbeat.stop();
         }
+        this.showClock(results);
+        this.showPace(results);
         this.region('launcher').hidden = running;
         this.region('stage').hidden = !results.sessionid;
         this.region('controls').hidden = !running;
@@ -203,13 +236,67 @@ class Console {
             hide: revealed,
             freeze: results.status === 'open',
             resume: results.status === 'frozen',
-            repoll: true,
+            discuss: !results.discussing && this.root.dataset.discussion !== '',
+            reopen: results.discussing,
+            repoll: !results.discussing,
             finish: true,
         });
         if (results.sessionid) {
             await this.showTexts(results);
             await this.showBars(results);
             await this.showDetails(results);
+        }
+    }
+
+    /**
+     * Start, correct or stop the clock of a discussion.
+     *
+     * @param {Object} results Results.
+     */
+    showClock(results) {
+        this.region('discussion').hidden = !results.discussing;
+        if (!results.discussing) {
+            clearInterval(this.clock);
+            this.clock = null;
+            return;
+        }
+        const deadline = Date.now() + results.seconds * 1000;
+        // The server counts whole seconds. Small differences would make the clock jump.
+        if (!this.clock || Math.abs(deadline - this.deadline) > TOLERANCE) {
+            this.deadline = deadline;
+        }
+        this.clock ??= setInterval(() => this.tick(), 250);
+        this.tick();
+    }
+
+    /**
+     * Show the time that is left and open the next round at the end.
+     */
+    tick() {
+        const now = Date.now();
+        const left = Math.max(0, Math.ceil((this.deadline - now) / 1000));
+        this.region('timer').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+        if (left === 0 && now >= this.retryat) {
+            this.retryat = Infinity;
+            const {sessionid} = this.results;
+            const retry = () => {
+                this.retryat = Date.now() + RETRY;
+            };
+            this.change(() => controlSession(this.pollid, sessionid, 'reopen'), () => null).then(retry).catch(retry);
+        }
+    }
+
+    /**
+     * Show whether many students are lost.
+     *
+     * @param {Object} results Results.
+     */
+    async showPace(results) {
+        const {lost, recap} = results;
+        const pace = this.region('pace');
+        if (pace) {
+            pace.textContent = await getString(recap ? 'pace:recap' : 'pace:fine', 'mod_classpoll', lost);
+            pace.classList.toggle('clp-recapwanted', recap);
         }
     }
 
@@ -268,7 +355,7 @@ class Console {
     async showTexts(results) {
         const [prompt, state, round] = await Promise.all([
             results.prompt || getString('lookatslide', 'mod_classpoll'),
-            getString(`status:${results.status}`, 'mod_classpoll'),
+            getString(`status:${results.discussing ? 'discussing' : results.status}`, 'mod_classpoll'),
             getString('round', 'mod_classpoll', results.round),
         ]);
         if (this.results !== results) {
@@ -278,7 +365,7 @@ class Console {
         this.region('state').textContent = state;
         this.region('state').dataset.status = results.status;
         this.region('round').textContent = round;
-        const news = [results.sessionid, results.status, results.round].join();
+        const news = [results.sessionid, state, results.round].join();
         if (this.announced !== news) {
             this.announced = news;
             this.region('live').textContent = results.round > 1 ? `${state}. ${round}` : state;

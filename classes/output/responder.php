@@ -22,12 +22,14 @@ use core\output\renderable;
 use core\output\renderer_base;
 use core\output\templatable;
 use mod_classpoll\local\ballot;
+use mod_classpoll\local\confusion;
 use mod_classpoll\local\live_state;
 use mod_classpoll\local\participation;
 use mod_classpoll\local\recap;
 use mod_classpoll\local\room;
 use mod_classpoll\local\session_manager;
 use mod_classpoll\local\ticket;
+use mod_classpoll\local\visitor;
 
 /**
  * The answer screen of a student.
@@ -42,32 +44,39 @@ final class responder implements renderable, templatable {
      * Constructor.
      *
      * @param room $room Room.
-     * @param int $userid Student.
+     * @param int $userid Student, 0 for visitors.
      * @param bool $standalone Whether the page has no other heading.
+     * @param visitor|null $visitor Visitor.
      */
     public function __construct(
         /** @var room Room. */
         private readonly room $room,
-        /** @var int Student. */
+        /** @var int Student, 0 for visitors. */
         private readonly int $userid,
         /** @var bool Whether the page has no other heading. */
-        private readonly bool $standalone = false
+        private readonly bool $standalone = false,
+        /** @var visitor|null Visitor. */
+        private readonly ?visitor $visitor = null
     ) {
     }
 
     #[\Override]
     public function export_for_template(renderer_base $output): array {
         $session = session_manager::find_active($this->room->id());
+        $confusion = new confusion($this->room);
         $recapurl = new \moodle_url('/mod/classpoll/recap.php', ['id' => $this->room->cm->id]);
         return [
             'pollid' => $this->room->id(),
             'name' => $this->room->name(),
             'standalone' => $this->standalone,
-            'ticket' => ticket::issue($this->room->id(), $this->userid),
+            'ticket' => $this->visitor?->ticket($this->room->id()) ?? ticket::issue($this->room->id(), $this->userid),
+            'visitor' => (bool) $this->visitor,
+            'confusion' => $confusion->is_enabled(),
+            'wait' => $confusion->is_enabled() ? $confusion->wait($this->userid, $this->visitor) : 0,
             'state' => json_encode((new live_state())->get($this->room->id())),
-            'answer' => $session ? ballot::current_answer($session, $this->userid) : '',
-            'courseurl' => course_get_url($this->room->cm->course)->out(false),
-            'recapurl' => (new recap($this->room))->is_available() ? $recapurl->out(false) : '',
+            'answer' => $session ? ballot::current_answer($session, $this->userid, $this->visitor) : '',
+            'courseurl' => $this->visitor ? '' : course_get_url($this->room->cm->course)->out(false),
+            'recapurl' => !$this->visitor && (new recap($this->room))->is_available() ? $recapurl->out(false) : '',
         ] + participation::summary($this->room->id(), $this->userid);
     }
 }

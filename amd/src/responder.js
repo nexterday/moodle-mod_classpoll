@@ -25,7 +25,7 @@
 import Pending from 'core/pending';
 import {getString} from 'core/str';
 import Heartbeat from './heartbeat';
-import {getState, submitVote} from './repository';
+import {student, visitor} from './repository';
 
 /** Milliseconds between two heartbeats. */
 const PAUSE = 2000;
@@ -38,7 +38,7 @@ class Responder {
      */
     constructor(root) {
         this.root = root;
-        this.pollid = Number(root.dataset.pollid);
+        this.service = (root.dataset.visitor ? visitor : student)(Number(root.dataset.pollid));
         this.ticket = root.dataset.ticket;
         this.state = null;
         this.saved = root.dataset.answer;
@@ -54,6 +54,10 @@ class Responder {
             e.preventDefault();
             this.sendTyped();
         });
+        this.region('lost')?.addEventListener('click', () => this.signalConfusion());
+        if (Number(root.dataset.wait)) {
+            this.pauseConfusion(Number(root.dataset.wait));
+        }
         this.show(JSON.parse(root.dataset.state));
         new Heartbeat(() => this.refresh(), PAUSE).start();
     }
@@ -73,7 +77,7 @@ class Responder {
      */
     async refresh() {
         try {
-            const state = await getState(this.pollid, this.ticket);
+            const state = await this.service.getState(this.ticket);
             this.ticket = state.ticket || this.ticket;
             this.region('offline').hidden = true;
             this.show(state);
@@ -92,7 +96,7 @@ class Responder {
         const old = this.state;
         this.state = state;
         const sameQuestion = old && old.sessionid === state.sessionid && old.round === state.round;
-        if (sameQuestion && old.status === state.status) {
+        if (sameQuestion && old.status === state.status && old.discussing === state.discussing) {
             return;
         }
         const waiting = state.status === 'waiting';
@@ -177,18 +181,50 @@ class Responder {
      * Say where the student stands.
      */
     async report() {
-        const {status} = this.state;
+        const {status, discussing} = this.state;
         const answer = this.label(this.saved);
         let text = '';
-        if (status === 'frozen') {
+        if (discussing) {
+            text = await getString('discuss', 'mod_classpoll');
+        } else if (status === 'frozen') {
             text = await getString(answer ? 'pausedwith' : 'paused', 'mod_classpoll', answer);
         } else if (status === 'open' && answer) {
             text = await getString('saved', 'mod_classpoll', answer);
         }
         // A newer report may have finished first.
-        if (this.state.status === status && this.label(this.saved) === answer) {
+        if (this.state.status === status && this.state.discussing === discussing && this.label(this.saved) === answer) {
             this.region('status').textContent = text;
         }
+    }
+
+    /**
+     * Tell the lecturer that somebody is lost.
+     */
+    async signalConfusion() {
+        const pending = new Pending('mod_classpoll/lost');
+        this.region('lost').disabled = true;
+        try {
+            const {wait} = await this.service.signalConfusion(this.ticket);
+            await this.pauseConfusion(wait);
+        } catch (error) {
+            this.region('lost').disabled = false;
+            this.region('lostnote').textContent = await getString('lost:failed', 'mod_classpoll', error.message ?? '');
+        }
+        pending.resolve();
+    }
+
+    /**
+     * Say that the signal has arrived and lock the button until it can be used again.
+     *
+     * @param {Number} seconds Seconds.
+     */
+    async pauseConfusion(seconds) {
+        this.region('lost').disabled = true;
+        setTimeout(() => {
+            this.region('lost').disabled = false;
+            this.region('lostnote').textContent = '';
+        }, seconds * 1000);
+        this.region('lostnote').textContent = await getString('lost:sent', 'mod_classpoll');
     }
 
     /**
@@ -225,7 +261,7 @@ class Responder {
             let failure = null;
             let answer = '';
             try {
-                ({answer} = await submitVote(this.pollid, sessionid, round, sent));
+                ({answer} = await this.service.vote(this.ticket, sessionid, round, sent));
             } catch (error) {
                 failure = error;
             }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- "I am lost" button for students. The projector shows when a recap would help, but not who asked for it.
+- Discussion timer: pause voting, count down on the projector and open the next round by itself.
+- Changing PIN: two characters of the PIN and the QR code change every 15 seconds.
+- The course page shows whether a question is running. Students find a link to it on pages of the course.
+- Open rooms: people who are not enrolled can take part, with or without an account. An administrator has to allow this.
+
 ## 0.3.0
 
 - Grades for participation and, if wanted, for correct answers. Each has its own points, category and grade to pass.

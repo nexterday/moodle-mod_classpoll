@@ -51,18 +51,19 @@ final class ballot {
      * @param int $sessionid Session the student sees.
      * @param int $round Round the student sees.
      * @param string $answer Key of a choice, or what the student typed.
-     * @param int $userid Student.
+     * @param int $userid Student, 0 for visitors.
+     * @param visitor|null $visitor Visitor.
      * @return string The answer as it was saved.
      * @throws \moodle_exception If voting is over or paused.
      */
-    public function submit(int $sessionid, int $round, string $answer, int $userid): string {
+    public function submit(int $sessionid, int $round, string $answer, int $userid, ?visitor $visitor = null): string {
         global $DB;
         $session = $DB->get_record('classpoll_sessions', ['id' => $sessionid, 'pollid' => $this->room->id()], '*', MUST_EXIST);
         if (!$this->accepts($session, $round)) {
             throw new \moodle_exception('error:votingclosed', 'mod_classpoll');
         }
         $answer = question::find((int) $session->questionid)->type()->clean_answer($answer);
-        $this->save($session, $answer, $userid);
+        $this->save($session, $answer, $userid, voter::key($session, $userid, $visitor));
         return $answer;
     }
 
@@ -70,15 +71,16 @@ final class ballot {
      * The answer a student gave in the current round of a running session.
      *
      * @param \stdClass $session Record of classpoll_sessions.
-     * @param int $userid Student.
+     * @param int $userid Student, 0 for visitors.
+     * @param visitor|null $visitor Visitor.
      * @return string Stored answer, empty if there is none.
      */
-    public static function current_answer(\stdClass $session, int $userid): string {
+    public static function current_answer(\stdClass $session, int $userid, ?visitor $visitor = null): string {
         global $DB;
         return (string) $DB->get_field('classpoll_responses', 'answer', [
             'sessionid' => $session->id,
             'round' => $session->round,
-            'voterkey' => voter::key($session, $userid),
+            'voterkey' => voter::key($session, $userid, $visitor),
         ]);
     }
 
@@ -105,11 +107,12 @@ final class ballot {
      *
      * @param \stdClass $session Session.
      * @param string $answer Answer that has been checked.
-     * @param int $userid Student.
+     * @param int $userid Student, 0 for visitors.
+     * @param string $voterkey Key of the voter.
      */
-    private function save(\stdClass $session, string $answer, int $userid): void {
+    private function save(\stdClass $session, string $answer, int $userid, string $voterkey): void {
         global $DB;
-        $key = ['sessionid' => $session->id, 'round' => $session->round, 'voterkey' => voter::key($session, $userid)];
+        $key = ['sessionid' => $session->id, 'round' => $session->round, 'voterkey' => $voterkey];
         $values = ['answer' => $answer, 'timemodified' => $session->anonymous ? 0 : $this->clock->time()];
         $id = $DB->get_field('classpoll_responses', 'id', $key);
         if (!$id) {

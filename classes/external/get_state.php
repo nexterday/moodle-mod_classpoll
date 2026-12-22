@@ -23,6 +23,7 @@ use core_external\external_function_parameters;
 use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
+use mod_classpoll\local\admission;
 use mod_classpoll\local\live_state;
 use mod_classpoll\local\room;
 use mod_classpoll\local\ticket;
@@ -69,6 +70,7 @@ final class get_state extends external_api {
             $room = room::from_id($pollid);
             self::validate_context($room->context);
             require_capability('mod/classpoll:vote', $room->context);
+            admission::require($room);
             $renewed = ticket::issue($pollid, (int) $USER->id);
         }
         return (new live_state())->get($pollid) + ['ticket' => $renewed];
@@ -92,6 +94,7 @@ final class get_state extends external_api {
                 'label' => new external_value(PARAM_RAW, 'Label, plain text'),
             ])),
             'maxlength' => new external_value(PARAM_INT, 'Longest answer that can be typed, 0 if students choose'),
+            'discussing' => new external_value(PARAM_BOOL, 'Whether the class is discussing before the next round'),
             'ticket' => new external_value(PARAM_ALPHANUMEXT, 'New ticket, empty while the old one is valid'),
         ]);
     }

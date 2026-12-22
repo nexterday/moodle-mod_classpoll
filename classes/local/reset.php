@@ -66,6 +66,7 @@ final class reset {
         $DB->delete_records_subquery('classpoll_responses', 'sessionid', 'id', $sessions, [$pollid]);
         $DB->delete_records('classpoll_sessions', ['pollid' => $pollid]);
         $DB->delete_records('classpoll_participation', ['pollid' => $pollid]);
+        $DB->delete_records('classpoll_confusion', ['pollid' => $pollid]);
         // Instant questions and old versions of edited ones were only kept for their results.
         $DB->delete_records('classpoll_questions', ['pollid' => $pollid, 'sortorder' => 0]);
         $DB->set_field('classpoll', 'timehidden', 0, ['id' => $pollid]);

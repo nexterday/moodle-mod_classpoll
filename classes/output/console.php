@@ -27,6 +27,7 @@ use mod_classpoll\local\qr;
 use mod_classpoll\local\question;
 use mod_classpoll\local\results;
 use mod_classpoll\local\room;
+use mod_classpoll\local\rotating_code;
 
 /**
  * The projector console of a lecturer.
@@ -62,10 +63,14 @@ final class console implements renderable, templatable {
                 'asked' => in_array($question->id, $asked, true),
             ];
         }
+        $discussion = (int) $this->room->poll->discussion;
         return [
             'pollid' => $this->room->id(),
             'name' => $this->room->name(),
-            'code' => $this->room->poll->joincode,
+            'pin' => $this->room->pin(),
+            'rotating' => $this->room->poll->rotating ? rotating_code::seconds_left() : 0,
+            'confusion' => (bool) $this->room->poll->confusion,
+            'discussion' => $discussion ? format_time($discussion) : '',
             'typedurl' => $this->room->typed_url(),
             'qr' => qr::svg($this->room->join_url()->out(false), get_string('qrlabel', 'mod_classpoll')),
             'anonymous' => (bool) $this->room->poll->anonymous,
@@ -75,7 +80,7 @@ final class console implements renderable, templatable {
             'decksize' => count($questions),
             'next' => $deck->next(),
             'deckurl' => (new \moodle_url('/mod/classpoll/deck.php', ['id' => $this->room->cm->id]))->out(false),
-            'results' => json_encode(results::current($this->room->id())),
+            'results' => json_encode(results::current($this->room)),
             'presets' => array_map(
                 fn(string $name): array => ['name' => $name, 'label' => get_string('preset:' . $name, 'mod_classpoll')],
                 presets::NAMES

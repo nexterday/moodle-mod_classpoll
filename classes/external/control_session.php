@@ -44,7 +44,7 @@ final class control_session extends external_api {
         return new external_function_parameters([
             'pollid' => new external_value(PARAM_INT, 'Room'),
             'sessionid' => new external_value(PARAM_INT, 'Session on the screen of the lecturer'),
-            'action' => new external_value(PARAM_ALPHA, 'freeze, resume, reveal, solve, hide, repoll or finish'),
+            'action' => new external_value(PARAM_ALPHA, 'freeze, resume, reveal, solve, hide, discuss, reopen, repoll or finish'),
         ]);
     }
 
@@ -64,7 +64,7 @@ final class control_session extends external_api {
         $room = room::from_id($params['pollid']);
         self::validate_context($room->context);
         require_capability('mod/classpoll:control', $room->context);
-        return results::for_session((new session_manager($room))->act($params['sessionid'], $params['action']));
+        return results::for_room($room, (new session_manager($room))->act($params['sessionid'], $params['action']));
     }
 
     /**

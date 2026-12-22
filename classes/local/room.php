@@ -71,11 +71,12 @@ final class room {
     /**
      * Load a room by its PIN.
      *
-     * @param string $code PIN as returned by {@see join_code::normalise()}.
+     * @param string $code PIN as returned by {@see join_code::normalise()}, with or without a changing part.
      * @return self|null Null if no room has this PIN.
      */
     public static function from_code(string $code): ?self {
         global $DB;
+        $code = join_code::base($code);
         $poll = $code === '' ? false : $DB->get_record('classpoll', ['joincode' => $code]);
         return $poll ? self::from_record($poll) : null;
     }
@@ -110,12 +111,21 @@ final class room {
     }
 
     /**
+     * PIN as the projector shows it.
+     *
+     * @return string With a space before the part that changes, if there is one.
+     */
+    public function pin(): string {
+        return $this->poll->joincode . ($this->poll->rotating ? ' ' . rotating_code::current($this->id()) : '');
+    }
+
+    /**
      * Address encoded in the QR code.
      *
      * @return \moodle_url
      */
     public function join_url(): \moodle_url {
-        return new \moodle_url('/mod/classpoll/join.php', ['code' => $this->poll->joincode]);
+        return new \moodle_url('/mod/classpoll/join.php', ['code' => join_code::normalise($this->pin())]);
     }
 
     /**
