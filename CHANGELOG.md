@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0
+
+- First stable release. No changes to the functions since 1.0.0-rc2.
+- Checked on an iPhone and an Android phone, in the browser and in the Moodle App, and with a screen reader.
+
 ## 1.0.0-rc2
 
 - Moodle App: the answer screen works. Before, students only got the message "Template has some errors and cannot be displayed".

@@ -3,8 +3,7 @@
 A Moodle activity for asking your class a question and watching the answers come in. Students scan a QR code or type a
 short PIN and answer on their phones. Everything runs on your own Moodle server.
 
-**Status:** release candidate 1.0.0-rc2. Try it on a test site first. The Moodle App was tested in a desktop browser, not yet on real
-phones.
+**Status:** stable, version 1.0.0. Tested on an iPhone and an Android phone, in the browser and in the Moodle App.
 
 This is a hobby project, built and maintained in spare time. Support and fixes come as time allows.
 
