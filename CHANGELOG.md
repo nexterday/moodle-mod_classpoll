@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Site settings for colour, logo and look of the projector. Any colour works, it is adjusted where text would be hard to read.
+- Administrators choose what new rooms start with, and can turn off single features.
+- Limit for the whole site after which answers are deleted, also in rooms that keep everything.
+- Moodle App: students answer questions, say that they are lost and look up their answers without leaving the app.
+
 ## 0.5.0
 
 - Analytics for lecturers: average participation, students with low participation, and the results of every question.

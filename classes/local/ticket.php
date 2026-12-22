@@ -38,11 +38,12 @@ final class ticket {
      * Create a ticket. Call only after the full access checks.
      *
      * @param int $pollid Room.
-     * @param int|string $holder User ID, or a name for somebody without one.
+     * @param int|string $holder User ID, or a name for other holders and purposes.
+     * @param int $lifetime Seconds the ticket is valid.
      * @return string
      */
-    public static function issue(int $pollid, int|string $holder): string {
-        $expires = \core\di::get(\core\clock::class)->time() + self::LIFETIME;
+    public static function issue(int $pollid, int|string $holder, int $lifetime = self::LIFETIME): string {
+        $expires = \core\di::get(\core\clock::class)->time() + $lifetime;
         return $expires . '-' . self::sign($pollid, $holder, $expires);
     }
 

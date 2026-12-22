@@ -23,6 +23,7 @@
     * entries - questions, each with time, prompt, anonymous, purged, answer, right, wrong and solution
     * hasentries - whether there are any
     * roomurl - address of the room
+    * style - colours of the site as CSS, may be empty
 
     Example context (json):
     {
@@ -37,10 +38,11 @@
             "solution": "Correct answer: No"
         }],
         "hasentries": true,
+        "style": "",
         "roomurl": "https://moodle.example.edu/mod/classpoll/view.php?id=2"
     }
 }}
-<div class="clp-phone" data-region="clp-recap">
+<div class="clp-phone" data-region="clp-recap"{{#style}} style="{{style}}"{{/style}}>
     <h2 class="clp-title">{{#str}}recap, mod_classpoll{{/str}}</h2>
     {{#hasentries}}
         <ol class="clp-recap">

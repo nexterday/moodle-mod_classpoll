@@ -5,8 +5,8 @@
     --clp-text: #f2f6fa;
     --clp-soft: #b4c2d1;
     --clp-line: #5f738a;
-    --clp-accent: #37c8b4;
-    --clp-onaccent: #06201c;
+    --clp-accent: var(--clp-brand-dark, #37c8b4);
+    --clp-onaccent: var(--clp-onbrand-dark, #06201c);
     --clp-before: #ffc75f;
     background: var(--clp-bg);
     border-radius: 0.75rem;
@@ -25,9 +25,51 @@
     --clp-text: #101a26;
     --clp-soft: #465668;
     --clp-line: #74869a;
-    --clp-accent: #0b7567;
-    --clp-onaccent: #f5fffd;
+    --clp-accent: var(--clp-brand-light, #0b7567);
+    --clp-onaccent: var(--clp-onbrand-light, #f5fffd);
     --clp-before: #a04b00;
+}
+
+/* The brand colours are computed for the panels above. Panels of other looks must not be lighter in the dark or darker in the light. */
+.clp-console[data-clp-look="contrast"] {
+    --clp-bg: #000;
+    --clp-panel: #1c1c1c;
+    --clp-text: #fff;
+    --clp-soft: #e6e6e6;
+    --clp-line: #fff;
+}
+
+.clp-console[data-clp-look="contrast"][data-clp-theme="light"] {
+    --clp-bg: #fff;
+    --clp-panel: #e6e6e6;
+    --clp-text: #000;
+    --clp-soft: #262626;
+    --clp-line: #000;
+}
+
+.clp-console[data-clp-look="vivid"] {
+    --clp-bar-1: #4cc9f0;
+    --clp-bar-2: #f9844a;
+    --clp-bar-3: #c77dff;
+    --clp-bar-4: #90be6d;
+    --clp-bar-5: #f94d8a;
+}
+
+.clp-console[data-clp-look="vivid"][data-clp-theme="light"] {
+    --clp-bar-1: #0077b6;
+    --clp-bar-2: #c2410c;
+    --clp-bar-3: #7b2cbf;
+    --clp-bar-4: #3a7d1e;
+    --clp-bar-5: #c2185b;
+}
+
+.clp-logo {
+    background: #fff;
+    border-radius: 0.375rem;
+    height: 2.5em;
+    max-width: 12em;
+    object-fit: contain;
+    padding: 0.25em 0.5em;
 }
 
 .clp-console:fullscreen {
@@ -339,6 +381,26 @@
     transition: inline-size 0.3s ease-out;
 }
 
+.clp-row:nth-child(5n + 1) .clp-fill {
+    background: var(--clp-bar-1, var(--clp-accent));
+}
+
+.clp-row:nth-child(5n + 2) .clp-fill {
+    background: var(--clp-bar-2, var(--clp-accent));
+}
+
+.clp-row:nth-child(5n + 3) .clp-fill {
+    background: var(--clp-bar-3, var(--clp-accent));
+}
+
+.clp-row:nth-child(5n + 4) .clp-fill {
+    background: var(--clp-bar-4, var(--clp-accent));
+}
+
+.clp-row:nth-child(5n + 5) .clp-fill {
+    background: var(--clp-bar-5, var(--clp-accent));
+}
+
 .clp-before {
     border-inline-end: 4px solid var(--clp-before);
     display: block;
@@ -358,7 +420,22 @@
     grid-column: 2 / -1;
 }
 
-/* Answer screen of the students. It follows the theme of the site. */
+/* Screens that follow the theme of the site. */
+.clp-phone,
+.clp-analytics {
+    --clp-choice: var(--clp-brand-light, #0b7567);
+    --clp-onchoice: var(--clp-onbrand-light, #fff);
+    --clp-mark: var(--clp-brand-light, #0e8a7a);
+}
+
+[data-bs-theme="dark"] .clp-phone,
+[data-bs-theme="dark"] .clp-analytics {
+    --clp-choice: var(--clp-brand-dark, #0b7567);
+    --clp-onchoice: var(--clp-onbrand-dark, #fff);
+    --clp-mark: var(--clp-brand-dark, #0e8a7a);
+}
+
+/* Answer screen of the students. */
 .clp-phone {
     display: flex;
     flex-direction: column;
@@ -400,7 +477,7 @@
 
 .clp-pulse {
     animation: clp-pulse 1.6s ease-in-out infinite;
-    background: #0e8a7a;
+    background: var(--clp-mark);
     border-radius: 50%;
     display: inline-block;
     height: 1rem;
@@ -434,14 +511,14 @@
 }
 
 .clp-choice:focus-visible {
-    outline: 3px solid #0e8a7a;
+    outline: 3px solid var(--clp-mark);
     outline-offset: 2px;
 }
 
 .clp-choice[aria-pressed="true"] {
-    background: #0b7567;
-    border-color: #0b7567;
-    color: #fff;
+    background: var(--clp-choice);
+    border-color: var(--clp-choice);
+    color: var(--clp-onchoice);
 }
 
 .clp-choice:disabled:not([aria-pressed="true"]) {
@@ -474,9 +551,9 @@
 }
 
 .clp-right {
-    background: #0b7567;
-    border-color: #0b7567;
-    color: #fff;
+    background: var(--clp-choice);
+    border-color: var(--clp-choice);
+    color: var(--clp-onchoice);
 }
 
 .clp-recap,
@@ -556,7 +633,7 @@
 }
 
 .clp-meter span {
-    background: #0e8a7a;
+    background: var(--clp-mark);
     display: block;
     height: 100%;
 }

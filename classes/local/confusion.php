@@ -68,7 +68,7 @@ final class confusion {
      * @return bool
      */
     public function is_enabled(): bool {
-        return (bool) $this->room->poll->confusion;
+        return features::in_use($this->room->poll, 'confusion');
     }
 
     /**

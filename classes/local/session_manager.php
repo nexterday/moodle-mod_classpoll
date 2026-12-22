@@ -96,6 +96,7 @@ final class session_manager {
      */
     public function start(string $preset, string $prompt = ''): \stdClass {
         $question = presets::question($preset, $prompt);
+        features::require_kind($question->qtype);
         return $this->locked(fn(): \stdClass => $this->open($question->insert($this->room->id())));
     }
 
@@ -104,10 +105,14 @@ final class session_manager {
      *
      * @param int $questionid Question.
      * @return \stdClass The new session.
-     * @throws \moodle_exception If the deck does not contain the question.
+     * @throws \moodle_exception If the deck does not contain the question or the site does not allow its kind.
      */
     public function ask(int $questionid): \stdClass {
-        return $this->locked(fn(): \stdClass => $this->open((new deck($this->room))->get($questionid)->id));
+        return $this->locked(function () use ($questionid): \stdClass {
+            $question = (new deck($this->room))->get($questionid);
+            features::require_kind($question->qtype);
+            return $this->open($question->id);
+        });
     }
 
     /**

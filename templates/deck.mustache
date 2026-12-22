@@ -38,6 +38,7 @@
             "labels": ["Yes", "No"],
             "solution": "Correct answer: No",
             "asked": true,
+            "off": false,
             "first": true,
             "last": true,
             "editurl": "https://moodle.example.edu/mod/classpoll/edit.php?id=2&questionid=1",
@@ -66,6 +67,7 @@
                     <p class="clp-tags">
                         <span class="clp-tag">{{kind}}</span>
                         {{#asked}}<span class="clp-tag">{{#str}}asked, mod_classpoll{{/str}}</span>{{/asked}}
+                        {{#off}}<span class="clp-tag">{{#str}}kindoff, mod_classpoll{{/str}}</span>{{/off}}
                     </p>
                     {{#labels.0}}
                         <ul>

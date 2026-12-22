@@ -22,6 +22,7 @@ use core\output\renderable;
 use core\output\renderer_base;
 use core\output\templatable;
 use mod_classpoll\local\deck;
+use mod_classpoll\local\features;
 use mod_classpoll\local\question;
 use mod_classpoll\local\room;
 
@@ -60,6 +61,7 @@ final class deck_page implements renderable, templatable {
                 'labels' => array_column($question->choices, 'label'),
                 'solution' => $solution === '' ? '' : get_string('solution', 'mod_classpoll', $solution),
                 'asked' => in_array($question->id, $asked, true),
+                'off' => !features::allows_kind($question->qtype),
                 'first' => $i === 0,
                 'last' => $i === count($questions) - 1,
                 'editurl' => $this->url('edit.php', ['questionid' => $question->id]),
@@ -77,10 +79,10 @@ final class deck_page implements renderable, templatable {
             'sesskey' => sesskey(),
             'roomurl' => $this->url('view.php'),
             'importurl' => $this->url('import.php'),
-            'kinds' => array_map(fn(string $qtype): array => [
+            'kinds' => array_values(array_map(fn(string $qtype): array => [
                 'name' => get_string('qtype:' . $qtype, 'mod_classpoll'),
                 'url' => $this->url('edit.php', ['qtype' => $qtype]),
-            ], question::TYPES),
+            ], array_filter(question::TYPES, features::allows_kind(...)))),
         ];
     }
 

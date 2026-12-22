@@ -24,6 +24,8 @@ namespace mod_classpoll\local;
  * Entering the current PIN admits the browser session for the length of a lecture. The time of the scan counts and not the
  * time of the login after it, because a login can take longer than a PIN lasts.
  *
+ * The Moodle App has no browser session. There a signed pass for one user and room takes its place.
+ *
  * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
@@ -56,11 +58,15 @@ final class admission {
      * Whether the current session may answer.
      *
      * @param room $room Room.
+     * @param string $pass Pass from {@see self::issue_pass()}, if there is one.
      * @return bool Always true if the PIN of the room does not change.
      */
-    public static function is_admitted(room $room): bool {
+    public static function is_admitted(room $room, string $pass = ''): bool {
         global $SESSION, $USER;
-        if (!$room->poll->rotating) {
+        if (!features::in_use($room->poll, 'rotating')) {
+            return true;
+        }
+        if ($pass !== '' && ticket::is_valid($pass, $room->id(), 'pass' . $USER->id)) {
             return true;
         }
         $entry = $SESSION->mod_classpoll_admitted[$room->id()] ?? null;
@@ -71,12 +77,24 @@ final class admission {
      * Stop everybody who has not entered the current PIN.
      *
      * @param room $room Room.
+     * @param string $pass Pass, if there is one.
      * @throws \moodle_exception If the session is not admitted.
      */
-    public static function require(room $room): void {
-        if (!self::is_admitted($room)) {
+    public static function require(room $room, string $pass = ''): void {
+        if (!self::is_admitted($room, $pass)) {
             throw new \moodle_exception('error:notadmitted', 'mod_classpoll');
         }
+    }
+
+    /**
+     * Create a pass for the current user, for clients without a browser session. Call only after the user was admitted.
+     *
+     * @param room $room Room.
+     * @return string
+     */
+    public static function issue_pass(room $room): string {
+        global $USER;
+        return ticket::issue($room->id(), 'pass' . $USER->id, self::LIFETIME);
     }
 
     /**
@@ -100,7 +118,8 @@ final class admission {
         $now = self::now();
         $scanned = $arrival && $arrival['code'] === $code && $arrival['time'] >= $now - self::LOGINTIME;
         $suffix = join_code::suffix($code);
-        if (!rotating_code::is_valid($room->id(), $suffix, $scanned ? $arrival['time'] : $now)) {
+        $known = join_code::base($code) === $room->poll->joincode;
+        if (!$known || !rotating_code::is_valid($room->id(), $suffix, $scanned ? $arrival['time'] : $now)) {
             self::count_failure($room);
             return 'error:oldcode';
         }

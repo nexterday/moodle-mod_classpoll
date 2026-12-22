@@ -3,7 +3,7 @@
 A Moodle activity for asking your class a question and watching the answers come in. Students scan a QR code or type a
 short PIN and answer on their phones. Everything runs on your own Moodle server.
 
-**Status:** development version 0.5.0, not ready for production.
+**Status:** development version 0.6.0, not ready for production.
 
 This is a hobby project, built and maintained in spare time. Support and fixes come as time allows.
 
@@ -27,6 +27,7 @@ This is a hobby project, built and maintained in spare time. Support and fixes c
 - **Grades without effort.** Participation goes to the gradebook by itself, correct answers too if you like.
 - **See who drops out.** The analytics list students with low participation and show the results of all questions. Download
   them as a table or as a PDF report.
+- **Works in the Moodle App.** Students can answer there, too.
 - **Tidy afterwards.** Answers can be deleted and the activity hidden some time after class. Participation and grades stay.
 
 ## Requirements
@@ -57,6 +58,27 @@ Nginx:
 ```
 location = /poll { return 302 /mod/classpoll/join.php; }
 ```
+
+## Site settings
+
+Under **Site administration > Plugins > Activity modules > Class poll**:
+
+- **Appearance:** a colour, a logo for the projector, and its look: calm, high contrast, or a colour for every answer. Any
+  colour works. It is made lighter or darker where text would be hard to read.
+- **Features:** turn off anonymous answers, open answers and word clouds, the "I am lost" button, the changing PIN or the link on
+  course pages. This works at once in all rooms. Only rooms that are already anonymous stay so, because students rely on it.
+- **Deletion of answers:** a limit for the whole site. When it is reached, answers are deleted even in rooms that keep everything.
+  Participation, grades and final counts stay.
+- **Settings of new rooms:** what lecturers find when they add a room. They can change it.
+
+## Moodle App
+
+Students open the room in the course and answer there. They need a connection. Where the PIN changes, the app asks for the one on
+the projector, once per lecture (4 hours).
+
+- The QR code opens the browser and not the app.
+- People who are not enrolled in an open room take part in the browser.
+- Lecturers ask questions in a browser. The app offers a button that opens it.
 
 ## Question deck
 
@@ -173,7 +195,8 @@ question. For word clouds it contains the words, for open answers only their num
 
 ## Known limitations
 
-- Typed answers are not filtered. Whatever a student sends can appear on the projector once you show the results.
+- Typed answers are not filtered. Whatever a student sends can appear on the projector once you show the results. An administrator
+  can turn off open answers and word clouds.
 - Groups are not supported.
 
 ## Contributing

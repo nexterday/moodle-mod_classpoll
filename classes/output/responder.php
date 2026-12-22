@@ -22,6 +22,7 @@ use core\output\renderable;
 use core\output\renderer_base;
 use core\output\templatable;
 use mod_classpoll\local\ballot;
+use mod_classpoll\local\branding;
 use mod_classpoll\local\confusion;
 use mod_classpoll\local\live_state;
 use mod_classpoll\local\participation;
@@ -68,6 +69,7 @@ final class responder implements renderable, templatable {
         return [
             'pollid' => $this->room->id(),
             'name' => $this->room->name(),
+            'style' => branding::style(),
             'standalone' => $this->standalone,
             'ticket' => $this->visitor?->ticket($this->room->id()) ?? ticket::issue($this->room->id(), $this->userid),
             'visitor' => (bool) $this->visitor,

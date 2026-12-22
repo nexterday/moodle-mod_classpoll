@@ -48,6 +48,9 @@ final class cleanup {
     /** @var int Default delay, in seconds. */
     public const DEFAULTDELAY = 30 * DAYSECS;
 
+    /** @var int[] How long a site can keep answers, in seconds. */
+    public const LIMITS = [DAYSECS, WEEKSECS, 30 * DAYSECS, 90 * DAYSECS, 180 * DAYSECS, YEARSECS, 2 * YEARSECS];
+
     /** @var int Seconds after which a question that was never ended is ended. */
     public const ABANDONED = DAYSECS;
 
@@ -67,6 +70,15 @@ final class cleanup {
     }
 
     /**
+     * How long answers are kept at most on this site, whatever the settings of a room are.
+     *
+     * @return int Seconds, 0 if there is no limit.
+     */
+    public static function limit(): int {
+        return max(0, (int) get_config('mod_classpoll', 'maxretention'));
+    }
+
+    /**
      * Rooms with something to do.
      *
      * @return int[] IDs.
@@ -74,6 +86,7 @@ final class cleanup {
     public static function due(): array {
         global $DB;
         $now = \core\di::get(\core\clock::class)->time();
+        $limit = self::limit();
         $sql = 'SELECT DISTINCT p.id
                   FROM {classpoll} p
                   JOIN {classpoll_sessions} s ON s.pollid = p.id
@@ -81,6 +94,7 @@ final class cleanup {
                        OR (s.status = :closed2 AND s.timeended + p.cleanupdelay <= :now
                            AND ((p.cleanup IN (:purge, :both1) AND s.timepurged = 0)
                                 OR (p.cleanup IN (:hide, :both2) AND s.timeended > p.timehidden)))
+                       OR (s.status = :closed3 AND s.timepurged = 0 AND s.timeended <= :expired)
               ORDER BY p.id';
         return array_map('intval', $DB->get_fieldset_sql($sql, [
             'closed1' => session_manager::CLOSED,
@@ -91,6 +105,9 @@ final class cleanup {
             'both1' => self::PURGE_AND_HIDE,
             'hide' => self::HIDE,
             'both2' => self::PURGE_AND_HIDE,
+            'closed3' => session_manager::CLOSED,
+            // Without a limit no question is old enough.
+            'expired' => $limit ? $now - $limit : -1,
         ]));
     }
 
@@ -102,7 +119,7 @@ final class cleanup {
     public function run(): bool {
         (new session_manager($this->room))->end_abandoned($this->now - self::ABANDONED);
         $mode = (int) $this->room->poll->cleanup;
-        $purge = in_array($mode, [self::PURGE, self::PURGE_AND_HIDE], true) ? $this->sessions_to_purge() : [];
+        $purge = $this->sessions_to_purge();
         $hide = in_array($mode, [self::HIDE, self::PURGE_AND_HIDE], true) && $this->should_hide();
         if (!$purge && !$hide) {
             return true;
@@ -126,11 +143,21 @@ final class cleanup {
      */
     private function sessions_to_purge(): array {
         global $DB;
+        $delays = [];
+        if (in_array((int) $this->room->poll->cleanup, [self::PURGE, self::PURGE_AND_HIDE], true)) {
+            $delays[] = (int) $this->room->poll->cleanupdelay;
+        }
+        if (self::limit()) {
+            $delays[] = self::limit();
+        }
+        if (!$delays) {
+            return [];
+        }
         return array_map('intval', $DB->get_fieldset_select(
             'classpoll_sessions',
             'id',
             'pollid = ? AND status = ? AND timepurged = 0 AND timeended <= ?',
-            [$this->room->id(), session_manager::CLOSED, $this->now - (int) $this->room->poll->cleanupdelay]
+            [$this->room->id(), session_manager::CLOSED, $this->now - min($delays)]
         ));
     }
 

@@ -21,6 +21,7 @@ namespace mod_classpoll\output;
 use core\output\renderable;
 use core\output\renderer_base;
 use core\output\templatable;
+use mod_classpoll\local\branding;
 use mod_classpoll\local\recap;
 use mod_classpoll\local\room;
 
@@ -62,6 +63,7 @@ final class recap_page implements renderable, templatable {
         ] + $entry, (new recap($this->room))->entries($this->userid, $this->page));
         return [
             'entries' => $entries,
+            'style' => branding::style(),
             'hasentries' => (bool) $entries,
             'roomurl' => (new \moodle_url('/mod/classpoll/view.php', ['id' => $this->room->cm->id]))->out(false),
         ];

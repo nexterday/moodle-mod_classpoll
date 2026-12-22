@@ -58,6 +58,15 @@ final class deck {
     }
 
     /**
+     * Questions that can be asked. The site may have turned off some kinds.
+     *
+     * @return question[] By ID.
+     */
+    public function playable(): array {
+        return array_filter($this->questions(), fn(question $question): bool => features::allows_kind($question->qtype));
+    }
+
+    /**
      * One question.
      *
      * @param int $id Question.
@@ -111,7 +120,7 @@ final class deck {
             1
         );
         $position = $last ? (int) reset($last)->sortorder : 0;
-        foreach ($this->questions() as $question) {
+        foreach ($this->playable() as $question) {
             if ($question->sortorder > $position) {
                 return $question->id;
             }

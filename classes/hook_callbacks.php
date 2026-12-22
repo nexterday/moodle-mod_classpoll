@@ -20,6 +20,7 @@ namespace mod_classpoll;
 
 use core\hook\output\before_footer_html_generation;
 use mod_classpoll\local\course_notice;
+use mod_classpoll\local\features;
 
 /**
  * Callbacks for hooks of Moodle.
@@ -37,7 +38,10 @@ final class hook_callbacks {
      */
     public static function before_footer_html_generation(before_footer_html_generation $hook): void {
         global $PAGE;
-        if (during_initial_install() || !get_config('mod_classpoll', 'version') || !course_notice::fits($PAGE)) {
+        if (during_initial_install() || !get_config('mod_classpoll', 'version')) {
+            return;
+        }
+        if (!features::is_allowed(features::LINK) || !course_notice::fits($PAGE)) {
             return;
         }
         $cm = course_notice::live_room($PAGE->course);

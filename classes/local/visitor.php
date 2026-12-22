@@ -48,8 +48,7 @@ final class visitor {
      * @return bool False also if students could not open the room at the moment.
      */
     public static function are_welcome(room $room): bool {
-        return $room->poll->conference
-            && get_config('mod_classpoll', 'allowconference')
+        return features::in_use($room->poll, 'conference')
             && $room->cm->visible
             && $room->cm->get_course()->visible
             && $room->cm->available;

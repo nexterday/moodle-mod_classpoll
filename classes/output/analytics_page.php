@@ -22,6 +22,7 @@ use core\output\renderable;
 use core\output\renderer_base;
 use core\output\templatable;
 use mod_classpoll\local\analytics;
+use mod_classpoll\local\branding;
 use mod_classpoll\local\export;
 use mod_classpoll\local\question_result;
 use mod_classpoll\local\room;
@@ -85,6 +86,7 @@ final class analytics_page implements renderable, templatable {
         $low = $this->roster->count_below($this->threshold);
         $students = $this->tab === self::STUDENTS;
         return [
+            'style' => branding::style(),
             'figures' => $this->figures($summary, $low),
             'hasquestions' => $this->roster->total > 0,
             'cmid' => (int) $this->room->cm->id,

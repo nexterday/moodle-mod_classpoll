@@ -20,6 +20,7 @@
     Participation and results of a room.
 
     Context variables required for this template:
+    * style - colours of the site as CSS, may be empty
     * figures - figures at the top, each with label and value
     * hasquestions - whether any question has ended
     * cmid - course module
@@ -31,6 +32,7 @@
 
     Example context (json):
     {
+        "style": "",
         "figures": [{"label": "Questions", "value": 12}, {"label": "Average participation", "value": "74%"}],
         "hasquestions": true,
         "cmid": 2,
@@ -81,7 +83,7 @@
         }
     }
 }}
-<div class="clp-analytics" data-region="clp-analytics">
+<div class="clp-analytics" data-region="clp-analytics"{{#style}} style="{{style}}"{{/style}}>
     <h2>{{#str}}analytics, mod_classpoll{{/str}}</h2>
     {{^hasquestions}}
         <p>{{#str}}analytics:empty, mod_classpoll{{/str}}</p>

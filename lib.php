@@ -23,6 +23,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use mod_classpoll\local\branding;
 use mod_classpoll\local\course_notice;
 use mod_classpoll\local\gradebook;
 use mod_classpoll\local\join_code;
@@ -235,4 +236,25 @@ function classpoll_reset_userdata($data): array {
         'item' => get_string('reset:answers', 'mod_classpoll'),
         'error' => false,
     ]];
+}
+
+/**
+ * Send a file. The plugin has only the logo, which is public like the pages that show it.
+ *
+ * @param stdClass|null $course Course.
+ * @param stdClass|null $cm Course module.
+ * @param context $context Context.
+ * @param string $filearea File area.
+ * @param array $args Revision and file name.
+ * @param bool $forcedownload Whether to download the file.
+ * @param array $options Options for sending the file.
+ * @return bool False if there is no such file.
+ */
+function classpoll_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []): bool {
+    $isours = $context->contextlevel == CONTEXT_SYSTEM && $filearea === branding::FILEAREA && count($args) === 2;
+    $file = $isours ? branding::logo_file($args[1]) : null;
+    if (!$file) {
+        return false;
+    }
+    send_stored_file($file, YEARSECS, 0, $forcedownload, ['cacheability' => 'public'] + $options);
 }

@@ -22,6 +22,7 @@
     Context variables required for this template:
     * pollid - room
     * name - name of the room
+    * style - colours of the site as CSS, may be empty
     * standalone - whether the page has no other heading
     * ticket - ticket for the heartbeat
     * state - state of the room as JSON
@@ -37,6 +38,7 @@
     {
         "pollid": 1,
         "name": "Biology 101",
+        "style": "",
         "standalone": true,
         "ticket": "",
         "state": "{\"status\":\"waiting\",\"sessionid\":0,\"round\":0,\"anonymous\":false,\"qtype\":\"\",\"prompt\":\"\",\"choices\":[],\"maxlength\":0,\"discussing\":false}",
@@ -52,7 +54,7 @@
     }
 }}
 <div class="clp-phone" id="clp-responder-{{uniqid}}" data-pollid="{{pollid}}" data-ticket="{{ticket}}" data-state="{{state}}"
-    data-answer="{{answer}}" data-visitor="{{#visitor}}1{{/visitor}}" data-wait="{{wait}}">
+    data-answer="{{answer}}" data-visitor="{{#visitor}}1{{/visitor}}" data-wait="{{wait}}"{{#style}} style="{{style}}"{{/style}}>
     {{#standalone}}
         <header class="clp-phonebar">
             <h1 class="clp-title">{{{name}}}</h1>

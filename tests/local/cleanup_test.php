@@ -195,6 +195,43 @@ final class cleanup_test extends room_testcase {
     }
 
     /**
+     * The limit of the site also counts in rooms that keep everything. It neither hides them nor delays an earlier clean-up.
+     */
+    public function test_limit_of_the_site(): void {
+        global $DB;
+        $this->run_lecture(cleanup::KEEP);
+        set_config('maxretention', WEEKSECS, 'mod_classpoll');
+        $this->clock->bump(WEEKSECS - 1);
+        $this->assertSame('', $this->run_task());
+        $this->clock->bump(1);
+        $this->assertStringContainsString('done', $this->run_task());
+        $this->assertSame(0, $DB->count_records('classpoll_responses'));
+        $this->assertTrue($this->is_visible());
+        $this->assertSame('', $this->run_task());
+
+        $this->run_lecture(cleanup::PURGE);
+        $this->clock->bump(DAYSECS);
+        $this->run_task();
+        $this->assertSame(0, $DB->count_records('classpoll_responses'));
+    }
+
+    /**
+     * A room that is only hidden loses its answers when the limit of the site is reached, not before.
+     */
+    public function test_limit_after_hiding(): void {
+        global $DB;
+        $this->run_lecture(cleanup::HIDE);
+        set_config('maxretention', WEEKSECS, 'mod_classpoll');
+        $this->clock->bump(DAYSECS);
+        $this->run_task();
+        $this->assertFalse($this->is_visible());
+        $this->assertSame(2, $DB->count_records('classpoll_responses'));
+        $this->clock->bump(WEEKSECS);
+        $this->run_task();
+        $this->assertSame(0, $DB->count_records('classpoll_responses'));
+    }
+
+    /**
      * A question that was forgotten ends after a day, in every room.
      */
     public function test_abandoned_question(): void {

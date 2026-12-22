@@ -2,6 +2,16 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.6.0
+
+- Nothing changes until you change the new settings under **Site administration > Plugins > Activity modules > Class poll**.
+- "Delete answers at the latest after" also applies to existing rooms and to answers that are already older. It is off by default.
+- The Moodle App picks up the activity after students log in to the app again or refresh the site there.
+- Web services: `mod_classpoll_open_room` is new. It exchanges a changing PIN for a pass, because the app has no browser session.
+  `mod_classpoll_get_state`, `mod_classpoll_submit_vote` and `mod_classpoll_signal_confusion` take the pass as a new optional
+  parameter `pass`. These four services belong to the official mobile service.
+- `error:kindoff` is a new error when a question of a kind is asked that the site has turned off.
+
 ## 0.5.0
 
 - Nothing to set up. The analytics also cover questions asked before the upgrade.

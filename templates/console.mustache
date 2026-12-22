@@ -37,6 +37,10 @@
     * next - prepared question that comes next, 0 at the end
     * deckurl - address of the page to prepare questions
     * analyticsurl - address of the page with participation and results
+    * style - colours of the site as CSS, may be empty
+    * look - look of the projector: calm, contrast or vivid
+    * theme - whether the projector starts dark or light
+    * logo - address of the logo, may be empty
 
     Example context (json):
     {
@@ -57,13 +61,18 @@
         "decksize": 1,
         "next": 1,
         "deckurl": "https://moodle.example.edu/mod/classpoll/deck.php?id=2",
-        "analyticsurl": "https://moodle.example.edu/mod/classpoll/analytics.php?id=2"
+        "analyticsurl": "https://moodle.example.edu/mod/classpoll/analytics.php?id=2",
+        "style": "",
+        "look": "calm",
+        "theme": "dark",
+        "logo": ""
     }
 }}
 <div class="clp-console" id="clp-console-{{uniqid}}" data-pollid="{{pollid}}" data-results="{{results}}" data-next="{{next}}"
-    data-rotating="{{rotating}}" data-discussion="{{#discussion}}1{{/discussion}}" data-clp-theme="dark">
+    data-rotating="{{rotating}}" data-discussion="{{#discussion}}1{{/discussion}}" data-clp-theme="{{theme}}" data-clp-look="{{look}}"{{#style}} style="{{style}}"{{/style}}>
     <div class="clp-top">
         <div class="clp-joinline">
+            {{#logo}}<img class="clp-logo" src="{{logo}}" alt="">{{/logo}}
             <span>{{#str}}joinat, mod_classpoll{{/str}} <strong>{{typedurl}}</strong></span>
             <span class="clp-pin"><span>{{#str}}pin, mod_classpoll{{/str}}</span> <strong data-region="pin">{{pin}}</strong></span>
         </div>

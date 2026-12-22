@@ -21,7 +21,9 @@ namespace mod_classpoll\output;
 use core\output\renderable;
 use core\output\renderer_base;
 use core\output\templatable;
+use mod_classpoll\local\branding;
 use mod_classpoll\local\deck;
+use mod_classpoll\local\features;
 use mod_classpoll\local\presets;
 use mod_classpoll\local\qr;
 use mod_classpoll\local\question;
@@ -54,7 +56,7 @@ final class console implements renderable, templatable {
         $deck = new deck($this->room);
         $asked = $deck->asked();
         $questions = [];
-        foreach ($deck->questions() as $question) {
+        foreach ($deck->playable() as $question) {
             $questions[] = [
                 'id' => $question->id,
                 'prompt' => $question->prompt,
@@ -68,8 +70,8 @@ final class console implements renderable, templatable {
             'pollid' => $this->room->id(),
             'name' => $this->room->name(),
             'pin' => $this->room->pin(),
-            'rotating' => $this->room->poll->rotating ? rotating_code::seconds_left() : 0,
-            'confusion' => (bool) $this->room->poll->confusion,
+            'rotating' => features::in_use($this->room->poll, 'rotating') ? rotating_code::seconds_left() : 0,
+            'confusion' => features::in_use($this->room->poll, 'confusion'),
             'discussion' => $discussion ? format_time($discussion) : '',
             'typedurl' => $this->room->typed_url(),
             'qr' => qr::svg($this->room->join_url()->out(false), get_string('qrlabel', 'mod_classpoll')),
@@ -81,10 +83,14 @@ final class console implements renderable, templatable {
             'next' => $deck->next(),
             'deckurl' => (new \moodle_url('/mod/classpoll/deck.php', ['id' => $this->room->cm->id]))->out(false),
             'analyticsurl' => (new \moodle_url('/mod/classpoll/analytics.php', ['id' => $this->room->cm->id]))->out(false),
+            'style' => branding::style(),
+            'look' => branding::look(),
+            'theme' => branding::theme(),
+            'logo' => branding::logo_url(),
             'results' => json_encode(results::current($this->room)),
             'presets' => array_map(
                 fn(string $name): array => ['name' => $name, 'label' => get_string('preset:' . $name, 'mod_classpoll')],
-                presets::NAMES
+                presets::allowed()
             ),
         ];
     }

@@ -1,0 +1,85 @@
+<core-loading [hideUntil]="room.loaded">
+    <ion-card *ngIf="!room.admitted">
+        <ion-card-content>
+            <p role="status">{{ room.problem }}</p>
+            <ion-input type="text" [(ngModel)]="room.code" (keyup.enter)="enter()" maxlength="7" autocapitalize="characters"
+                autocomplete="off" [spellcheck]="false" fill="outline" labelPlacement="stacked"
+                [label]="'plugin.mod_classpoll.enterpin' | translate"></ion-input>
+            <ion-button expand="block" class="ion-margin-top" (click)="enter()" [disabled]="room.busy">
+                {{ 'plugin.mod_classpoll.join' | translate }}
+            </ion-button>
+        </ion-card-content>
+    </ion-card>
+
+    <ng-container *ngIf="room.admitted && room.state">
+        <ion-card *ngIf="room.status === 'waiting'">
+            <ion-card-content class="ion-text-center">
+                <h2>{{ 'plugin.mod_classpoll.waiting' | translate }}</h2>
+                <p>{{ 'plugin.mod_classpoll.waiting_desc' | translate }}</p>
+                <p *ngIf="room.total > 0">
+                    {{ 'plugin.mod_classpoll.participation' | translate: {$a: {attended: room.attended, total: room.total, percent: room.percent}} }}
+                </p>
+            </ion-card-content>
+        </ion-card>
+
+        <ion-card *ngIf="room.status !== 'waiting'">
+            <ion-card-content>
+                <p *ngIf="room.state.round > 1">{{ 'plugin.mod_classpoll.round' | translate: {$a: room.state.round} }}</p>
+                <p *ngIf="room.state.anonymous">{{ 'plugin.mod_classpoll.anonymoustag' | translate }}</p>
+                <h2 class="ion-text-wrap" *ngIf="room.state.prompt">{{ room.state.prompt }}</h2>
+                <h2 class="ion-text-wrap" *ngIf="!room.state.prompt">{{ 'plugin.mod_classpoll.lookatslide' | translate }}</h2>
+
+                <ion-button *ngFor="let choice of room.state.choices" expand="block" class="ion-text-wrap ion-margin-top"
+                    [fill]="(room.wanted ?? room.saved) === choice.key ? 'solid' : 'outline'"
+                    [attr.aria-pressed]="(room.wanted ?? room.saved) === choice.key"
+                    [disabled]="room.status !== 'open'" (click)="choose(choice.key)">
+                    {{ choice.label }}
+                </ion-button>
+
+                <ng-container *ngIf="room.state.maxlength > 0">
+                    <ion-input [type]="room.state.qtype === 'numeric' ? 'number' : 'text'" [(ngModel)]="room.typed" step="any"
+                        (keyup.enter)="sendTyped()" [maxlength]="room.state.maxlength" [disabled]="room.status !== 'open'"
+                        autocomplete="off" fill="outline" labelPlacement="stacked"
+                        [label]="'plugin.mod_classpoll.answerlabel:' + room.state.qtype | translate"></ion-input>
+                    <ion-button expand="block" class="ion-margin-top" [disabled]="room.status !== 'open'" (click)="sendTyped()">
+                        {{ 'plugin.mod_classpoll.send' | translate }}
+                    </ion-button>
+                </ng-container>
+            </ion-card-content>
+        </ion-card>
+
+        <div class="ion-padding ion-text-center" role="status">
+            <p *ngIf="room.empty && room.state.qtype === 'numeric'">{{ 'plugin.mod_classpoll.error:notanumber' | translate }}</p>
+            <p *ngIf="room.empty && room.state.qtype !== 'numeric'">{{ 'plugin.mod_classpoll.error:emptyanswer' | translate }}</p>
+            <p *ngIf="room.failure">{{ 'plugin.mod_classpoll.notsaved' | translate: {$a: room.failure.message} }}</p>
+            <ng-container *ngIf="!room.empty && !room.failure">
+                <p *ngIf="room.state.discussing">{{ 'plugin.mod_classpoll.discuss' | translate }}</p>
+                <p *ngIf="!room.state.discussing && room.status === 'frozen' && label(room.saved)">
+                    {{ 'plugin.mod_classpoll.pausedwith' | translate: {$a: label(room.saved)} }}
+                </p>
+                <p *ngIf="!room.state.discussing && room.status === 'frozen' && !label(room.saved)">
+                    {{ 'plugin.mod_classpoll.paused' | translate }}
+                </p>
+                <p *ngIf="room.status === 'open' && label(room.saved)">{{ 'plugin.mod_classpoll.saved' | translate: {$a: label(room.saved)} }}</p>
+            </ng-container>
+        </div>
+
+        <div class="ion-padding-horizontal ion-text-center" *ngIf="room.confusion">
+            <ion-button fill="outline" (click)="signalConfusion()" [disabled]="room.lost">
+                {{ 'plugin.mod_classpoll.lost' | translate }}
+            </ion-button>
+            <div role="status">
+                <p *ngIf="room.lost">{{ 'plugin.mod_classpoll.lost:sent' | translate }}</p>
+                <p *ngIf="room.lostfailure">{{ 'plugin.mod_classpoll.lost:failed' | translate: {$a: room.lostfailure.message} }}</p>
+            </div>
+        </div>
+
+        <ion-button *ngIf="room.recap" expand="block" fill="clear" core-site-plugins-new-content component="mod_classpoll"
+            method="recap_view" [args]="{cmid: CONTENT_OTHERDATA.cmid}" [preSets]="{getFromCache: false, saveToCache: false}"
+            [title]="'plugin.mod_classpoll.recap' | translate">
+            {{ 'plugin.mod_classpoll.recap' | translate }}
+        </ion-button>
+    </ng-container>
+
+    <p class="ion-padding ion-text-center" role="alert" *ngIf="room.offline">{{ 'plugin.mod_classpoll.offline' | translate }}</p>
+</core-loading>

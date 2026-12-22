@@ -32,6 +32,7 @@ $functions = [
         'type' => 'read',
         'ajax' => true,
         'readonlysession' => true,
+        'services' => [MOODLE_OFFICIAL_MOBILE_SERVICE],
     ],
     'mod_classpoll_submit_vote' => [
         'classname' => 'mod_classpoll\external\submit_vote',
@@ -40,6 +41,7 @@ $functions = [
         'capabilities' => 'mod/classpoll:vote',
         'ajax' => true,
         'readonlysession' => true,
+        'services' => [MOODLE_OFFICIAL_MOBILE_SERVICE],
     ],
     'mod_classpoll_get_results' => [
         'classname' => 'mod_classpoll\external\get_results',
@@ -85,6 +87,14 @@ $functions = [
         'capabilities' => 'mod/classpoll:vote',
         'ajax' => true,
         'readonlysession' => true,
+        'services' => [MOODLE_OFFICIAL_MOBILE_SERVICE],
+    ],
+    'mod_classpoll_open_room' => [
+        'classname' => 'mod_classpoll\external\open_room',
+        'description' => 'Open a room in the Moodle App: own answer, participation and whether a PIN is needed.',
+        'type' => 'write',
+        'capabilities' => 'mod/classpoll:vote',
+        'services' => [MOODLE_OFFICIAL_MOBILE_SERVICE],
     ],
     // Open rooms. These run without login and without cookies, a signed ticket from the answer page is the only proof.
     'mod_classpoll_visitor_state' => [

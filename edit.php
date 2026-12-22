@@ -25,6 +25,7 @@
 
 use mod_classpoll\form\question_form;
 use mod_classpoll\local\deck;
+use mod_classpoll\local\features;
 use mod_classpoll\local\question;
 use mod_classpoll\local\room;
 
@@ -40,6 +41,9 @@ $question = $questionid ? $deck->get($questionid) : null;
 $qtype = $question->qtype ?? required_param('qtype', PARAM_ALPHA);
 if (!in_array($qtype, question::TYPES, true)) {
     throw new invalid_parameter_exception('Unknown kind of question');
+}
+if (!$question) {
+    features::require_kind($qtype);
 }
 
 $deckurl = new moodle_url('/mod/classpoll/deck.php', ['id' => $room->cm->id]);

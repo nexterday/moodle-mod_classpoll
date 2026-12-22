@@ -46,6 +46,7 @@ final class submit_vote extends external_api {
             'sessionid' => new external_value(PARAM_INT, 'Session on the screen of the student'),
             'round' => new external_value(PARAM_INT, 'Round on the screen of the student'),
             'answer' => new external_value(PARAM_RAW, 'Key of the choice or typed text, checked against the question'),
+            'pass' => new external_value(PARAM_ALPHANUMEXT, 'Pass of the Moodle App, see open_room', VALUE_DEFAULT, ''),
         ]);
     }
 
@@ -56,18 +57,19 @@ final class submit_vote extends external_api {
      * @param int $sessionid Session.
      * @param int $round Round.
      * @param string $answer Key of the choice or typed text.
+     * @param string $pass Pass, only from the Moodle App.
      * @return array
      */
-    public static function execute(int $pollid, int $sessionid, int $round, string $answer): array {
+    public static function execute(int $pollid, int $sessionid, int $round, string $answer, string $pass = ''): array {
         global $USER;
         $params = self::validate_parameters(
             self::execute_parameters(),
-            ['pollid' => $pollid, 'sessionid' => $sessionid, 'round' => $round, 'answer' => $answer]
+            ['pollid' => $pollid, 'sessionid' => $sessionid, 'round' => $round, 'answer' => $answer, 'pass' => $pass]
         );
         $room = room::from_id($params['pollid']);
         self::validate_context($room->context);
         require_capability('mod/classpoll:vote', $room->context);
-        admission::require($room);
+        admission::require($room, $params['pass']);
         $ballot = new ballot($room);
         return ['answer' => $ballot->submit($params['sessionid'], $params['round'], $params['answer'], (int) $USER->id)];
     }

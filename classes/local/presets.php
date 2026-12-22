@@ -31,6 +31,16 @@ final class presets {
     public const NAMES = ['abcd', 'abcde', 'truefalse', 'yesno', 'scale5', 'numeric', 'wordcloud', 'text'];
 
     /**
+     * Instant questions the site allows.
+     *
+     * @return string[]
+     */
+    public static function allowed(): array {
+        // Presets with typed answers have the same names as the kinds of questions.
+        return array_values(array_filter(self::NAMES, features::allows_kind(...)));
+    }
+
+    /**
      * Question of a preset.
      *
      * @param string $name One of {@see self::NAMES}.

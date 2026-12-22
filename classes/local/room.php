@@ -125,7 +125,7 @@ final class room {
      * @return string With a space before the part that changes, if there is one.
      */
     public function pin(): string {
-        return $this->poll->joincode . ($this->poll->rotating ? ' ' . rotating_code::current($this->id()) : '');
+        return $this->poll->joincode . (features::in_use($this->poll, 'rotating') ? ' ' . rotating_code::current($this->id()) : '');
     }
 
     /**

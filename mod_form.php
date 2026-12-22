@@ -24,8 +24,8 @@
  */
 
 use mod_classpoll\local\cleanup;
-use mod_classpoll\local\recap;
-use mod_classpoll\local\session_manager;
+use mod_classpoll\local\features;
+use mod_classpoll\local\room_settings;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -54,15 +54,15 @@ class mod_classpoll_mod_form extends moodleform_mod {
         $mform->addRule('name', get_string('maximumchars', '', 255), 'maxlength', 255, 'client');
         $this->standard_intro_elements();
 
-        $mform->addElement('advcheckbox', 'anonymous', get_string('anonymous', 'mod_classpoll'));
-        $mform->addHelpButton('anonymous', 'anonymous', 'mod_classpoll');
+        // A room that is anonymous already can stay so.
+        if (features::is_allowed(features::ANONYMOUS) || !empty($this->current->anonymous)) {
+            $mform->addElement('advcheckbox', 'anonymous', get_string('anonymous', 'mod_classpoll'));
+            $mform->setDefault('anonymous', room_settings::default_for('anonymous'));
+            $mform->addHelpButton('anonymous', 'anonymous', 'mod_classpoll');
+        }
 
-        $mform->addElement('select', 'recap', get_string('recapsetting', 'mod_classpoll'), [
-            recap::SOLUTIONS => get_string('recapsetting:solutions', 'mod_classpoll'),
-            recap::ANSWERS => get_string('recapsetting:answers', 'mod_classpoll'),
-            recap::OFF => get_string('recapsetting:off', 'mod_classpoll'),
-        ]);
-        $mform->setDefault('recap', recap::SOLUTIONS);
+        $mform->addElement('select', 'recap', get_string('recapsetting', 'mod_classpoll'), room_settings::recaps());
+        $mform->setDefault('recap', room_settings::default_for('recap'));
         $mform->addHelpButton('recap', 'recapsetting', 'mod_classpoll');
 
         $this->add_classroom_elements();
@@ -79,22 +79,24 @@ class mod_classpoll_mod_form extends moodleform_mod {
     private function add_classroom_elements(): void {
         $mform = $this->_form;
         $mform->addElement('header', 'classroomheader', get_string('classroom', 'mod_classpoll'));
-        $mform->addElement('advcheckbox', 'confusion', get_string('confusion', 'mod_classpoll'));
-        $mform->setDefault('confusion', 1);
-        $mform->addHelpButton('confusion', 'confusion', 'mod_classpoll');
-
-        $times = [0 => get_string('discussion:none', 'mod_classpoll')];
-        foreach (session_manager::DISCUSSIONS as $seconds) {
-            $times[$seconds] = format_time($seconds);
+        if (features::is_allowed(features::CONFUSION)) {
+            $mform->addElement('advcheckbox', 'confusion', get_string('confusion', 'mod_classpoll'));
+            $mform->setDefault('confusion', room_settings::default_for('confusion'));
+            $mform->addHelpButton('confusion', 'confusion', 'mod_classpoll');
         }
+
+        $times = room_settings::discussions();
         $mform->addElement('select', 'discussion', get_string('discussion', 'mod_classpoll'), $times);
-        $mform->setDefault('discussion', session_manager::DEFAULTDISCUSSION);
+        $mform->setDefault('discussion', room_settings::default_for('discussion'));
         $mform->addHelpButton('discussion', 'discussion', 'mod_classpoll');
 
-        $mform->addElement('advcheckbox', 'rotating', get_string('rotating', 'mod_classpoll'));
-        $mform->addHelpButton('rotating', 'rotating', 'mod_classpoll');
+        if (features::is_allowed(features::ROTATING)) {
+            $mform->addElement('advcheckbox', 'rotating', get_string('rotating', 'mod_classpoll'));
+            $mform->setDefault('rotating', room_settings::default_for('rotating'));
+            $mform->addHelpButton('rotating', 'rotating', 'mod_classpoll');
+        }
 
-        if (get_config('mod_classpoll', 'allowconference')) {
+        if (features::is_allowed(features::CONFERENCE)) {
             $mform->addElement('advcheckbox', 'conference', get_string('conference', 'mod_classpoll'));
             $mform->addHelpButton('conference', 'conference', 'mod_classpoll');
         }
@@ -106,22 +108,19 @@ class mod_classpoll_mod_form extends moodleform_mod {
     private function add_cleanup_elements(): void {
         $mform = $this->_form;
         $mform->addElement('header', 'cleanupheader', get_string('cleanup', 'mod_classpoll'));
-        $mform->addElement('select', 'cleanup', get_string('cleanupmode', 'mod_classpoll'), [
-            cleanup::KEEP => get_string('cleanupmode:keep', 'mod_classpoll'),
-            cleanup::PURGE => get_string('cleanupmode:purge', 'mod_classpoll'),
-            cleanup::HIDE => get_string('cleanupmode:hide', 'mod_classpoll'),
-            cleanup::PURGE_AND_HIDE => get_string('cleanupmode:both', 'mod_classpoll'),
-        ]);
-        $mform->setDefault('cleanup', cleanup::KEEP);
+        $mform->addElement('select', 'cleanup', get_string('cleanupmode', 'mod_classpoll'), room_settings::cleanups());
+        $mform->setDefault('cleanup', room_settings::default_for('cleanup'));
         $mform->addHelpButton('cleanup', 'cleanupmode', 'mod_classpoll');
 
-        $delays = [];
-        foreach (cleanup::DELAYS as $delay) {
-            $delays[$delay] = $delay ? format_time($delay) : get_string('cleanupdelay:none', 'mod_classpoll');
-        }
+        $delays = room_settings::delays();
         $mform->addElement('select', 'cleanupdelay', get_string('cleanupdelay', 'mod_classpoll'), $delays);
-        $mform->setDefault('cleanupdelay', cleanup::DEFAULTDELAY);
+        $mform->setDefault('cleanupdelay', room_settings::default_for('cleanupdelay'));
         $mform->hideIf('cleanupdelay', 'cleanup', 'eq', cleanup::KEEP);
+
+        if (cleanup::limit()) {
+            $note = get_string('retentionnote', 'mod_classpoll', format_time(cleanup::limit()));
+            $mform->addElement('static', 'retentionnote', '', $note);
+        }
     }
 
     /**

@@ -1,0 +1,10 @@
+<ion-card>
+    <ion-card-content>
+        <p *ngIf="CONTENT_OTHERDATA.control == 1">{{ 'plugin.mod_classpoll.app:control' | translate }}</p>
+        <p *ngIf="CONTENT_OTHERDATA.control != 1">{{ 'plugin.mod_classpoll.cannotvote' | translate }}</p>
+        <ion-button *ngIf="CONTENT_OTHERDATA.control == 1" expand="block" class="ion-margin-top" [href]="CONTENT_OTHERDATA.url" core-link
+            [inApp]="false" autoLogin="yes" [showBrowserWarning]="false">
+            {{ 'plugin.mod_classpoll.app:open' | translate }}
+        </ion-button>
+    </ion-card-content>
+</ion-card>

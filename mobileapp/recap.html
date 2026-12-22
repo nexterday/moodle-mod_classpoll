@@ -1,0 +1,29 @@
+<ion-card *ngFor="let entry of CONTENT_OTHERDATA.entries">
+    <ion-card-content class="ion-text-wrap">
+        <p>{{ entry.time }}</p>
+        <h2 *ngIf="entry.prompt">{{ entry.prompt }}</h2>
+        <h2 *ngIf="!entry.prompt">{{ 'plugin.mod_classpoll.lookatslide' | translate }}</h2>
+        <p *ngIf="entry.anonymous">{{ 'plugin.mod_classpoll.recap:anonymous' | translate }}</p>
+        <ng-container *ngIf="!entry.anonymous">
+            <p *ngIf="entry.answer">{{ entry.answer }}</p>
+            <p *ngIf="entry.right"><strong>{{ 'plugin.mod_classpoll.recap:correct' | translate }}</strong></p>
+            <p *ngIf="entry.wrong"><strong>{{ 'plugin.mod_classpoll.recap:incorrect' | translate }}</strong></p>
+            <p *ngIf="!entry.answer && entry.purged">{{ 'plugin.mod_classpoll.recap:purged' | translate }}</p>
+            <p *ngIf="!entry.answer && !entry.purged">{{ 'plugin.mod_classpoll.noanswer' | translate }}</p>
+        </ng-container>
+        <p *ngIf="entry.solution">{{ entry.solution }}</p>
+    </ion-card-content>
+</ion-card>
+<p class="ion-padding" *ngIf="!CONTENT_OTHERDATA.entries.length">{{ 'plugin.mod_classpoll.recap:empty' | translate }}</p>
+<div class="ion-padding ion-text-center">
+    <ion-button *ngIf="CONTENT_OTHERDATA.previous >= 0" fill="outline" core-site-plugins-new-content samePage="true" component="mod_classpoll"
+        method="recap_view" [args]="{cmid: CONTENT_OTHERDATA.cmid, page: CONTENT_OTHERDATA.previous}"
+        [preSets]="{getFromCache: false, saveToCache: false}">
+        {{ 'plugin.mod_classpoll.recap:newer' | translate }}
+    </ion-button>
+    <ion-button *ngIf="CONTENT_OTHERDATA.next > 0" fill="outline" core-site-plugins-new-content samePage="true" component="mod_classpoll"
+        method="recap_view" [args]="{cmid: CONTENT_OTHERDATA.cmid, page: CONTENT_OTHERDATA.next}"
+        [preSets]="{getFromCache: false, saveToCache: false}">
+        {{ 'plugin.mod_classpoll.recap:older' | translate }}
+    </ion-button>
+</div>

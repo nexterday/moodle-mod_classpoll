@@ -43,6 +43,7 @@ final class signal_confusion extends external_api {
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
             'pollid' => new external_value(PARAM_INT, 'Room'),
+            'pass' => new external_value(PARAM_ALPHANUMEXT, 'Pass of the Moodle App, see open_room', VALUE_DEFAULT, ''),
         ]);
     }
 
@@ -50,15 +51,19 @@ final class signal_confusion extends external_api {
      * Send the signal.
      *
      * @param int $pollid Room.
+     * @param string $pass Pass, only from the Moodle App.
      * @return array
      */
-    public static function execute(int $pollid): array {
+    public static function execute(int $pollid, string $pass = ''): array {
         global $USER;
-        ['pollid' => $pollid] = self::validate_parameters(self::execute_parameters(), ['pollid' => $pollid]);
+        ['pollid' => $pollid, 'pass' => $pass] = self::validate_parameters(
+            self::execute_parameters(),
+            ['pollid' => $pollid, 'pass' => $pass]
+        );
         $room = room::from_id($pollid);
         self::validate_context($room->context);
         require_capability('mod/classpoll:vote', $room->context);
-        admission::require($room);
+        admission::require($room, $pass);
         return ['wait' => (new confusion($room))->signal((int) $USER->id)];
     }
 

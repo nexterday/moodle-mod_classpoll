@@ -46,6 +46,7 @@ final class get_state extends external_api {
         return new external_function_parameters([
             'pollid' => new external_value(PARAM_INT, 'Room'),
             'ticket' => new external_value(PARAM_ALPHANUMEXT, 'Ticket from the page or the last answer', VALUE_DEFAULT, ''),
+            'pass' => new external_value(PARAM_ALPHANUMEXT, 'Pass of the Moodle App, see open_room', VALUE_DEFAULT, ''),
         ]);
     }
 
@@ -57,20 +58,21 @@ final class get_state extends external_api {
      *
      * @param int $pollid Room.
      * @param string $ticket Ticket.
+     * @param string $pass Pass, only from the Moodle App.
      * @return array
      */
-    public static function execute(int $pollid, string $ticket = ''): array {
+    public static function execute(int $pollid, string $ticket = '', string $pass = ''): array {
         global $USER;
-        ['pollid' => $pollid, 'ticket' => $ticket] = self::validate_parameters(
+        ['pollid' => $pollid, 'ticket' => $ticket, 'pass' => $pass] = self::validate_parameters(
             self::execute_parameters(),
-            ['pollid' => $pollid, 'ticket' => $ticket]
+            ['pollid' => $pollid, 'ticket' => $ticket, 'pass' => $pass]
         );
         $renewed = '';
         if (!ticket::is_valid($ticket, $pollid, (int) $USER->id)) {
             $room = room::from_id($pollid);
             self::validate_context($room->context);
             require_capability('mod/classpoll:vote', $room->context);
-            admission::require($room);
+            admission::require($room, $pass);
             $renewed = ticket::issue($pollid, (int) $USER->id);
         }
         return (new live_state())->get($pollid) + ['ticket' => $renewed];
