@@ -65,6 +65,7 @@ $addons = [
             ['paused', 'mod_classpoll'],
             ['pausedwith', 'mod_classpoll'],
             ['pausedwith:picture', 'mod_classpoll'],
+            ['picture:position', 'mod_classpoll'],
             ['picture:tap', 'mod_classpoll'],
             ['recap', 'mod_classpoll'],
             ['recap:anonymous', 'mod_classpoll'],

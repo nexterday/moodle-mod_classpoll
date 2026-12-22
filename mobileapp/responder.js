@@ -37,6 +37,16 @@ const MAXPAUSE = 15000;
 /** Largest shift of a pause, as a share of it. Phones that opened the room together must not ask together. */
 const JITTER = 0.2;
 
+/** Places in a picture are given in thousandths of its width and height. */
+const SCALE = 1000;
+
+/** How far an arrow key moves the mark in a picture, alone and together with the shift key. */
+const STEP = 20;
+const LARGE_STEP = 100;
+
+/** Direction of the arrow keys. */
+const ARROWS = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
+
 /** Nothing here may come from the cache of the app. */
 const LIVE = {getFromCache: false, saveToCache: false, emergencyCache: false, reusePending: false};
 
@@ -53,6 +63,8 @@ const room = {
     state: null,
     saved: '',
     wanted: null,
+    draft: '',
+    ring: false,
     typed: '',
     empty: false,
     failure: null,
@@ -122,6 +134,7 @@ const show = (state) => {
         const known = opened && opened.sessionid === state.sessionid && opened.round === state.round;
         room.saved = known ? opened.answer : '';
         room.wanted = null;
+        room.draft = '';
         room.typed = room.saved;
         room.empty = false;
         room.failure = null;
@@ -129,6 +142,9 @@ const show = (state) => {
     }
     room.state = state;
     room.status = state.status;
+    if (room.status !== 'open') {
+        room.draft = '';
+    }
 };
 
 /** Ask for the state of the room. */
@@ -226,6 +242,7 @@ screen.label = (key) => {
 /** Take an answer. Taps during a request are kept, only the last one is sent. */
 screen.choose = async(key) => {
     room.wanted = key;
+    room.draft = '';
     room.empty = false;
     room.failure = null;
     if (sending) {
@@ -260,18 +277,50 @@ screen.choose = async(key) => {
     sending = false;
 };
 
-/** Take the place in the picture that was tapped, in thousandths of its width and height. */
+/** The place of the mark, empty for none. */
+screen.mark = () => room.draft || (room.wanted ?? room.saved);
+
+/** Move the mark with the arrow keys. Nothing is sent until the student presses Enter. */
+screen.movePlace = (event) => {
+    const direction = event.type === 'click' ? [0, 0] : ARROWS[event.key];
+    if (!direction || room.status !== 'open') {
+        return;
+    }
+    event.preventDefault();
+    const step = event.shiftKey ? LARGE_STEP : STEP;
+    const start = (screen.mark() || `${SCALE / 2},${SCALE / 2}`).split(',');
+    room.draft = start.map((value, i) => Math.min(SCALE, Math.max(0, Number(value) + direction[i] * step))).join(',');
+};
+
+/** Show where the keyboard is. The app takes the outline away from everything. */
+screen.focusPlace = (event) => {
+    room.ring = event.currentTarget.matches(':focus-visible');
+};
+
+/** Take the place in the picture that was tapped, or the one chosen with the arrow keys. */
 screen.place = (event) => {
     if (room.status !== 'open') {
         return;
     }
+    // Keyboards and screen readers send a click without a position.
+    if (event.detail === 0) {
+        if (room.draft) {
+            screen.choose(room.draft);
+        } else {
+            screen.movePlace(event);
+        }
+        return;
+    }
     const box = event.currentTarget.getBoundingClientRect();
-    const share = (value, size) => Math.round(Math.min(1, Math.max(0, value / size)) * 1000);
+    const share = (value, size) => Math.round(Math.min(1, Math.max(0, value / size)) * SCALE);
     screen.choose(`${share(event.clientX - box.left, box.width)},${share(event.clientY - box.top, box.height)}`);
 };
 
 /** Where the mark is, in percent. */
-screen.spot = (axis) => Number((room.wanted ?? room.saved).split(',')[axis]) / 10;
+screen.spot = (axis) => 100 * Number(screen.mark().split(',')[axis]) / SCALE;
+
+/** The same in whole percent, for reading aloud. */
+screen.percent = (axis) => Math.round(screen.spot(axis));
 
 /** Take what was typed. */
 screen.sendTyped = () => {

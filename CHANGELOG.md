@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-rc2
+
+- Moodle App: the answer screen works. Before, students only got the message "Template has some errors and cannot be displayed".
+- Moodle App: the mark in a picture can be moved with the arrow keys and sent with Enter, as in the browser. The picture shows when
+  it has the focus, and the position is read aloud.
+- Moodle App: input fields no longer touch the text above them.
+- Tested on PostgreSQL 17, on Moodle 5.1 and 5.2, and in the Moodle App 5.2.
+
 ## 1.0.0-rc1
 
 - Screen readers announce a new question, a new round and the end of a question to students who are waiting.

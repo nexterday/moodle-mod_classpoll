@@ -334,12 +334,13 @@ final class picture_test extends room_testcase {
      * The page to mark areas shows them in percent.
      */
     public function test_areas_page(): void {
-        global $OUTPUT;
+        global $PAGE;
         $this->create_room();
         $question = (new deck($this->room))->get($this->add_question());
-        $html = $OUTPUT->render_from_template(
+        $output = $PAGE->get_renderer('core');
+        $html = $output->render_from_template(
             'mod_classpoll/areas',
-            (new areas_page($this->room, $question))->export_for_template($OUTPUT)
+            (new areas_page($this->room, $question))->export_for_template($output)
         );
         $this->assertStringContainsString('name="w[]" value="20"', $html);
         $this->assertStringContainsString('alt="Two halves"', $html);

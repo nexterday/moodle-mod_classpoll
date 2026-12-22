@@ -130,6 +130,18 @@ final class mobile_test extends room_testcase {
     }
 
     /**
+     * The app ends an expression at the first two closing braces, even inside a nested object. Then the whole screen fails.
+     */
+    public function test_expressions(): void {
+        foreach (glob(__DIR__ . '/../../mobileapp/*.html') as $file) {
+            preg_match_all('/{{(.*?)}}/s', file_get_contents($file), $found);
+            foreach ($found[1] as $expression) {
+                $this->assertSame(substr_count($expression, '{'), substr_count($expression, '}'), basename($file) . $expression);
+            }
+        }
+    }
+
+    /**
      * Every text a screen uses is sent to the app, and exists.
      */
     public function test_strings(): void {

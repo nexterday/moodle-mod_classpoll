@@ -2,8 +2,8 @@
     <ion-card *ngIf="!room.admitted">
         <ion-card-content>
             <p role="status">{{ room.problem }}</p>
-            <ion-input type="text" [(ngModel)]="room.code" (keyup.enter)="enter()" maxlength="7" autocapitalize="characters"
-                autocomplete="off" [spellcheck]="false" fill="outline" labelPlacement="stacked"
+            <ion-input class="ion-margin-top" type="text" [(ngModel)]="room.code" (keyup.enter)="enter()" maxlength="7"
+                autocapitalize="characters" autocomplete="off" [spellcheck]="false" fill="outline" labelPlacement="stacked"
                 [label]="'plugin.mod_classpoll.enterpin' | translate"></ion-input>
             <ion-button expand="block" class="ion-margin-top" (click)="enter()" [disabled]="room.busy">
                 {{ 'plugin.mod_classpoll.join' | translate }}
@@ -17,7 +17,7 @@
                 <h2>{{ 'plugin.mod_classpoll.waiting' | translate }}</h2>
                 <p>{{ 'plugin.mod_classpoll.waiting_desc' | translate }}</p>
                 <p *ngIf="room.total > 0">
-                    {{ 'plugin.mod_classpoll.participation' | translate: {$a: {attended: room.attended, total: room.total, percent: room.percent}} }}
+                    {{ 'plugin.mod_classpoll.participation' | translate: {$a: {attended: room.attended, total: room.total, percent: room.percent} } }}
                 </p>
             </ion-card-content>
         </ion-card>
@@ -38,17 +38,19 @@
 
                 <ng-container *ngIf="room.state.picture">
                     <p>{{ 'plugin.mod_classpoll.picture:tap' | translate }}</p>
-                    <div style="position: relative" role="button" tabindex="0" (click)="place($event)">
+                    <button type="button" (click)="place($event)" (keydown)="movePlace($event)" [disabled]="room.status !== 'open'"
+                        (focus)="focusPlace($event)" (blur)="room.ring = false" [style.outline]="room.ring ? '3px solid' : 'none'"
+                        style="position: relative; display: block; width: 100%; padding: 0; border: 0; background: none">
                         <img [src]="room.state.picture" [alt]="room.state.picturetext" style="display: block; width: 100%">
-                        <span *ngIf="room.wanted ?? room.saved" [style.left.%]="spot(0)" [style.top.%]="spot(1)"
+                        <span *ngIf="mark()" [style.left.%]="spot(0)" [style.top.%]="spot(1)"
                             style="position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; border: 4px solid #fff;
                             border-radius: 50%; background: #c2185b; box-shadow: 0 0 0 2px #000; pointer-events: none"></span>
-                    </div>
+                    </button>
                 </ng-container>
 
                 <ng-container *ngIf="room.state.maxlength > 0">
-                    <ion-input [type]="room.state.qtype === 'numeric' ? 'number' : 'text'" [(ngModel)]="room.typed" step="any"
-                        (keyup.enter)="sendTyped()" [maxlength]="room.state.maxlength" [disabled]="room.status !== 'open'"
+                    <ion-input class="ion-margin-top" [type]="room.state.qtype === 'numeric' ? 'number' : 'text'"
+                        [(ngModel)]="room.typed" step="any" (keyup.enter)="sendTyped()" [maxlength]="room.state.maxlength" [disabled]="room.status !== 'open'"
                         autocomplete="off" fill="outline" labelPlacement="stacked"
                         [label]="'plugin.mod_classpoll.answerlabel:' + room.state.qtype | translate"></ion-input>
                     <ion-button expand="block" class="ion-margin-top" [disabled]="room.status !== 'open'" (click)="sendTyped()">
@@ -62,7 +64,10 @@
             <p *ngIf="room.empty && room.state.qtype === 'numeric'">{{ 'plugin.mod_classpoll.error:notanumber' | translate }}</p>
             <p *ngIf="room.empty && room.state.qtype !== 'numeric'">{{ 'plugin.mod_classpoll.error:emptyanswer' | translate }}</p>
             <p *ngIf="room.failure">{{ 'plugin.mod_classpoll.notsaved' | translate: {$a: room.failure.message} }}</p>
-            <ng-container *ngIf="!room.empty && !room.failure">
+            <p *ngIf="room.draft">
+                {{ 'plugin.mod_classpoll.picture:position' | translate: {$a: {left: percent(0), top: percent(1)} } }}
+            </p>
+            <ng-container *ngIf="!room.empty && !room.failure && !room.draft">
                 <p *ngIf="room.state.discussing">{{ 'plugin.mod_classpoll.discuss' | translate }}</p>
                 <p *ngIf="!room.state.discussing && room.status === 'frozen' && label(room.saved) && !room.state.picture">
                     {{ 'plugin.mod_classpoll.pausedwith' | translate: {$a: label(room.saved)} }}

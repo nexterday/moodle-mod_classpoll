@@ -2,6 +2,11 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 1.0.0-rc2
+
+- Nothing to set up. The Moodle App keeps copies of screens for a while. If a student still sees the old error, pulling the screen
+  down loads the new one.
+
 ## 1.0.0-rc1
 
 - Nothing to set up. The database tables, the web services and their fields are the same as in 0.7.0.
