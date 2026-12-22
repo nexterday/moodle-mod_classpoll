@@ -1,0 +1,107 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_livepoll/console
+
+    Projector console of a lecturer.
+
+    Context variables required for this template:
+    * pollid - room
+    * name - name of the room
+    * code - PIN
+    * typedurl - address students can type
+    * qr - QR code as SVG
+    * anonymous - whether new questions are anonymous
+    * maxprompt - longest question text
+    * results - results of the running question as JSON
+    * presets - instant questions, each with name and label
+
+    Example context (json):
+    {
+        "pollid": 1,
+        "name": "Biology 101",
+        "code": "K7QX",
+        "typedurl": "moodle.example.edu/poll",
+        "qr": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1 1\"></svg>",
+        "anonymous": false,
+        "maxprompt": 500,
+        "results": "{\"status\":\"waiting\",\"sessionid\":0,\"round\":0,\"revealed\":false,\"prompt\":\"\",\"total\":0,\"bars\":[]}",
+        "presets": [{"name": "abcd", "label": "A B C D"}]
+    }
+}}
+<div class="lvp-console" id="lvp-console-{{uniqid}}" data-pollid="{{pollid}}" data-results="{{results}}" data-lvp-theme="dark">
+    <div class="lvp-top">
+        <div class="lvp-joinline">
+            <span>{{#str}}joinat, mod_livepoll{{/str}} <strong>{{typedurl}}</strong></span>
+            <span class="lvp-pin"><span>{{#str}}pin, mod_livepoll{{/str}}</span> <strong>{{code}}</strong></span>
+        </div>
+        <div class="lvp-tools">
+            <button type="button" class="lvp-btn" data-tool="qr" aria-expanded="true" aria-controls="lvp-qr-{{uniqid}}">{{#str}}qrcode, mod_livepoll{{/str}}</button>
+            <button type="button" class="lvp-btn" data-tool="theme">{{#str}}switchtheme, mod_livepoll{{/str}}</button>
+            <button type="button" class="lvp-btn" data-tool="fullscreen">{{#str}}fullscreen, mod_livepoll{{/str}}</button>
+        </div>
+    </div>
+
+    <div class="lvp-body">
+        <div class="lvp-main">
+            <section data-region="stage" hidden>
+                <p class="lvp-tags">
+                    <span class="lvp-tag" data-region="state"></span>
+                    <span class="lvp-tag" data-region="round" hidden></span>
+                </p>
+                <h2 class="lvp-question" data-region="prompt"></h2>
+                <p class="lvp-count"><strong data-region="total">0</strong> {{#str}}answers, mod_livepoll{{/str}}</p>
+                <p class="lvp-hint" data-region="concealed">{{#str}}resultshidden, mod_livepoll{{/str}}</p>
+                <ul class="lvp-bars" data-region="bars" hidden></ul>
+                <div class="lvp-controls" data-region="controls">
+                    <button type="button" class="lvp-btn lvp-btn-main" data-action="reveal">{{#str}}action:reveal, mod_livepoll{{/str}}</button>
+                    <button type="button" class="lvp-btn" data-action="hide">{{#str}}action:hide, mod_livepoll{{/str}}</button>
+                    <button type="button" class="lvp-btn" data-action="freeze">{{#str}}action:freeze, mod_livepoll{{/str}}</button>
+                    <button type="button" class="lvp-btn" data-action="resume">{{#str}}action:resume, mod_livepoll{{/str}}</button>
+                    <button type="button" class="lvp-btn" data-action="repoll">{{#str}}action:repoll, mod_livepoll{{/str}}</button>
+                    <button type="button" class="lvp-btn" data-action="finish">{{#str}}action:finish, mod_livepoll{{/str}}</button>
+                </div>
+            </section>
+
+            <section class="lvp-launcher" data-region="launcher" hidden>
+                <h2 class="lvp-question">{{#str}}asknow, mod_livepoll{{/str}}</h2>
+                <label for="lvp-ask-{{uniqid}}">{{#str}}questiontext, mod_livepoll{{/str}}</label>
+                <input type="text" id="lvp-ask-{{uniqid}}" class="lvp-input" data-region="ask" maxlength="{{maxprompt}}" autocomplete="off">
+                <div class="lvp-controls">
+                    {{#presets}}
+                        <button type="button" class="lvp-btn lvp-btn-main" data-preset="{{name}}">{{label}}</button>
+                    {{/presets}}
+                </div>
+                {{#anonymous}}
+                    <p class="lvp-hint">{{#str}}anonymousnote, mod_livepoll{{/str}}</p>
+                {{/anonymous}}
+            </section>
+        </div>
+
+        <aside class="lvp-qr" id="lvp-qr-{{uniqid}}" data-region="qr">
+            {{{qr}}}
+            <p>{{#str}}scantojoin, mod_livepoll{{/str}}</p>
+        </aside>
+    </div>
+    <p class="visually-hidden" data-region="live" role="status"></p>
+    <p class="lvp-hint" data-region="offline" role="alert" hidden>{{#str}}offline, mod_livepoll{{/str}}</p>
+</div>
+{{#js}}
+require(['mod_livepoll/console'], function(Console) {
+    Console.init('lvp-console-{{uniqid}}');
+});
+{{/js}}

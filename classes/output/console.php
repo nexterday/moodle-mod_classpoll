@@ -1,0 +1,67 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+declare(strict_types=1);
+
+namespace mod_livepoll\output;
+
+use core\output\renderable;
+use core\output\renderer_base;
+use core\output\templatable;
+use mod_livepoll\local\presets;
+use mod_livepoll\local\qr;
+use mod_livepoll\local\results;
+use mod_livepoll\local\room;
+use mod_livepoll\local\session_manager;
+
+/**
+ * The projector console of a lecturer.
+ *
+ * @package    mod_livepoll
+ * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
+ * @author     Nexterday
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class console implements renderable, templatable {
+    /**
+     * Constructor.
+     *
+     * @param room $room Room.
+     */
+    public function __construct(
+        /** @var room Room. */
+        private readonly room $room
+    ) {
+    }
+
+    #[\Override]
+    public function export_for_template(renderer_base $output): array {
+        return [
+            'pollid' => $this->room->id(),
+            'name' => $this->room->name(),
+            'code' => $this->room->poll->joincode,
+            'typedurl' => $this->room->typed_url(),
+            'qr' => qr::svg($this->room->join_url()->out(false), get_string('qrlabel', 'mod_livepoll')),
+            'anonymous' => (bool) $this->room->poll->anonymous,
+            'maxprompt' => session_manager::MAXPROMPT,
+            'results' => json_encode(results::current($this->room->id())),
+            'presets' => array_map(
+                fn(string $name): array => ['name' => $name, 'label' => get_string('preset:' . $name, 'mod_livepoll')],
+                presets::NAMES
+            ),
+        ];
+    }
+}

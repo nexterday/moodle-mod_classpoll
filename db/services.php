@@ -1,0 +1,66 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+/**
+ * Web services of the live lecture poll activity.
+ *
+ * @package    mod_livepoll
+ * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
+ * @author     Nexterday
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$functions = [
+    'mod_livepoll_get_state' => [
+        'classname' => 'mod_livepoll\external\get_state',
+        'description' => 'Heartbeat of the student screen: what the room shows now.',
+        'type' => 'read',
+        'ajax' => true,
+        'readonlysession' => true,
+    ],
+    'mod_livepoll_submit_vote' => [
+        'classname' => 'mod_livepoll\external\submit_vote',
+        'description' => 'Save or change the answer of the current user.',
+        'type' => 'write',
+        'capabilities' => 'mod/livepoll:vote',
+        'ajax' => true,
+        'readonlysession' => true,
+    ],
+    'mod_livepoll_get_results' => [
+        'classname' => 'mod_livepoll\external\get_results',
+        'description' => 'Live results for the projector.',
+        'type' => 'read',
+        'capabilities' => 'mod/livepoll:control',
+        'ajax' => true,
+        'readonlysession' => true,
+    ],
+    'mod_livepoll_start_session' => [
+        'classname' => 'mod_livepoll\external\start_session',
+        'description' => 'Ask an instant question.',
+        'type' => 'write',
+        'capabilities' => 'mod/livepoll:control',
+        'ajax' => true,
+    ],
+    'mod_livepoll_control_session' => [
+        'classname' => 'mod_livepoll\external\control_session',
+        'description' => 'Pause, resume, show, hide, ask again or end the current question.',
+        'type' => 'write',
+        'capabilities' => 'mod/livepoll:control',
+        'ajax' => true,
+    ],
+];

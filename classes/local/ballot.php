@@ -1,0 +1,130 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+declare(strict_types=1);
+
+namespace mod_livepoll\local;
+
+/**
+ * Takes the answers of students.
+ *
+ * @package    mod_livepoll
+ * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
+ * @author     Nexterday
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class ballot {
+    /** @var int Seconds an answer may arrive after voting was paused, for slow lecture hall networks. */
+    public const GRACE = 2;
+
+    /** @var \core\clock Clock. */
+    private readonly \core\clock $clock;
+
+    /**
+     * Constructor.
+     *
+     * @param room $room Room.
+     */
+    public function __construct(
+        /** @var room Room. */
+        private readonly room $room
+    ) {
+        $this->clock = \core\di::get(\core\clock::class);
+    }
+
+    /**
+     * Save or change an answer.
+     *
+     * @param int $sessionid Session the student sees.
+     * @param int $round Round the student sees.
+     * @param string $answer Key of a choice.
+     * @param int $userid Student.
+     * @throws \moodle_exception If voting is over or paused.
+     */
+    public function submit(int $sessionid, int $round, string $answer, int $userid): void {
+        global $DB;
+        $session = $DB->get_record('livepoll_sessions', ['id' => $sessionid, 'pollid' => $this->room->id()], '*', MUST_EXIST);
+        if (!$this->accepts($session, $round)) {
+            throw new \moodle_exception('error:votingclosed', 'mod_livepoll');
+        }
+        $choices = $DB->get_field('livepoll_questions', 'choices', ['id' => $session->questionid], MUST_EXIST);
+        if (!in_array($answer, array_column(json_decode($choices, true), 'key'), true)) {
+            throw new \invalid_parameter_exception('Unknown choice');
+        }
+        $this->save($session, $answer, $userid);
+    }
+
+    /**
+     * The answer a student gave in the current round of a running session.
+     *
+     * @param \stdClass $session Record of livepoll_sessions.
+     * @param int $userid Student.
+     * @return string Key of the choice, empty if there is no answer.
+     */
+    public static function current_answer(\stdClass $session, int $userid): string {
+        global $DB;
+        return (string) $DB->get_field('livepoll_responses', 'answer', [
+            'sessionid' => $session->id,
+            'round' => $session->round,
+            'voterkey' => voter::key($session, $userid),
+        ]);
+    }
+
+    /**
+     * Whether a session takes answers for a round.
+     *
+     * @param \stdClass $session Session.
+     * @param int $round Round.
+     * @return bool
+     */
+    private function accepts(\stdClass $session, int $round): bool {
+        if ((int) $session->round !== $round) {
+            return false;
+        }
+        return match ($session->status) {
+            session_manager::OPEN => true,
+            session_manager::FROZEN => $this->clock->time() - $session->timefrozen <= self::GRACE,
+            default => false,
+        };
+    }
+
+    /**
+     * Write an answer.
+     *
+     * @param \stdClass $session Session.
+     * @param string $answer Key of the choice.
+     * @param int $userid Student.
+     */
+    private function save(\stdClass $session, string $answer, int $userid): void {
+        global $DB;
+        $key = ['sessionid' => $session->id, 'round' => $session->round, 'voterkey' => voter::key($session, $userid)];
+        $values = ['answer' => $answer, 'timemodified' => $session->anonymous ? 0 : $this->clock->time()];
+        $id = $DB->get_field('livepoll_responses', 'id', $key);
+        if (!$id) {
+            try {
+                $DB->insert_record('livepoll_responses', $key + $values + ['userid' => $session->anonymous ? 0 : $userid]);
+                return;
+            } catch (\dml_write_exception $e) {
+                // A second tap may have been saved in the meantime. The unique index keeps one answer per person.
+                $id = $DB->get_field('livepoll_responses', 'id', $key);
+                if (!$id) {
+                    throw $e;
+                }
+            }
+        }
+        $DB->update_record('livepoll_responses', ['id' => $id] + $values);
+    }
+}

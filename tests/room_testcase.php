@@ -1,0 +1,77 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+declare(strict_types=1);
+
+namespace mod_livepoll;
+
+use mod_livepoll\local\ballot;
+use mod_livepoll\local\room;
+use mod_livepoll\local\session_manager;
+
+/**
+ * Base of the tests that need a room with a lecturer and students.
+ *
+ * @package    mod_livepoll
+ * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
+ * @author     Nexterday
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+abstract class room_testcase extends \core_external\tests\externallib_testcase {
+    /** @var room Room. */
+    protected room $room;
+
+    /** @var session_manager Runs the questions of the room. */
+    protected session_manager $manager;
+
+    /** @var \stdClass Lecturer. */
+    protected \stdClass $teacher;
+
+    /** @var \stdClass[] Three students. */
+    protected array $students;
+
+    /**
+     * Create a room and make the lecturer the current user.
+     *
+     * @param array $settings Settings of the room.
+     */
+    protected function create_room(array $settings = []): void {
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $poll = $generator->create_module('livepoll', ['course' => $course->id] + $settings);
+        $this->teacher = $generator->create_and_enrol($course, 'editingteacher');
+        $this->students = [];
+        for ($i = 0; $i < 3; $i++) {
+            $this->students[] = $generator->create_and_enrol($course, 'student');
+        }
+        $this->room = room::from_id((int) $poll->id);
+        $this->manager = new session_manager($this->room);
+        $this->setUser($this->teacher);
+    }
+
+    /**
+     * Answer the running question.
+     *
+     * @param int $student Index of the student.
+     * @param string $answer Key of the choice.
+     */
+    protected function vote(int $student, string $answer): void {
+        $session = session_manager::find_active($this->room->id());
+        $userid = (int) $this->students[$student]->id;
+        (new ballot($this->room))->submit((int) $session->id, (int) $session->round, $answer, $userid);
+    }
+}

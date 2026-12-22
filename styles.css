@@ -1,0 +1,354 @@
+/* Projector console. It has its own dark and light look, because the lecture hall decides which one is readable. */
+.lvp-console {
+    --lvp-bg: #0d1520;
+    --lvp-panel: #172334;
+    --lvp-text: #f2f6fa;
+    --lvp-soft: #b4c2d1;
+    --lvp-line: #5f738a;
+    --lvp-accent: #37c8b4;
+    --lvp-onaccent: #06201c;
+    --lvp-before: #ffc75f;
+    background: var(--lvp-bg);
+    border-radius: 0.75rem;
+    color: var(--lvp-text);
+    display: flex;
+    flex-direction: column;
+    font-size: 1.125rem;
+    gap: 1.5rem;
+    min-height: 32rem;
+    padding: 1.5rem;
+}
+
+.lvp-console[data-lvp-theme="light"] {
+    --lvp-bg: #f5f8fa;
+    --lvp-panel: #dfe7ee;
+    --lvp-text: #101a26;
+    --lvp-soft: #465668;
+    --lvp-line: #74869a;
+    --lvp-accent: #0b7567;
+    --lvp-onaccent: #f5fffd;
+    --lvp-before: #a04b00;
+}
+
+.lvp-console:fullscreen {
+    border-radius: 0;
+    font-size: 1.6vw;
+    overflow: auto;
+    padding: 2.5vw;
+}
+
+.lvp-console [hidden],
+.lvp-phone [hidden] {
+    display: none !important; /* stylelint-disable-line declaration-no-important */
+}
+
+.lvp-top,
+.lvp-joinline,
+.lvp-tools,
+.lvp-controls,
+.lvp-tags {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.lvp-top {
+    justify-content: space-between;
+}
+
+.lvp-joinline {
+    font-size: 1.25em;
+    gap: 0.5rem 1.5rem;
+    overflow-wrap: anywhere;
+}
+
+.lvp-pin strong {
+    color: var(--lvp-accent);
+    font-size: 1.8em;
+    letter-spacing: 0.12em;
+}
+
+.lvp-body {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+
+.lvp-main {
+    display: flex;
+    flex: 1 1 24rem;
+    flex-direction: column;
+    gap: 2.5rem;
+    min-width: 0;
+}
+
+.lvp-qr {
+    flex: 0 1 16rem;
+    text-align: center;
+}
+
+.lvp-console:fullscreen .lvp-qr {
+    flex-basis: 24vw;
+}
+
+.lvp-qr svg {
+    border-radius: 0.5rem;
+    display: block;
+    margin-bottom: 0.5rem;
+    width: 100%;
+}
+
+.lvp-question {
+    color: inherit;
+    font-size: 1.75em;
+    font-weight: 600;
+    margin: 0.5rem 0 1rem;
+    overflow-wrap: anywhere;
+}
+
+.lvp-count strong {
+    font-size: 2.5em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.lvp-hint {
+    color: var(--lvp-soft);
+}
+
+.lvp-tags {
+    margin: 0;
+}
+
+.lvp-tag {
+    border: 1px solid currentcolor;
+    border-radius: 1rem;
+    font-size: 0.875em;
+    padding: 0.125rem 0.75rem;
+}
+
+.lvp-tag[data-status="open"] {
+    background: var(--lvp-accent);
+    border-color: var(--lvp-accent);
+    color: var(--lvp-onaccent);
+}
+
+.lvp-btn {
+    background: transparent;
+    border: 1px solid var(--lvp-line);
+    border-radius: 0.5rem;
+    color: var(--lvp-text);
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+}
+
+.lvp-btn:hover {
+    background: var(--lvp-panel);
+}
+
+.lvp-btn-main,
+.lvp-btn-main:hover {
+    background: var(--lvp-accent);
+    border-color: var(--lvp-accent);
+    color: var(--lvp-onaccent);
+    font-weight: 600;
+}
+
+.lvp-btn:disabled {
+    opacity: 0.6;
+}
+
+.lvp-console button:focus-visible,
+.lvp-console input:focus-visible {
+    box-shadow: none;
+    outline: 3px solid var(--lvp-before);
+    outline-offset: 2px;
+}
+
+.lvp-input {
+    background: var(--lvp-panel);
+    border: 1px solid var(--lvp-line);
+    border-radius: 0.5rem;
+    color: var(--lvp-text);
+    display: block;
+    margin: 0.25rem 0 1rem;
+    max-width: 48rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    width: 100%;
+}
+
+.lvp-bars {
+    list-style: none;
+    margin: 1rem 0 1.5rem;
+    padding: 0;
+}
+
+.lvp-row {
+    align-items: center;
+    column-gap: 1rem;
+    display: grid;
+    grid-template-columns: minmax(2.5rem, max-content) 1fr 8.5rem;
+    margin-bottom: 1rem;
+}
+
+.lvp-label {
+    font-size: 1.25em;
+    font-weight: 600;
+}
+
+.lvp-track {
+    background: var(--lvp-panel);
+    border-radius: 0.375rem;
+    height: 2.5rem;
+    overflow: hidden;
+    position: relative;
+}
+
+.lvp-fill {
+    background: var(--lvp-accent);
+    display: block;
+    height: 100%;
+    inline-size: 0;
+    transition: inline-size 0.3s ease-out;
+}
+
+.lvp-before {
+    border-inline-end: 4px solid var(--lvp-before);
+    display: block;
+    height: 100%;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    position: absolute;
+}
+
+.lvp-value {
+    font-variant-numeric: tabular-nums;
+}
+
+.lvp-beforetext {
+    color: var(--lvp-before);
+    font-size: 0.875em;
+    grid-column: 2 / -1;
+}
+
+/* Answer screen of the students. It follows the theme of the site. */
+.lvp-phone {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0 auto;
+    max-width: 34rem;
+    padding: 1rem;
+}
+
+.lvp-phonebar {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    justify-content: space-between;
+}
+
+.lvp-title {
+    font-size: 1.25rem;
+    margin: 0;
+}
+
+.lvp-card {
+    border: 1px solid var(--bs-border-color, #ced4da);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+}
+
+.lvp-lead {
+    font-size: 1.375rem;
+    margin: 0.5rem 0 1rem;
+    overflow-wrap: anywhere;
+}
+
+.lvp-waiting {
+    padding: 2.5rem 1.25rem;
+    text-align: center;
+}
+
+.lvp-pulse {
+    animation: lvp-pulse 1.6s ease-in-out infinite;
+    background: #0e8a7a;
+    border-radius: 50%;
+    display: inline-block;
+    height: 1rem;
+    width: 1rem;
+}
+
+@keyframes lvp-pulse {
+    50% {
+        opacity: 0.35;
+        transform: scale(0.7);
+    }
+}
+
+.lvp-choices {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+}
+
+.lvp-choice {
+    background: transparent;
+    border: 2px solid var(--bs-border-color, #ced4da);
+    border-radius: 0.75rem;
+    color: inherit;
+    font-size: 1.5rem;
+    font-weight: 600;
+    min-height: 5rem;
+    overflow-wrap: anywhere;
+    padding: 0.5rem;
+    touch-action: manipulation;
+}
+
+.lvp-choice:focus-visible {
+    outline: 3px solid #0e8a7a;
+    outline-offset: 2px;
+}
+
+.lvp-choice[aria-pressed="true"] {
+    background: #0b7567;
+    border-color: #0b7567;
+    color: #fff;
+}
+
+.lvp-choice:disabled:not([aria-pressed="true"]) {
+    opacity: 0.55;
+}
+
+.lvp-status {
+    font-weight: 600;
+    margin: 0;
+    min-height: 1.5rem;
+    text-align: center;
+}
+
+.lvp-join {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 10vh;
+}
+
+.lvp-pininput {
+    font-size: 2rem;
+    height: auto;
+    letter-spacing: 0.3em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lvp-pulse,
+    .lvp-fill {
+        animation: none;
+        transition: none;
+    }
+}

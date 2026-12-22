@@ -1,0 +1,212 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+declare(strict_types=1);
+
+namespace mod_livepoll\local;
+
+use mod_livepoll\event\session_ended;
+use mod_livepoll\event\session_started;
+
+/**
+ * Runs the questions of a room: ask, pause, reveal, ask again, end.
+ *
+ * A room has at most one session that is not closed. Every change takes a lock on the room, so two lecturers or a double
+ * click cannot start two sessions or count participation twice.
+ *
+ * @package    mod_livepoll
+ * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
+ * @author     Nexterday
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class session_manager {
+    /** @var string Students can vote. */
+    public const OPEN = 'open';
+
+    /** @var string Voting is paused. */
+    public const FROZEN = 'frozen';
+
+    /** @var string The session is over. */
+    public const CLOSED = 'closed';
+
+    /** @var string[] What {@see self::act()} can do. */
+    public const ACTIONS = ['freeze', 'resume', 'reveal', 'hide', 'repoll', 'finish'];
+
+    /** @var int Longest question text, in characters. */
+    public const MAXPROMPT = 500;
+
+    /** @var \core\clock Clock. */
+    private readonly \core\clock $clock;
+
+    /**
+     * Constructor.
+     *
+     * @param room $room Room.
+     */
+    public function __construct(
+        /** @var room Room. */
+        private readonly room $room
+    ) {
+        $this->clock = \core\di::get(\core\clock::class);
+    }
+
+    /**
+     * The session that is running in a room.
+     *
+     * @param int $pollid Room.
+     * @return \stdClass|null Record of livepoll_sessions, null if none is running.
+     */
+    public static function find_active(int $pollid): ?\stdClass {
+        global $DB;
+        $sessions = $DB->get_records_select(
+            'livepoll_sessions',
+            'pollid = ? AND status <> ?',
+            [$pollid, self::CLOSED],
+            'id DESC',
+            '*',
+            0,
+            1
+        );
+        return $sessions ? reset($sessions) : null;
+    }
+
+    /**
+     * Ask an instant question. A question that is still running is ended first.
+     *
+     * @param string $preset One of {@see presets::NAMES}.
+     * @param string $prompt Question text, may be empty when the question is on a slide.
+     * @return \stdClass The new session.
+     */
+    public function start(string $preset, string $prompt = ''): \stdClass {
+        $choices = presets::choices($preset);
+        $prompt = \core_text::substr(trim($prompt), 0, self::MAXPROMPT);
+        return $this->locked(function () use ($choices, $prompt): \stdClass {
+            global $DB;
+            $running = self::find_active($this->room->id());
+            if ($running) {
+                $this->close($running);
+            }
+            $now = $this->clock->time();
+            $questionid = $DB->insert_record('livepoll_questions', (object) [
+                'pollid' => $this->room->id(),
+                'qtype' => 'choice',
+                'prompt' => $prompt,
+                'choices' => json_encode($choices),
+                'timecreated' => $now,
+            ]);
+            $anonymous = (int) $this->room->poll->anonymous;
+            $id = $DB->insert_record('livepoll_sessions', (object) [
+                'pollid' => $this->room->id(),
+                'questionid' => $questionid,
+                'status' => self::OPEN,
+                'anonymous' => $anonymous,
+                'salt' => $anonymous ? bin2hex(random_bytes(32)) : null,
+                'timestarted' => $now,
+            ]);
+            session_started::from_session($this->room, $id)->trigger();
+            return $DB->get_record('livepoll_sessions', ['id' => $id], '*', MUST_EXIST);
+        });
+    }
+
+    /**
+     * Change the running session.
+     *
+     * @param int $sessionid Session the lecturer sees. A session that is no longer running is refused.
+     * @param string $action One of {@see self::ACTIONS}.
+     * @return \stdClass The changed session.
+     * @throws \moodle_exception If the session is over.
+     */
+    public function act(int $sessionid, string $action): \stdClass {
+        if (!in_array($action, self::ACTIONS, true)) {
+            throw new \invalid_parameter_exception('Unknown action: ' . $action);
+        }
+        return $this->locked(function () use ($sessionid, $action): \stdClass {
+            global $DB;
+            $session = self::find_active($this->room->id());
+            if (!$session || (int) $session->id !== $sessionid) {
+                throw new \moodle_exception('error:sessionover', 'mod_livepoll');
+            }
+            if ($action === 'finish') {
+                $this->close($session);
+                return $session;
+            }
+            foreach ($this->changes($session, $action) as $field => $value) {
+                $session->$field = $value;
+            }
+            $DB->update_record('livepoll_sessions', $session);
+            return $session;
+        });
+    }
+
+    /**
+     * Fields an action sets.
+     *
+     * @param \stdClass $session Session.
+     * @param string $action Action other than finish.
+     * @return array Field => value.
+     */
+    private function changes(\stdClass $session, string $action): array {
+        return match ($action) {
+            'freeze' => ['status' => self::FROZEN, 'timefrozen' => $this->clock->time()],
+            'resume' => ['status' => self::OPEN, 'timefrozen' => 0],
+            'reveal' => ['revealed' => 1],
+            'hide' => ['revealed' => 0],
+            'repoll' => ['status' => self::OPEN, 'timefrozen' => 0, 'revealed' => 0, 'round' => $session->round + 1],
+        };
+    }
+
+    /**
+     * End a session: keep the final counts, credit participation and forget who is behind anonymous answers.
+     *
+     * @param \stdClass $session Session, updated in place.
+     */
+    private function close(\stdClass $session): void {
+        global $DB;
+        $tallies = tally::count((int) $session->id);
+        participation::record($this->room, $session);
+        $session->status = self::CLOSED;
+        $session->timeended = $this->clock->time();
+        $session->tallies = json_encode($tallies, JSON_FORCE_OBJECT);
+        $session->counted = $tallies ? 1 : 0;
+        $session->salt = null;
+        $DB->update_record('livepoll_sessions', $session);
+        session_ended::from_session($this->room, (int) $session->id)->trigger();
+    }
+
+    /**
+     * Run a change alone and in one transaction, then tell the students.
+     *
+     * @param callable $change Makes the change and returns the session.
+     * @return \stdClass The session.
+     * @throws \moodle_exception If another change takes too long.
+     */
+    private function locked(callable $change): \stdClass {
+        global $DB;
+        $lock = \core\lock\lock_config::get_lock_factory('mod_livepoll')->get_lock('room' . $this->room->id(), 5);
+        if (!$lock) {
+            throw new \moodle_exception('error:busy', 'mod_livepoll');
+        }
+        try {
+            $transaction = $DB->start_delegated_transaction();
+            $session = $change();
+            $transaction->allow_commit();
+            (new live_state())->publish($this->room->id());
+            return $session;
+        } finally {
+            $lock->release();
+        }
+    }
+}

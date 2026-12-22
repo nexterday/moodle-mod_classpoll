@@ -1,0 +1,85 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+declare(strict_types=1);
+
+namespace mod_livepoll\external;
+
+use core_external\external_api;
+use core_external\external_function_parameters;
+use core_external\external_multiple_structure;
+use core_external\external_single_structure;
+use core_external\external_value;
+use mod_livepoll\local\results;
+use mod_livepoll\local\room;
+
+/**
+ * Live results for the projector.
+ *
+ * @package    mod_livepoll
+ * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
+ * @author     Nexterday
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class get_results extends external_api {
+    /**
+     * Parameters.
+     *
+     * @return external_function_parameters
+     */
+    public static function execute_parameters(): external_function_parameters {
+        return new external_function_parameters([
+            'pollid' => new external_value(PARAM_INT, 'Room'),
+        ]);
+    }
+
+    /**
+     * Results of the running session.
+     *
+     * @param int $pollid Room.
+     * @return array
+     */
+    public static function execute(int $pollid): array {
+        ['pollid' => $pollid] = self::validate_parameters(self::execute_parameters(), ['pollid' => $pollid]);
+        $room = room::from_id($pollid);
+        self::validate_context($room->context);
+        require_capability('mod/livepoll:control', $room->context);
+        return results::current($pollid);
+    }
+
+    /**
+     * Return value, shared with the services that change a session.
+     *
+     * @return external_single_structure
+     */
+    public static function execute_returns(): external_single_structure {
+        return new external_single_structure([
+            'status' => new external_value(PARAM_ALPHA, 'waiting, open, frozen or closed'),
+            'sessionid' => new external_value(PARAM_INT, 'Session, 0 if there is none'),
+            'round' => new external_value(PARAM_INT, 'Round of the session'),
+            'revealed' => new external_value(PARAM_BOOL, 'Whether the projector shows the results'),
+            'prompt' => new external_value(PARAM_RAW, 'Question text, plain text'),
+            'total' => new external_value(PARAM_INT, 'Number of answers in this round'),
+            'bars' => new external_multiple_structure(new external_single_structure([
+                'key' => new external_value(PARAM_ALPHANUMEXT, 'Key of the choice'),
+                'label' => new external_value(PARAM_RAW, 'Label, plain text'),
+                'count' => new external_value(PARAM_INT, 'Number of answers'),
+                'percent' => new external_value(PARAM_INT, 'Share of the answers'),
+                'previous' => new external_value(PARAM_INT, 'Share in the round before, -1 in the first round'),
+            ])),
+        ]);
+    }
+}

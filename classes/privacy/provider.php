@@ -1,0 +1,196 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+declare(strict_types=1);
+
+namespace mod_livepoll\privacy;
+
+use core_privacy\local\metadata\collection;
+use core_privacy\local\request\approved_contextlist;
+use core_privacy\local\request\approved_userlist;
+use core_privacy\local\request\contextlist;
+use core_privacy\local\request\helper;
+use core_privacy\local\request\transform;
+use core_privacy\local\request\userlist;
+use core_privacy\local\request\writer;
+
+/**
+ * Privacy API of the live lecture poll activity.
+ *
+ * Answers of anonymous sessions carry no user ID, so they cannot be found, exported or deleted for one person.
+ *
+ * @package    mod_livepoll
+ * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
+ * @author     Nexterday
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class provider implements
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\core_userlist_provider,
+    \core_privacy\local\request\plugin\provider {
+    #[\Override]
+    public static function get_metadata(collection $collection): collection {
+        $collection->add_database_table('livepoll_responses', [
+            'userid' => 'privacy:metadata:livepoll_responses:userid',
+            'voterkey' => 'privacy:metadata:livepoll_responses:voterkey',
+            'answer' => 'privacy:metadata:livepoll_responses:answer',
+            'timemodified' => 'privacy:metadata:livepoll_responses:timemodified',
+        ], 'privacy:metadata:livepoll_responses');
+        $collection->add_database_table('livepoll_participation', [
+            'userid' => 'privacy:metadata:livepoll_participation:userid',
+            'attended' => 'privacy:metadata:livepoll_participation:attended',
+            'timemodified' => 'privacy:metadata:livepoll_participation:timemodified',
+        ], 'privacy:metadata:livepoll_participation');
+        return $collection;
+    }
+
+    #[\Override]
+    public static function get_contexts_for_userid(int $userid): contextlist {
+        $list = new contextlist();
+        $from = "SELECT ctx.id
+                   FROM {context} ctx
+                   JOIN {course_modules} cm ON cm.id = ctx.instanceid AND ctx.contextlevel = :level
+                   JOIN {modules} m ON m.id = cm.module AND m.name = 'livepoll'";
+        $params = ['level' => CONTEXT_MODULE, 'userid' => $userid];
+        $list->add_from_sql(
+            "$from JOIN {livepoll_participation} p ON p.pollid = cm.instance WHERE p.userid = :userid",
+            $params
+        );
+        $list->add_from_sql(
+            "$from JOIN {livepoll_sessions} s ON s.pollid = cm.instance
+                   JOIN {livepoll_responses} r ON r.sessionid = s.id
+                  WHERE r.userid = :userid",
+            $params
+        );
+        return $list;
+    }
+
+    #[\Override]
+    public static function get_users_in_context(userlist $userlist) {
+        $pollid = self::poll_of($userlist->get_context());
+        if (!$pollid) {
+            return;
+        }
+        $userlist->add_from_sql('userid', 'SELECT userid FROM {livepoll_participation} WHERE pollid = ?', [$pollid]);
+        $userlist->add_from_sql(
+            'userid',
+            'SELECT r.userid
+               FROM {livepoll_responses} r
+               JOIN {livepoll_sessions} s ON s.id = r.sessionid
+              WHERE s.pollid = ? AND r.userid > 0',
+            [$pollid]
+        );
+    }
+
+    #[\Override]
+    public static function export_user_data(approved_contextlist $contextlist) {
+        global $DB;
+        $user = $contextlist->get_user();
+        foreach ($contextlist->get_contexts() as $context) {
+            $pollid = self::poll_of($context);
+            if (!$pollid) {
+                continue;
+            }
+            $data = helper::get_context_data($context, $user);
+            $data->attended = (int) $DB->get_field(
+                'livepoll_participation',
+                'attended',
+                ['pollid' => $pollid, 'userid' => $user->id]
+            );
+            $rows = $DB->get_records_sql(
+                'SELECT r.id, q.prompt, q.choices, r.round, r.answer, r.timemodified
+                   FROM {livepoll_responses} r
+                   JOIN {livepoll_sessions} s ON s.id = r.sessionid
+                   JOIN {livepoll_questions} q ON q.id = s.questionid
+                  WHERE s.pollid = ? AND r.userid = ?
+               ORDER BY r.id',
+                [$pollid, $user->id]
+            );
+            $data->answers = array_map(fn(\stdClass $row): array => [
+                'question' => $row->prompt,
+                'round' => (int) $row->round,
+                'answer' => array_column(json_decode($row->choices, true), 'label', 'key')[$row->answer] ?? $row->answer,
+                'time' => transform::datetime($row->timemodified),
+            ], array_values($rows));
+            writer::with_context($context)->export_data([], $data);
+            helper::export_context_files($context, $user);
+        }
+    }
+
+    #[\Override]
+    public static function delete_data_for_all_users_in_context(\context $context) {
+        global $DB;
+        $pollid = self::poll_of($context);
+        if ($pollid) {
+            $DB->delete_records_subquery(
+                'livepoll_responses',
+                'sessionid',
+                'id',
+                'SELECT id FROM {livepoll_sessions} WHERE pollid = ?',
+                [$pollid]
+            );
+            $DB->delete_records('livepoll_participation', ['pollid' => $pollid]);
+        }
+    }
+
+    #[\Override]
+    public static function delete_data_for_user(approved_contextlist $contextlist) {
+        foreach ($contextlist->get_contexts() as $context) {
+            self::delete_users($context, [(int) $contextlist->get_user()->id]);
+        }
+    }
+
+    #[\Override]
+    public static function delete_data_for_users(approved_userlist $userlist) {
+        self::delete_users($userlist->get_context(), $userlist->get_userids());
+    }
+
+    /**
+     * Delete everything stored about some users in a room.
+     *
+     * @param \context $context Context of the room.
+     * @param int[] $userids Users.
+     */
+    private static function delete_users(\context $context, array $userids): void {
+        global $DB;
+        $pollid = self::poll_of($context);
+        if (!$pollid || !$userids) {
+            return;
+        }
+        [$insql, $params] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
+        $params['pollid'] = $pollid;
+        $DB->delete_records_select(
+            'livepoll_responses',
+            "userid $insql AND sessionid IN (SELECT id FROM {livepoll_sessions} WHERE pollid = :pollid)",
+            $params
+        );
+        $DB->delete_records_select('livepoll_participation', "userid $insql AND pollid = :pollid", $params);
+    }
+
+    /**
+     * Room of a context.
+     *
+     * @param \context $context Context.
+     * @return int ID of the room, 0 if the context is not a poll room.
+     */
+    private static function poll_of(\context $context): int {
+        if (!$context instanceof \context_module) {
+            return 0;
+        }
+        $cm = get_coursemodule_from_id('livepoll', $context->instanceid);
+        return $cm ? (int) $cm->instance : 0;
+    }
+}
