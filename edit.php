@@ -55,16 +55,19 @@ $PAGE->set_title($title . moodle_page::TITLE_SEPARATOR . $room->name());
 $PAGE->set_heading(format_string($room->cm->get_course()->fullname));
 $PAGE->set_secondary_active_tab('mod_classpoll_deck');
 
-$form = new question_form($url->out(false), ['qtype' => $qtype, 'question' => $question]);
+$form = new question_form($url->out(false), [
+    'qtype' => $qtype,
+    'question' => $question,
+    'context' => $room->context,
+]);
 if ($form->is_cancelled()) {
     redirect($deckurl);
 }
 $entered = $form->get_question();
 if ($entered) {
-    if ($question) {
-        $deck->replace($question->id, $entered);
-    } else {
-        $deck->add([$entered]);
+    $id = $question ? $deck->replace($question->id, $entered) : $deck->add([$entered])[0];
+    if ($qtype === 'picture') {
+        redirect(new moodle_url('/mod/classpoll/areas.php', ['id' => $room->cm->id, 'questionid' => $id]));
     }
     redirect($deckurl);
 }

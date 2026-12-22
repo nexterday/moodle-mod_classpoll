@@ -64,10 +64,16 @@ final class results {
      *       correct,
      *     - words: each with text, count and size from 1 to 5,
      *     - texts: single answers,
+     *     - picture and picturetext: address and description of the picture,
+     *     - spots: marked places in the picture, each with x and y in thousandths and count,
+     *     - areas: correct areas of the picture, each with x, y, w and h, empty until they may be shown,
      *     - note: a line of statistics.
      */
     public static function for_session(?\stdClass $session): array {
-        $nothing = ['bars' => [], 'words' => [], 'texts' => [], 'note' => ''];
+        $nothing = [
+            'bars' => [], 'words' => [], 'texts' => [], 'picture' => '', 'picturetext' => '', 'spots' => [], 'areas' => [],
+            'note' => '',
+        ];
         if (!$session) {
             return [
                 'status' => 'waiting', 'sessionid' => 0, 'questionid' => 0, 'qtype' => '', 'round' => 0, 'revealed' => false,
@@ -94,9 +100,9 @@ final class results {
             'total' => array_sum($now),
             'discussing' => (bool) $session->timediscussion,
             'seconds' => max(0, $session->timediscussion - \core\di::get(\core\clock::class)->time()),
-        ];
+        ] + picture::describe($question, (int) $session->pollid);
         if ($type->shows_texts()) {
-            $results['texts'] = self::texts($session);
+            $results += self::texts($session);
         }
         $before = $round > 1 ? $counts[$round - 1] ?? [] : null;
         return $results + $type->display($now, $before, $solved) + $nothing;
@@ -105,20 +111,27 @@ final class results {
     /**
      * Single answers of the current round.
      *
-     * They are sorted by voter key, so their order does not tell who was fast.
+     * They are sorted by voter key, so their order does not tell who was fast. Offensive ones are left out.
      *
      * @param \stdClass $session Session.
-     * @return string[]
+     * @return array Keys: texts, and note, which says how many are left out.
      */
     private static function texts(\stdClass $session): array {
         global $DB;
-        return array_values($DB->get_records_menu(
+        $all = $DB->get_records_menu(
             'classpoll_responses',
             ['sessionid' => $session->id, 'round' => $session->round],
             'voterkey',
             'id, answer',
             0,
             self::MAXTEXTS
-        ));
+        );
+        $filter = new word_filter();
+        $texts = array_filter($all, fn(string $text): bool => !$filter->blocks($text));
+        $hidden = count($all) - count($texts);
+        return [
+            'texts' => array_values($texts),
+            'note' => $hidden ? get_string('hiddenanswers', 'mod_classpoll', $hidden) : '',
+        ];
     }
 }

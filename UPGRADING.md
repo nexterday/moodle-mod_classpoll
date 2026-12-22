@@ -2,6 +2,16 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.7.0
+
+- Offensive words are hidden from now on. To keep showing everything, turn off "Hide offensive words" in the site settings.
+- Word clouds of questions that have already ended stay as they are.
+- Uploaded pictures are processed with the GD extension, which Moodle requires anyway. The Exif extension is needed to turn photos
+  upright.
+- New column `picturetext` in `classpoll_questions`. The column `correct` holds the areas of a picture as a list of rectangles.
+- Web services: the state and the results have the new fields `picture` and `picturetext`, the results also `spots` and `areas`.
+  The kind of a question can be `picture`. Its answers are two numbers from 0 to 1000, for example `437,200`.
+
 ## 0.6.0
 
 - Nothing changes until you change the new settings under **Site administration > Plugins > Activity modules > Class poll**.

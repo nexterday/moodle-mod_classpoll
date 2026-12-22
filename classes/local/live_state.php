@@ -56,7 +56,8 @@ final class live_state {
      *
      * @param int $pollid Room.
      * @return array Keys: status (waiting, open or frozen), sessionid, round, anonymous, qtype, prompt, choices,
-     *     maxlength, the longest answer that can be typed or 0 if students choose, and discussing.
+     *     maxlength, the longest answer that can be typed or 0 if students choose, discussing, and picture and picturetext,
+     *     the address and the description of the picture.
      */
     public function get(int $pollid): array {
         $entry = $this->transport->fetch($pollid);
@@ -98,7 +99,7 @@ final class live_state {
         if (!$session) {
             return [
                 'status' => 'waiting', 'sessionid' => 0, 'round' => 0, 'anonymous' => false, 'qtype' => '', 'prompt' => '',
-                'choices' => [], 'maxlength' => 0, 'discussing' => false,
+                'choices' => [], 'maxlength' => 0, 'discussing' => false, 'picture' => '', 'picturetext' => '',
             ];
         }
         $question = question::find((int) $session->questionid);
@@ -112,6 +113,6 @@ final class live_state {
             'choices' => $question->choices,
             'maxlength' => $question->type()->max_length(),
             'discussing' => (bool) $session->timediscussion,
-        ];
+        ] + picture::describe($question, $pollid);
     }
 }

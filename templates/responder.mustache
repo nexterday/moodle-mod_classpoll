@@ -41,7 +41,7 @@
         "style": "",
         "standalone": true,
         "ticket": "",
-        "state": "{\"status\":\"waiting\",\"sessionid\":0,\"round\":0,\"anonymous\":false,\"qtype\":\"\",\"prompt\":\"\",\"choices\":[],\"maxlength\":0,\"discussing\":false}",
+        "state": "{\"status\":\"waiting\",\"sessionid\":0,\"round\":0,\"anonymous\":false,\"qtype\":\"\",\"prompt\":\"\",\"choices\":[],\"maxlength\":0,\"discussing\":false,\"picture\":\"\",\"picturetext\":\"\"}",
         "answer": "",
         "visitor": false,
         "confusion": true,
@@ -81,6 +81,13 @@
         </p>
         <h2 class="clp-lead" data-region="prompt" id="clp-prompt-{{uniqid}}"></h2>
         <div class="clp-choices" data-region="choices" role="group" aria-labelledby="clp-prompt-{{uniqid}}"></div>
+        <div data-region="tap" hidden>
+            <button type="button" class="clp-picture" data-region="place" aria-describedby="clp-tap-{{uniqid}}">
+                <img data-region="image" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+                <span class="clp-spot" data-region="spot" hidden></span>
+            </button>
+            <p id="clp-tap-{{uniqid}}">{{#str}}picture:tap, mod_classpoll{{/str}}</p>
+        </div>
         <form class="clp-typed" data-region="typed" hidden>
             <label for="clp-typed-{{uniqid}}" data-region="typedlabel"></label>
             <input type="text" id="clp-typed-{{uniqid}}" class="form-control" data-region="input" autocomplete="off">

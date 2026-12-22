@@ -45,6 +45,9 @@ final class features {
     /** @var string Questions can be answered with own words. */
     public const WORDS = 'allowwords';
 
+    /** @var string Offensive words are hidden on the projector. */
+    public const FILTER = 'filterwords';
+
     /** @var string Course pages link to a running question. */
     public const LINK = 'allowlink';
 

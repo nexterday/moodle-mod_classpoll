@@ -24,6 +24,7 @@
  */
 
 use mod_classpoll\local\join_code;
+use mod_classpoll\local\picture;
 
 /**
  * Reads a poll room from classpoll.xml.
@@ -80,7 +81,7 @@ class restore_classpoll_activity_structure_step extends restore_activity_structu
         global $DB;
         $data = (object) $data;
         $data->pollid = $this->get_new_parentid('classpoll');
-        $this->set_mapping('classpoll_question', $data->id, $DB->insert_record('classpoll_questions', $data));
+        $this->set_mapping('classpoll_question', $data->id, $DB->insert_record('classpoll_questions', $data), true);
     }
 
     /**
@@ -131,9 +132,10 @@ class restore_classpoll_activity_structure_step extends restore_activity_structu
     }
 
     /**
-     * Files of the description.
+     * Files of the description and pictures of questions.
      */
     protected function after_execute() {
         $this->add_related_files('mod_classpoll', 'intro', null);
+        $this->add_related_files('mod_classpoll', picture::FILEAREA, 'classpoll_question');
     }
 }

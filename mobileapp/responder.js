@@ -217,7 +217,7 @@ screen.enter = async() => {
 
 /** An answer as people read it. */
 screen.label = (key) => {
-    if (!room.state || room.state.maxlength) {
+    if (!room.state || room.state.maxlength || room.state.picture) {
         return key;
     }
     return room.state.choices.find((choice) => choice.key === key)?.label ?? '';
@@ -259,6 +259,19 @@ screen.choose = async(key) => {
     }
     sending = false;
 };
+
+/** Take the place in the picture that was tapped, in thousandths of its width and height. */
+screen.place = (event) => {
+    if (room.status !== 'open') {
+        return;
+    }
+    const box = event.currentTarget.getBoundingClientRect();
+    const share = (value, size) => Math.round(Math.min(1, Math.max(0, value / size)) * 1000);
+    screen.choose(`${share(event.clientX - box.left, box.width)},${share(event.clientY - box.top, box.height)}`);
+};
+
+/** Where the mark is, in percent. */
+screen.spot = (axis) => Number((room.wanted ?? room.saved).split(',')[axis]) / 10;
 
 /** Take what was typed. */
 screen.sendTyped = () => {

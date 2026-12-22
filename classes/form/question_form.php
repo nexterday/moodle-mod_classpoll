@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace mod_classpoll\form;
 
+use mod_classpoll\local\picture;
 use mod_classpoll\local\question;
 use mod_classpoll\local\question_type\numeric;
 
@@ -28,7 +29,8 @@ require_once($CFG->libdir . '/formslib.php');
 /**
  * Form for a question of the deck.
  *
- * Custom data: qtype, the kind of question, and question, the question to edit or null for a new one.
+ * Custom data: qtype, the kind of question, question, the question to edit or null for a new one, and context, the context of the
+ * room, which is only needed for pictures.
  *
  * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
@@ -59,6 +61,8 @@ final class question_form extends \moodleform {
             $mform->setType('tolerance', PARAM_RAW_TRIMMED);
             $mform->setDefault('tolerance', '0');
             $mform->addHelpButton('tolerance', 'tolerance', 'mod_classpoll');
+        } else if ($this->_customdata['qtype'] === 'picture') {
+            $this->add_picture();
         }
         $this->add_action_buttons();
         if ($this->_customdata['question']) {
@@ -91,6 +95,32 @@ final class question_form extends \moodleform {
     }
 
     /**
+     * Add the picture and its description.
+     */
+    private function add_picture(): void {
+        $mform = $this->_form;
+        $mform->addElement('filemanager', 'picture', get_string('picture', 'mod_classpoll'), null, self::picture_options());
+        $mform->addRule('picture', null, 'required', null, 'client');
+        $mform->addHelpButton('picture', 'picture', 'mod_classpoll');
+        $mform->addElement('text', 'picturetext', get_string('picturetext', 'mod_classpoll'), [
+            'size' => 60,
+            'maxlength' => picture::MAXTEXT,
+        ]);
+        $mform->setType('picturetext', PARAM_RAW_TRIMMED);
+        $mform->addRule('picturetext', null, 'required', null, 'client');
+        $mform->addHelpButton('picturetext', 'picturetext', 'mod_classpoll');
+    }
+
+    /**
+     * Options of the field for the picture.
+     *
+     * @return array
+     */
+    private static function picture_options(): array {
+        return ['subdirs' => 0, 'maxfiles' => 1, 'accepted_types' => picture::TYPES];
+    }
+
+    /**
      * Values of the form for a question.
      *
      * @param question $question Question.
@@ -108,6 +138,18 @@ final class question_form extends \moodleform {
             $values['value'] = $question->type()->describe(numeric::format((float) $question->correct['value']));
             $values['tolerance'] = $question->type()->describe(numeric::format((float) $question->correct['tolerance']));
         }
+        if ($question->qtype === 'picture') {
+            $draftid = file_get_submitted_draft_itemid('picture');
+            file_prepare_draft_area(
+                $draftid,
+                $this->_customdata['context']->id,
+                'mod_classpoll',
+                picture::FILEAREA,
+                $question->id,
+                self::picture_options()
+            );
+            $values += ['picture' => $draftid, 'picturetext' => $question->picturetext];
+        }
         return $values;
     }
 
@@ -120,6 +162,7 @@ final class question_form extends \moodleform {
         return $errors + match ($this->_customdata['qtype']) {
             'choice' => $this->check_choices($data['choice']),
             'numeric' => $this->check_number($data['value'], $data['tolerance']),
+            'picture' => $this->check_picture((int) $data['picture'], $data['picturetext']),
             default => [],
         };
     }
@@ -165,6 +208,40 @@ final class question_form extends \moodleform {
     }
 
     /**
+     * Check the picture.
+     *
+     * @param int $draftid Draft area of the picture.
+     * @param string $text Description.
+     * @return string[] Errors.
+     */
+    private function check_picture(int $draftid, string $text): array {
+        $errors = [];
+        $file = self::uploaded($draftid);
+        if (!$file) {
+            $errors['picture'] = get_string('required');
+        } else if (!picture::is_usable($file)) {
+            $errors['picture'] = get_string('error:picture', 'mod_classpoll');
+        }
+        if (\core_text::strlen($text) > picture::MAXTEXT) {
+            $errors['picturetext'] = get_string('maximumchars', '', picture::MAXTEXT);
+        }
+        return $errors;
+    }
+
+    /**
+     * The uploaded picture.
+     *
+     * @param int $draftid Draft area.
+     * @return \stored_file|null Null if there is none.
+     */
+    private static function uploaded(int $draftid): ?\stored_file {
+        global $USER;
+        $context = \context_user::instance($USER->id);
+        $files = get_file_storage()->get_area_files($context->id, 'user', 'draft', $draftid, 'id', false);
+        return $files ? reset($files) : null;
+    }
+
+    /**
      * The question as it was entered.
      *
      * @return question|null Null if the form was not sent or has errors.
@@ -180,10 +257,34 @@ final class question_form extends \moodleform {
             $correct = array_keys(array_filter(array_column($lines, 'correct')));
             return question::from_labels($data->prompt, array_column($lines, 'label'), $correct);
         }
+        if ($qtype === 'picture') {
+            return $this->picture_question($data);
+        }
         $correct = [];
         if ($qtype === 'numeric' && $data->value !== '') {
             $correct = ['value' => numeric::parse($data->value), 'tolerance' => numeric::parse($data->tolerance) ?? 0];
         }
         return new question($qtype, $data->prompt, [], $correct);
+    }
+
+    /**
+     * A question with a picture. Areas are kept as long as the picture is the same.
+     *
+     * @param \stdClass $data Data of the form.
+     * @return question
+     */
+    private function picture_question(\stdClass $data): question {
+        $question = $this->_customdata['question'];
+        $picture = self::uploaded((int) $data->picture);
+        $old = $question ? picture::file($this->_customdata['context'], $question->id) : null;
+        $same = $old && $picture->get_contenthash() === $old->get_contenthash();
+        return new question(
+            'picture',
+            $data->prompt,
+            [],
+            $same ? $question->correct : [],
+            picturetext: $data->picturetext,
+            picture: $same ? $old : $picture
+        );
     }
 }

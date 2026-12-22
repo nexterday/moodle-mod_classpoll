@@ -35,6 +35,15 @@ final class report {
     /** @var int Width of a full bar, in millimetres. */
     private const BARWIDTH = 80;
 
+    /** @var int Largest width of a picture, in millimetres. */
+    private const PICTUREWIDTH = 120;
+
+    /** @var int Largest height of a picture, in millimetres. */
+    private const PICTUREHEIGHT = 90;
+
+    /** @var int[] Colour of the places marked in a picture. */
+    private const SPOTCOLOUR = [194, 24, 91];
+
     /** @var int[] Colour of the bars. */
     private const COLOUR = [11, 117, 103];
 
@@ -131,16 +140,67 @@ final class report {
             $this->text(get_string('solution', 'mod_classpoll', $solution));
         }
         $this->pdf->Ln(1);
-        ['bars' => $bars, 'words' => $words, 'note' => $note] = $result->display();
+        ['bars' => $bars, 'words' => $words, 'spots' => $spots, 'areas' => $areas, 'note' => $note] = $result->display();
         foreach ($bars as $bar) {
             $this->bar($bar);
         }
         if ($words) {
             $this->text(implode(', ', array_map(fn(array $word): string => "{$word['text']} ({$word['count']})", $words)));
         }
+        $picture = $result->question->qtype === 'picture' ? picture::file($this->room->context, $result->question->id) : null;
+        if ($picture) {
+            $this->picture($picture, $spots, $areas);
+        }
         if ($note !== '') {
             $this->text($note);
         }
+    }
+
+    /**
+     * A picture with the places students marked and the correct areas.
+     *
+     * @param \stored_file $file Picture.
+     * @param array[] $spots Places as in {@see results::for_session()}.
+     * @param array[] $areas Areas as in {@see results::for_session()}.
+     */
+    private function picture(\stored_file $file, array $spots, array $areas): void {
+        $content = $file->get_content();
+        [$pixelwidth, $pixelheight] = getimagesizefromstring($content);
+        $scale = min(self::PICTUREWIDTH / $pixelwidth, self::PICTUREHEIGHT / $pixelheight);
+        [$width, $height] = [$pixelwidth * $scale, $pixelheight * $scale];
+        $this->make_room($height + 2);
+        [$left, $top] = [$this->pdf->getMargins()['left'], $this->pdf->GetY()];
+        // Coordinates count from the right in documents of languages that are written this way.
+        $this->pdf->setRTL(false, false);
+        $this->pdf->Image('@' . $content, $left, $top, $width, $height);
+        $unit = question_type\picture::SCALE;
+        foreach ($areas as $area) {
+            $this->pdf->Rect(
+                $left + $area['x'] * $width / $unit,
+                $top + $area['y'] * $height / $unit,
+                $area['w'] * $width / $unit,
+                $area['h'] * $height / $unit,
+                'D',
+                ['all' => ['width' => 0.8, 'color' => self::COLOUR]]
+            );
+        }
+        $this->pdf->SetAlpha(0.6);
+        foreach ($spots as $spot) {
+            $this->pdf->Circle(
+                $left + $spot['x'] * $width / $unit,
+                $top + $spot['y'] * $height / $unit,
+                min(5, sqrt($spot['count'])),
+                0,
+                360,
+                'F',
+                [],
+                self::SPOTCOLOUR
+            );
+        }
+        $this->pdf->SetAlpha(1);
+        $this->pdf->SetFillColor(...self::COLOUR);
+        $this->pdf->setRTL(right_to_left(), false);
+        $this->pdf->SetY($top + $height + 2);
     }
 
     /**

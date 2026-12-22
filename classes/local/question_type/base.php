@@ -55,7 +55,7 @@ abstract class base {
      * @param array $now Counts of the current round, as returned by {@see self::merge_counts()}.
      * @param array|null $before Counts of the round before, null in the first round.
      * @param bool $solved Whether to mark the correct answer.
-     * @return array Any of these keys: bars, words and note. See {@see \mod_classpoll\local\results::for_session()}.
+     * @return array Any of these keys: bars, words, spots, areas and note. See {@see \mod_classpoll\local\results::for_session()}.
      */
     abstract public function display(array $now, ?array $before, bool $solved): array;
 
@@ -72,10 +72,26 @@ abstract class base {
      * Combine answers that mean the same.
      *
      * @param int[] $counts Stored answer => number of students.
-     * @return int[] Answer => number of students.
+     * @param string $language Language of the course.
+     * @return int[] Answer => number of students. Answers that must not be shown are counted under an empty key.
      */
-    public function merge_counts(array $counts): array {
+    public function merge_counts(array $counts, string $language = ''): array {
         return $counts;
+    }
+
+    /**
+     * Counts in one line, for example Yes: 3; No: 5.
+     *
+     * @param int[] $counts Counts as returned by {@see self::merge_counts()}.
+     * @return string Plain text. Answers that must not be shown are left out.
+     */
+    public function describe_counts(array $counts): string {
+        unset($counts['']);
+        $parts = [];
+        foreach ($counts as $answer => $count) {
+            $parts[] = $this->describe((string) $answer) . ': ' . $count;
+        }
+        return implode('; ', $parts);
     }
 
     /**

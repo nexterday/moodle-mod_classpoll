@@ -23,7 +23,9 @@ use core\output\renderer_base;
 use core\output\templatable;
 use mod_classpoll\local\deck;
 use mod_classpoll\local\features;
+use mod_classpoll\local\picture;
 use mod_classpoll\local\question;
+use mod_classpoll\local\question_type;
 use mod_classpoll\local\room;
 
 /**
@@ -54,11 +56,16 @@ final class deck_page implements renderable, templatable {
         $rows = [];
         foreach ($questions as $i => $question) {
             $solution = $question->type()->solution();
+            $shown = picture::describe($question, $this->room->id());
+            $areas = $question->qtype === 'picture' ? $question->correct : [];
             $rows[] = [
                 'id' => $question->id,
                 'prompt' => $question->prompt,
                 'kind' => get_string('qtype:' . $question->qtype, 'mod_classpoll'),
                 'labels' => array_column($question->choices, 'label'),
+                'overlay' => question_type\picture::overlay($shown['picture'], $shown['picturetext'], [], $areas),
+                'areasurl' => $shown['picture'] === '' ? '' : $this->url('areas.php', ['questionid' => $question->id]),
+                'areaslabel' => get_string('areasof', 'mod_classpoll', $question->prompt),
                 'solution' => $solution === '' ? '' : get_string('solution', 'mod_classpoll', $solution),
                 'asked' => in_array($question->id, $asked, true),
                 'off' => !features::allows_kind($question->qtype),

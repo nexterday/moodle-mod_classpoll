@@ -3,7 +3,7 @@
 A Moodle activity for asking your class a question and watching the answers come in. Students scan a QR code or type a
 short PIN and answer on their phones. Everything runs on your own Moodle server.
 
-**Status:** development version 0.6.0, not ready for production.
+**Status:** development version 0.7.0, not ready for production.
 
 This is a hobby project, built and maintained in spare time. Support and fixes come as time allows.
 
@@ -16,6 +16,8 @@ This is a hobby project, built and maintained in spare time. Support and fixes c
 - **Or prepare a deck.** Write questions before class, mark correct answers and ask them one after the other. Import
   multiple choice and true/false questions from the question bank.
 - **Typed answers.** Ask for a number, a word for a word cloud, or a sentence.
+- **Questions about a picture.** Students tap a place in a picture, for example an X-ray or a map. The projector shows a heat
+  map.
 - **Results when you want them.** The projector shows only the number of answers until you show the results.
 - **Second rounds.** Let the class discuss, with a timer if you like, ask again and compare both rounds.
 - **A quiet way to say "I am lost".** The projector shows when a recap would help, but not who asked for it.
@@ -65,8 +67,9 @@ Under **Site administration > Plugins > Activity modules > Class poll**:
 
 - **Appearance:** a colour, a logo for the projector, and its look: calm, high contrast, or a colour for every answer. Any
   colour works. It is made lighter or darker where text would be hard to read.
-- **Features:** turn off anonymous answers, open answers and word clouds, the "I am lost" button, the changing PIN or the link on
-  course pages. This works at once in all rooms. Only rooms that are already anonymous stay so, because students rely on it.
+- **Features:** turn off anonymous answers, open answers and word clouds, the filter for offensive words, the "I am lost"
+  button, the changing PIN or the link on course pages. This works at once in all rooms. Only rooms that are already anonymous
+  stay so, because students rely on it.
 - **Deletion of answers:** a limit for the whole site. When it is reached, answers are deleted even in rooms that keep everything.
   Participation, grades and final counts stay.
 - **Settings of new rooms:** what lecturers find when they add a room. They can change it.
@@ -91,6 +94,18 @@ the question, because the class can see the projector.
   select, or with more than 10 choices cannot be imported. Formulas are shown as they were typed.
 - Multiple choice and true/false questions are found in the question banks of the course that you may use.
 
+### Questions about a picture
+
+Choose **Place in a picture** in the deck, upload a PNG or JPG file and describe it for people who cannot see it. On the next page
+you can drag over the picture to mark the correct areas. Leave them out if there is no correct answer.
+
+- Pictures are reduced to at most 1600 pixels on the longer side. Hidden data such as the place where a photo was taken is removed.
+- The console shows the picture as soon as you ask the question. The heat map appears with the results, the correct areas with the
+  correct answer.
+- Students can also move the mark with the arrow keys and send it with Enter.
+- The address of a picture is signed and works for up to 12 hours. Students get it when the question is asked. Until it runs out,
+  somebody could pass it on to others.
+
 ## In class
 
 - **"I am lost" button:** each student can use it once in 10 minutes. The projector asks for a recap when at least two students
@@ -99,6 +114,16 @@ the question, because the class can see the projector.
   console is open in a browser, or when you choose **Open the next round**.
 - **Link to a running question:** it appears when a page of the course is loaded, not while it is open. Quiz attempts and other
   pages where students work never show it.
+
+### Word clouds
+
+Entries that mean the same are counted together, under the spelling most students used. Capital letters and punctuation at the
+edges never matter. In English, German, French, Spanish, Italian and Portuguese, articles at the beginning are ignored as
+well, and a plural is joined with its singular if somebody entered both. Entries that consist only of words like "the" or
+"and" are not shown. The language is that of the course, or of the site if the course has none.
+
+Word clouds and open answers with offensive words stay off the projector. They still count as answers, and the console says how
+many are not shown. Administrators can add words or turn the filter off.
 
 ### Changing PIN
 
@@ -131,9 +156,19 @@ A room can have two grades. Set the points of each in the settings of the room, 
 
 Grades and completion are updated when cron runs next after a question has ended.
 
-To offer extra material to students who got many questions wrong, open the settings of that material and choose **Restrict
-access > Add restriction > Grade**. Select the grade for correct answers and set the highest percentage that still gets the
-material.
+### Extra material for students who need it
+
+You can offer a page, a file or a practice quiz only to students who got many questions wrong. Moodle does this with the grade for
+correct answers:
+
+1. In the settings of the poll room, enter points for correct answers, for example 10.
+2. Ask questions with a correct answer. Anonymous rooms have no such grade.
+3. Open the settings of the material and choose **Restrict access > Add restriction > Grade**.
+4. Select the grade of the poll room for correct answers, tick **must be <** and enter a percentage, for example 60.
+5. Click the eye icon if other students should not see the material at all.
+
+The material appears after cron has updated the grades. It disappears again when the grade rises above the limit. Students without
+a grade for correct answers do not get it.
 
 ## Analytics and export
 
@@ -148,7 +183,7 @@ Open the room and choose **Analytics**. The page can show names of students, so 
   default CSV, Excel, ODS, JSON and others. Text that looks like a formula gets an apostrophe in front of it. The JSON format has
   the same field names in every language.
 - **PDF report:** the results of all questions without names of students, so you can share it. Words from word clouds appear
-  in it as they were typed. Characters that the PDF font of Moodle lacks, such as Chinese ones, need another font on your server.
+  in it as on the projector. Characters that the PDF font of Moodle lacks, such as Chinese ones, need another font on your server.
 
 Single answers are not exported. The figures come from the final counts, so they stay after the clean-up has deleted the
 answers. Opening the analytics and downloading files is logged.
@@ -190,13 +225,14 @@ they can change them, and is erased when it ends.
 When a student uses the "I am lost" button, the user ID and the time are stored for about 10 to 30 minutes, so nobody counts
 twice. People who are not enrolled are stored with a random key of their browser session and never with their account.
 
-Open answers and word clouds appear on the projector as they were typed, without names. A final count is kept with every
-question. For word clouds it contains the words, for open answers only their number.
+Open answers and word clouds appear on the projector without names. A final count is kept with every question. For word clouds it
+contains the words that were shown, for pictures the marked places, for open answers only their number.
 
 ## Known limitations
 
-- Typed answers are not filtered. Whatever a student sends can appear on the projector once you show the results. An administrator
-  can turn off open answers and word clouds.
+- The filter for offensive words cannot catch everything. An administrator can turn off open answers and word clouds.
+- Questions about a picture need sight, even with a description and keyboard control. Offer another way to take part if needed.
+- In the Moodle App the mark in a picture can only be set by tapping.
 - Groups are not supported.
 
 ## Contributing

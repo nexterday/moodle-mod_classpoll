@@ -30,7 +30,7 @@ use mod_classpoll\local\question_type\base;
  */
 final class question {
     /** @var string[] Kinds of questions, in the order of the menus. */
-    public const TYPES = ['choice', 'numeric', 'wordcloud', 'text'];
+    public const TYPES = ['choice', 'numeric', 'picture', 'wordcloud', 'text'];
 
     /** @var int Longest question text, in characters. */
     public const MAXPROMPT = 500;
@@ -47,9 +47,11 @@ final class question {
      * @param string $qtype One of {@see self::TYPES}.
      * @param string $prompt Question text, plain text.
      * @param array[] $choices Choices, each with key and label.
-     * @param array $correct Correct keys of a choice question, value and tolerance of a numeric one, or empty.
+     * @param array $correct Correct keys of a choice question, value and tolerance of a numeric one, areas of a picture, or empty.
      * @param int $id ID in classpoll_questions, 0 if the question has not been saved.
      * @param int $sortorder Position in the deck, 0 if it is not part of it.
+     * @param string $picturetext Description of the picture, plain text.
+     * @param \stored_file|null $picture Picture to save with the question. Not set when a question is loaded.
      */
     public function __construct(
         /** @var string One of {@see self::TYPES}. */
@@ -58,12 +60,16 @@ final class question {
         public readonly string $prompt,
         /** @var array[] Choices, each with key and label. */
         public readonly array $choices = [],
-        /** @var array Correct keys of a choice question, value and tolerance of a numeric one, or empty. */
+        /** @var array Correct keys of a choice question, value and tolerance of a numeric one, areas of a picture, or empty. */
         public readonly array $correct = [],
         /** @var int ID in classpoll_questions, 0 if the question has not been saved. */
         public readonly int $id = 0,
         /** @var int Position in the deck, 0 if it is not part of it. */
-        public readonly int $sortorder = 0
+        public readonly int $sortorder = 0,
+        /** @var string Description of the picture, plain text. */
+        public readonly string $picturetext = '',
+        /** @var \stored_file|null Picture to save with the question. Not set when a question is loaded. */
+        public readonly ?\stored_file $picture = null
     ) {
     }
 
@@ -91,8 +97,20 @@ final class question {
             json_decode((string) $record->choices, true) ?: [],
             json_decode((string) $record->correct, true) ?: [],
             (int) $record->id,
-            (int) $record->sortorder
+            (int) $record->sortorder,
+            (string) $record->picturetext
         );
+    }
+
+    /**
+     * The same question with other correct areas.
+     *
+     * @param array[] $areas Areas, see {@see \mod_classpoll\local\question_type\picture}.
+     * @param \stored_file|null $picture Its picture.
+     * @return self
+     */
+    public function with_areas(array $areas, ?\stored_file $picture): self {
+        return new self($this->qtype, $this->prompt, [], $areas, 0, 0, $this->picturetext, $picture);
     }
 
     /**
@@ -138,6 +156,7 @@ final class question {
             'prompt' => \core_text::substr(trim($this->prompt), 0, self::MAXPROMPT),
             'choices' => json_encode($this->choices),
             'correct' => $this->correct ? json_encode($this->correct) : null,
+            'picturetext' => \core_text::substr(trim($this->picturetext), 0, picture::MAXTEXT),
         ];
     }
 

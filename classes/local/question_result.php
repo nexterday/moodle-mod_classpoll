@@ -99,12 +99,24 @@ final class question_result {
     /**
      * What the projector showed at the end, with the correct answer marked.
      *
-     * @return array Keys bars, words and note. See {@see results::for_session()}.
+     * @return array Keys bars, words, spots, areas and note. See {@see results::for_session()}.
      */
     public function display(): array {
         $rounds = array_values($this->counts);
         $now = array_pop($rounds) ?? [];
-        return $this->question->type()->display($now, array_pop($rounds), true) + ['bars' => [], 'words' => [], 'note' => ''];
+        return $this->question->type()->display($now, array_pop($rounds), true)
+            + ['bars' => [], 'words' => [], 'spots' => [], 'areas' => [], 'note' => ''];
+    }
+
+    /**
+     * Picture with all answers of the last round and the correct areas.
+     *
+     * @return array|null Data for the template mod_classpoll/picture, null if the question has no picture.
+     */
+    public function overlay(): ?array {
+        ['picture' => $url, 'picturetext' => $text] = picture::describe($this->question, (int) $this->session->pollid);
+        ['spots' => $spots, 'areas' => $areas] = $this->display();
+        return question_type\picture::overlay($url, $text, $spots, $areas);
     }
 
     /**
@@ -114,12 +126,6 @@ final class question_result {
      * @return string Empty for open answers, of which only the number is kept.
      */
     public function describe(int $round): string {
-        $parts = [];
-        foreach ($this->counts[$round] ?? [] as $answer => $count) {
-            if ($answer !== '') {
-                $parts[] = $this->question->type()->describe((string) $answer) . ': ' . $count;
-            }
-        }
-        return implode('; ', $parts);
+        return $this->question->type()->describe_counts($this->counts[$round] ?? []);
     }
 }

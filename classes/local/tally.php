@@ -69,6 +69,27 @@ final class tally {
             $counts[$round][$row->answer] = ($counts[$round][$row->answer] ?? 0) + 1;
         }
         $rows->close();
-        return array_map($question->type()->merge_counts(...), $counts);
+        $type = $question->type();
+        $language = self::language($sessionid);
+        return array_map(fn(array $round): array => $type->merge_counts($round, $language), $counts);
+    }
+
+    /**
+     * Language of the course. The language of the current user must not matter, or counts would depend on who looks at them.
+     *
+     * @param int $sessionid Session.
+     * @return string
+     */
+    private static function language(int $sessionid): string {
+        global $CFG, $DB;
+        $language = $DB->get_field_sql(
+            'SELECT c.lang
+               FROM {classpoll_sessions} s
+               JOIN {classpoll} p ON p.id = s.pollid
+               JOIN {course} c ON c.id = p.course
+              WHERE s.id = ?',
+            [$sessionid]
+        );
+        return $language ?: $CFG->lang;
     }
 }

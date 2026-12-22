@@ -37,7 +37,7 @@ final class reset {
         foreach ($DB->get_fieldset_select('classpoll', 'id', 'course = ?', [$courseid]) as $pollid) {
             $room = room::from_id((int) $pollid);
             $room->exclusive(
-                fn() => self::empty_room($room->id()),
+                fn() => self::empty_room($room),
                 fn() => (new live_state())->publish($room->id())
             );
         }
@@ -58,17 +58,22 @@ final class reset {
     /**
      * Delete what belongs to past lectures of a room.
      *
-     * @param int $pollid Room.
+     * @param room $room Room.
      */
-    private static function empty_room(int $pollid): void {
+    private static function empty_room(room $room): void {
         global $DB;
+        $pollid = $room->id();
         $sessions = 'SELECT id FROM {classpoll_sessions} WHERE pollid = ?';
         $DB->delete_records_subquery('classpoll_responses', 'sessionid', 'id', $sessions, [$pollid]);
         $DB->delete_records('classpoll_sessions', ['pollid' => $pollid]);
         $DB->delete_records('classpoll_participation', ['pollid' => $pollid]);
         $DB->delete_records('classpoll_confusion', ['pollid' => $pollid]);
         // Instant questions and old versions of edited ones were only kept for their results.
-        $DB->delete_records('classpoll_questions', ['pollid' => $pollid, 'sortorder' => 0]);
+        $old = ['pollid' => $pollid, 'sortorder' => 0];
+        foreach ($DB->get_fieldset('classpoll_questions', 'id', $old + ['qtype' => 'picture']) as $questionid) {
+            picture::delete($room->context, (int) $questionid);
+        }
+        $DB->delete_records('classpoll_questions', $old);
         $DB->set_field('classpoll', 'timehidden', 0, ['id' => $pollid]);
     }
 }

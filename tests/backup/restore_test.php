@@ -66,6 +66,14 @@ final class restore_test extends room_testcase {
         $DB->set_field('classpoll', 'intro', $this->room->cm->url->out(false), ['id' => $this->room->id()]);
         $deck = new deck($this->room);
         $deck->add([question::from_labels('Which?', ['One', 'Two'], [0]), new question('text', 'Why?')]);
+        // The smallest PNG file there is.
+        $png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+        $picture = get_file_storage()->create_file_from_string([
+            'contextid' => $this->room->context->id, 'component' => 'user', 'filearea' => 'draft', 'itemid' => 1,
+            'filepath' => '/', 'filename' => 'dot.png',
+        ], base64_decode($png));
+        $area = ['x' => 0, 'y' => 0, 'w' => 500, 'h' => 500];
+        $deck->add([new question('picture', 'Where?', [], [$area], picturetext: 'A dot', picture: $picture)]);
         $this->manager->ask(array_key_first($deck->questions()));
         $this->vote(0, 'A');
         $this->vote(1, 'B');
@@ -116,6 +124,19 @@ final class restore_test extends room_testcase {
     }
 
     /**
+     * The picture is copied with its description and areas.
+     *
+     * @param room $copy Restored room.
+     */
+    private function check_picture(room $copy): void {
+        $questions = (new deck($copy))->questions();
+        $question = end($questions);
+        $this->assertSame('A dot', $question->picturetext);
+        $this->assertSame(500, $question->correct[0]['w']);
+        $this->assertNotNull(\mod_classpoll\local\picture::file($copy->context, $question->id));
+    }
+
+    /**
      * With users everything but the running question is restored.
      */
     public function test_with_users(): void {
@@ -132,7 +153,8 @@ final class restore_test extends room_testcase {
         }
         $this->assertNotSame($this->room->poll->joincode, $copy->poll->joincode);
         $this->assertSame($copy->cm->url->out(false), $copy->poll->intro);
-        $this->assertSame(['Which?', 'Why?'], array_column((new deck($copy))->questions(), 'prompt'));
+        $this->assertSame(['Which?', 'Why?', 'Where?'], array_column((new deck($copy))->questions(), 'prompt'));
+        $this->check_picture($copy);
 
         $sessions = $DB->get_records('classpoll_sessions', ['pollid' => $copy->id()], 'id');
         $this->assertSame(['closed', 'closed'], array_column($sessions, 'status'));
@@ -154,8 +176,9 @@ final class restore_test extends room_testcase {
         global $DB;
         $this->prepare();
         $copy = $this->copy_course(false);
-        $this->assertSame(['Which?', 'Why?'], array_column((new deck($copy))->questions(), 'prompt'));
-        $this->assertSame(2, $DB->count_records('classpoll_questions', ['pollid' => $copy->id()]));
+        $this->assertSame(['Which?', 'Why?', 'Where?'], array_column((new deck($copy))->questions(), 'prompt'));
+        $this->check_picture($copy);
+        $this->assertSame(3, $DB->count_records('classpoll_questions', ['pollid' => $copy->id()]));
         $this->assertFalse($DB->record_exists('classpoll_sessions', ['pollid' => $copy->id()]));
         $this->assertFalse($DB->record_exists('classpoll_participation', ['pollid' => $copy->id()]));
     }
@@ -191,7 +214,8 @@ final class restore_test extends room_testcase {
             ? $actions->duplicate((int) $this->room->cm->id)
             : duplicate_module($course, $this->room->cm);
         $copy = room::from_cmid((int) $cm->id);
-        $this->assertCount(2, (new deck($copy))->questions());
+        $this->assertCount(3, (new deck($copy))->questions());
+        $this->check_picture($copy);
         $this->assertNotSame($this->room->poll->joincode, $copy->poll->joincode);
         $this->assertFalse($DB->record_exists('classpoll_sessions', ['pollid' => $copy->id()]));
     }

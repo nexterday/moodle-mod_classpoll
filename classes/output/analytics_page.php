@@ -221,7 +221,8 @@ final class analytics_page implements renderable, templatable {
         $solution = $question->type()->solution();
         $gain = $result->gain();
         $prompt = $question->prompt === '' ? get_string('onslide', 'mod_classpoll') : $question->prompt;
-        ['bars' => $bars, 'words' => $words, 'note' => $note] = $result->display();
+        $shown = $result->display();
+        $overlay = $result->overlay();
         return [
             'prompt' => $prompt,
             'time' => userdate((int) $result->session->timestarted, get_string('strftimedatetimeshort', 'langconfig')),
@@ -234,10 +235,11 @@ final class analytics_page implements renderable, templatable {
             ), $result->rounds()),
             'gain' => $gain === null ? '' : get_string('gain', 'mod_classpoll', sprintf('%+d', $gain)),
             'solution' => $solution === '' ? '' : get_string('solution', 'mod_classpoll', $solution),
-            'bars' => $bars,
-            'words' => $words,
-            'note' => $note,
-            'hasdetails' => $bars || $words,
+            'bars' => $shown['bars'],
+            'words' => $shown['words'],
+            'note' => $shown['note'],
+            'overlay' => $overlay,
+            'hasdetails' => $shown['bars'] || $shown['words'] || $overlay,
             'detailslabel' => get_string('resultsof', 'mod_classpoll', $prompt),
         ];
     }

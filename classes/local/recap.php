@@ -75,7 +75,8 @@ final class recap {
      * @param int $userid Student.
      * @param int $page Page, starting at 0.
      * @return array[] Each with prompt, time, anonymous, purged, answer (empty if there is none), correct (null if unknown or not
-     *     to be told) and solution (empty if there is none or it is not to be told).
+     *     to be told), solution (empty if there is none or it is not to be told) and overlay (picture with the answer and the
+     *     correct areas for the template mod_classpoll/picture, null if there is no picture).
      */
     public function entries(int $userid, int $page = 0): array {
         global $DB;
@@ -123,6 +124,13 @@ final class recap {
     private function entry(\stdClass $session, question $question, ?string $answer, bool $running): array {
         $type = $question->type();
         $tell = !$running && (int) $this->room->poll->recap === self::SOLUTIONS;
+        ['picture' => $picture, 'picturetext' => $picturetext] = picture::describe($question, $this->room->id());
+        $areas = $tell && $picture !== '' ? $question->correct : [];
+        $spots = [];
+        if ($picture !== '' && $answer !== null) {
+            [$x, $y] = question_type\picture::parse($answer);
+            $spots = [['x' => $x, 'y' => $y]];
+        }
         return [
             'prompt' => $question->prompt,
             'time' => (int) $session->timestarted,
@@ -131,6 +139,7 @@ final class recap {
             'answer' => $answer === null ? '' : $type->describe($answer),
             'correct' => $tell && $answer !== null ? $type->is_correct($answer) : null,
             'solution' => $tell ? $type->solution() : '',
+            'overlay' => question_type\picture::overlay($picture, $picturetext, $spots, $areas),
         ];
     }
 }

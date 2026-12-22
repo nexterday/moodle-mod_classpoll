@@ -25,6 +25,7 @@
 import Notification from 'core/notification';
 import Pending from 'core/pending';
 import {getString} from 'core/str';
+import {draw} from './heatmap';
 import Heartbeat from './heartbeat';
 import {askQuestion, controlSession, getEntry, getResults, startSession} from './repository';
 
@@ -228,6 +229,7 @@ class Console {
         this.region('controls').hidden = !running;
         this.region('concealed').hidden = revealed;
         this.region('answers').hidden = !revealed;
+        this.showPicture(results, revealed);
         this.region('round').hidden = results.round < 2;
         this.region('total').textContent = results.total;
         this.toggleActions({
@@ -370,6 +372,38 @@ class Console {
             this.announced = news;
             this.region('live').textContent = results.round > 1 ? `${state}. ${round}` : state;
         }
+    }
+
+    /**
+     * Show the picture of a question, and what students marked in it.
+     *
+     * @param {Object} results Results.
+     * @param {Boolean} revealed Whether answers may be seen.
+     */
+    showPicture(results, revealed) {
+        const image = this.region('image');
+        const map = this.region('heatmap');
+        const {picture, picturetext, spots, areas} = results;
+        this.region('picture').hidden = !picture;
+        map.hidden = !revealed;
+        if (!picture) {
+            image.removeAttribute('src');
+            return;
+        }
+        image.alt = picturetext;
+        // The size is only known when the picture has arrived.
+        image.onload = () => draw(map, spots, image.naturalHeight / image.naturalWidth);
+        if (image.getAttribute('src') !== picture) {
+            image.src = picture;
+        } else if (image.naturalWidth) {
+            image.onload();
+        }
+        this.region('areas').replaceChildren(...areas.map(({x, y, w, h}) => {
+            const area = document.createElement('span');
+            area.className = 'clp-area';
+            Object.assign(area.style, {left: `${x / 10}%`, top: `${y / 10}%`, width: `${w / 10}%`, height: `${h / 10}%`});
+            return area;
+        }));
     }
 
     /**

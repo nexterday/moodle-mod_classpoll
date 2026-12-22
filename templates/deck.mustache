@@ -74,11 +74,15 @@
                             {{#labels}}<li>{{.}}</li>{{/labels}}
                         </ul>
                     {{/labels.0}}
+                    {{#overlay}}{{> mod_classpoll/picture }}{{/overlay}}
                     {{#solution}}<p>{{solution}}</p>{{/solution}}
                     <form class="clp-controls" action="{{action}}" method="post">
                         <input type="hidden" name="sesskey" value="{{sesskey}}">
                         <input type="hidden" name="questionid" value="{{id}}">
                         <a class="btn btn-outline-secondary" href="{{editurl}}" aria-label="{{editlabel}}">{{#str}}edit{{/str}}</a>
+                        {{#areasurl}}
+                            <a class="btn btn-outline-secondary" href="{{areasurl}}" aria-label="{{areaslabel}}">{{#str}}areas, mod_classpoll{{/str}}</a>
+                        {{/areasurl}}
                         {{^first}}
                             <button type="submit" class="btn btn-outline-secondary" name="action" value="up" aria-label="{{uplabel}}">{{#str}}moveup{{/str}}</button>
                         {{/first}}

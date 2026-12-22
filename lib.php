@@ -28,6 +28,7 @@ use mod_classpoll\local\course_notice;
 use mod_classpoll\local\gradebook;
 use mod_classpoll\local\join_code;
 use mod_classpoll\local\live_state;
+use mod_classpoll\local\picture;
 use mod_classpoll\local\reset;
 
 /**
@@ -239,18 +240,25 @@ function classpoll_reset_userdata($data): array {
 }
 
 /**
- * Send a file. The plugin has only the logo, which is public like the pages that show it.
+ * Send a file: the logo, which is public like the pages that show it, or the picture of a question, whose address is signed.
  *
  * @param stdClass|null $course Course.
  * @param stdClass|null $cm Course module.
  * @param context $context Context.
  * @param string $filearea File area.
- * @param array $args Revision and file name.
+ * @param array $args Revision and file name of the logo, or what {@see picture::from_url()} takes.
  * @param bool $forcedownload Whether to download the file.
  * @param array $options Options for sending the file.
  * @return bool False if there is no such file.
  */
 function classpoll_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []): bool {
+    if ($context->contextlevel == CONTEXT_MODULE && $filearea === picture::FILEAREA) {
+        $file = picture::from_url($context, $args);
+        if (!$file) {
+            return false;
+        }
+        send_stored_file($file, 6 * HOURSECS, 0, $forcedownload, ['cacheability' => 'public'] + $options);
+    }
     $isours = $context->contextlevel == CONTEXT_SYSTEM && $filearea === branding::FILEAREA && count($args) === 2;
     $file = $isours ? branding::logo_file($args[1]) : null;
     if (!$file) {

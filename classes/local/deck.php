@@ -132,17 +132,20 @@ final class deck {
      * Add questions at the end.
      *
      * @param question[] $questions Questions.
+     * @return int[] Their IDs.
      */
-    public function add(array $questions): void {
+    public function add(array $questions): array {
         if (!$questions) {
-            return;
+            return [];
         }
-        $this->change('add', function () use ($questions): void {
+        return $this->change('add', function () use ($questions): array {
             global $DB;
             $last = (int) $DB->get_field('classpoll_questions', 'MAX(sortorder)', ['pollid' => $this->room->id()]);
+            $ids = [];
             foreach ($questions as $question) {
-                $question->insert($this->room->id(), ++$last);
+                $ids[] = $this->insert($question, ++$last);
             }
+            return $ids;
         });
     }
 
@@ -151,17 +154,21 @@ final class deck {
      *
      * @param int $id Question to change.
      * @param question $question New content.
+     * @return int ID of the question that is in the deck now.
      */
-    public function replace(int $id, question $question): void {
-        $this->change('edit', function () use ($id, $question): void {
+    public function replace(int $id, question $question): int {
+        return $this->change('edit', function () use ($id, $question): int {
             global $DB;
             $old = $this->get($id);
             if ($this->was_asked($id)) {
                 $DB->set_field('classpoll_questions', 'sortorder', 0, ['id' => $id]);
-                $question->insert($this->room->id(), $old->sortorder);
-            } else {
-                $DB->update_record('classpoll_questions', (object) (['id' => $id] + $question->fields()));
+                return $this->insert($question, $old->sortorder);
             }
+            $DB->update_record('classpoll_questions', (object) (['id' => $id] + $question->fields()));
+            if ($question->picture) {
+                picture::save($this->room->context, $id, $question->picture);
+            }
+            return $id;
         });
     }
 
@@ -178,6 +185,7 @@ final class deck {
                 $DB->set_field('classpoll_questions', 'sortorder', 0, ['id' => $id]);
             } else {
                 $DB->delete_records('classpoll_questions', ['id' => $id]);
+                picture::delete($this->room->context, $id);
             }
         });
     }
@@ -202,6 +210,21 @@ final class deck {
     }
 
     /**
+     * Save a question as a new record, with its picture.
+     *
+     * @param question $question Question.
+     * @param int $sortorder Position.
+     * @return int ID of the record.
+     */
+    private function insert(question $question, int $sortorder): int {
+        $id = $question->insert($this->room->id(), $sortorder);
+        if ($question->picture) {
+            picture::save($this->room->context, $id, $question->picture);
+        }
+        return $id;
+    }
+
+    /**
      * Whether a question was asked.
      *
      * @param int $id Question.
@@ -217,13 +240,15 @@ final class deck {
      *
      * @param string $action What is done: add, edit, remove or move.
      * @param callable $change Makes the change.
+     * @return mixed What the change returned.
      */
-    private function change(string $action, callable $change): void {
-        $this->room->exclusive($change);
+    private function change(string $action, callable $change): mixed {
+        $result = $this->room->exclusive($change);
         deck_updated::create([
             'context' => $this->room->context,
             'objectid' => $this->room->id(),
             'other' => ['action' => $action],
         ])->trigger();
+        return $result;
     }
 }

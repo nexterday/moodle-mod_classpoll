@@ -43,10 +43,11 @@ final class text extends base {
      * The final counts outlive the answers. Sentences may say who wrote them, so they must not be part of the counts.
      *
      * @param int[] $counts Stored answer => number of students.
+     * @param string $language Not used.
      * @return int[] One entry with an empty key, or none.
      */
     #[\Override]
-    public function merge_counts(array $counts): array {
+    public function merge_counts(array $counts, string $language = ''): array {
         return $counts ? ['' => array_sum($counts)] : [];
     }
 

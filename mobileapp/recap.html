@@ -12,6 +12,14 @@
             <p *ngIf="!entry.answer && !entry.purged">{{ 'plugin.mod_classpoll.noanswer' | translate }}</p>
         </ng-container>
         <p *ngIf="entry.solution">{{ entry.solution }}</p>
+        <div *ngIf="entry.overlay" style="position: relative">
+            <img [src]="entry.overlay.url" [alt]="entry.overlay.text" style="display: block; width: 100%">
+            <span *ngFor="let area of entry.overlay.areas" [style.left.%]="area.x" [style.top.%]="area.y" [style.width.%]="area.w"
+                [style.height.%]="area.h" style="position: absolute; border: 3px solid #fff; box-shadow: 0 0 0 2px #000"></span>
+            <span *ngFor="let spot of entry.overlay.spots" [style.left.%]="spot.x" [style.top.%]="spot.y"
+                style="position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 2px solid #fff;
+                border-radius: 50%; background: #c2185b; box-shadow: 0 0 0 1px #000"></span>
+        </div>
     </ion-card-content>
 </ion-card>
 <p class="ion-padding" *ngIf="!CONTENT_OTHERDATA.entries.length">{{ 'plugin.mod_classpoll.recap:empty' | translate }}</p>

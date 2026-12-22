@@ -109,7 +109,7 @@ final class features_test extends room_testcase {
         $this->assertSame([1, $number, 6], [$console['decksize'], $console['next'], count($console['presets'])]);
         $page = (new deck_page($this->room))->export_for_template($output);
         $this->assertSame([true, false, true], array_column($page['questions'], 'off'));
-        $this->assertCount(2, $page['kinds']);
+        $this->assertCount(3, $page['kinds']);
         $html = $output->render_from_template('mod_classpoll/deck', $page);
         $this->assertSame(2, substr_count($html, get_string('kindoff', 'mod_classpoll')));
 

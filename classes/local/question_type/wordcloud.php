@@ -18,6 +18,9 @@ declare(strict_types=1);
 
 namespace mod_classpoll\local\question_type;
 
+use mod_classpoll\local\word_filter;
+use mod_classpoll\local\word_normaliser;
+
 /**
  * Students enter a word or a short phrase. The projector shows frequent ones larger.
  *
@@ -44,25 +47,44 @@ final class wordcloud extends base {
     }
 
     /**
-     * Count words that differ only in capital letters together, under the spelling used most.
+     * Count words that mean the same together, under the spelling used most.
      *
      * @param int[] $counts Stored answer => number of students.
-     * @return int[] Word => number of students.
+     * @param string $language Language of the course.
+     * @return int[] Word => number of students. Offensive words and words without meaning are counted under an empty key.
      */
     #[\Override]
-    public function merge_counts(array $counts): array {
+    public function merge_counts(array $counts, string $language = ''): array {
+        $normaliser = new word_normaliser($language);
+        $filter = new word_filter();
         arsort($counts);
         $spellings = [];
-        $merged = [];
+        $sums = [];
         foreach ($counts as $word => $count) {
-            $spelling = $spellings[\core_text::strtolower((string) $word)] ??= $word;
-            $merged[$spelling] = ($merged[$spelling] ?? 0) + $count;
+            $word = (string) $word;
+            $key = $filter->blocks($word) ? '' : $normaliser->key($word);
+            $spellings[$key] ??= $key === '' ? '' : word_normaliser::tidy($word);
+            $sums[$key] = ($sums[$key] ?? 0) + $count;
+        }
+        foreach ($normaliser->plurals(array_map('strval', array_keys($sums))) as $plural => $singular) {
+            // Either may have been joined with another word already.
+            if (isset($sums[$plural], $sums[$singular])) {
+                [$more, $less] = $sums[$plural] > $sums[$singular] ? [$plural, $singular] : [$singular, $plural];
+                $sums[$more] += $sums[$less];
+                unset($sums[$less]);
+            }
+        }
+        $merged = [];
+        foreach ($sums as $key => $sum) {
+            $merged[$spellings[$key]] = $sum;
         }
         return $merged;
     }
 
     #[\Override]
     public function display(array $now, ?array $before, bool $solved): array {
+        $hidden = $now[''] ?? 0;
+        unset($now['']);
         arsort($now);
         $now = array_slice($now, 0, self::MAXWORDS, true);
         $most = $now ? max($now) : 0;
@@ -76,6 +98,9 @@ final class wordcloud extends base {
         }
         // In alphabetical order words stay near their place while more answers come in.
         \core_collator::asort_array_of_arrays_by_key($words, 'text');
-        return ['words' => array_values($words)];
+        return [
+            'words' => array_values($words),
+            'note' => $hidden ? get_string('hiddenanswers', 'mod_classpoll', $hidden) : '',
+        ];
     }
 }

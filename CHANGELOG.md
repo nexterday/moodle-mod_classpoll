@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+
+- Questions about a picture: students mark a place, the projector shows a heat map. Correct areas can be marked in the picture.
+- Word clouds count entries that mean the same together: capital letters, punctuation, articles and plurals no longer split them.
+- Offensive words in word clouds and open answers stay off the projector. Administrators can add words or turn this off.
+- The README explains how to offer extra material to students who got many questions wrong.
+
 ## 0.6.0
 
 - Site settings for colour, logo and look of the projector. Any colour works, it is adjusted where text would be hard to read.

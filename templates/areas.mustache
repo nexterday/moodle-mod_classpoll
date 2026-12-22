@@ -1,0 +1,89 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_classpoll/areas
+
+    Page where a lecturer marks the correct areas of a picture.
+
+    Context variables required for this template:
+    * prompt - question text
+    * url - address of the picture, empty if it is missing
+    * text - description of the picture
+    * areas - correct areas, each with x, y, w and h in percent
+    * max - most areas a picture can have
+    * action - address the form is sent to
+    * sesskey - session key
+    * deckurl - address of the question deck
+
+    Example context (json):
+    {
+        "prompt": "Where is the nucleus?",
+        "url": "https://moodle.example.edu/pluginfile.php/1/mod_classpoll/picture/1/2-a/picture.png",
+        "text": "Drawing of a cell",
+        "areas": [{"x": 40, "y": 15, "w": 10, "h": 12.5}],
+        "max": 10,
+        "action": "https://moodle.example.edu/mod/classpoll/areas.php?id=2&questionid=1",
+        "sesskey": "abc",
+        "deckurl": "https://moodle.example.edu/mod/classpoll/deck.php?id=2"
+    }
+}}
+<div class="clp-page" id="clp-areas-{{uniqid}}" data-region="clp-areas" data-max="{{max}}">
+    <h2>{{#str}}areas, mod_classpoll{{/str}}</h2>
+    <p class="clp-deckprompt">{{prompt}}</p>
+    <p>{{#str}}areas:desc, mod_classpoll{{/str}}</p>
+    <p>{{#str}}areas:limit, mod_classpoll, {{max}}{{/str}}</p>
+    {{#url}}
+        <div class="clp-picture clp-canvas" data-region="canvas">
+            <img src="{{url}}" alt="{{text}}" draggable="false">
+        </div>
+    {{/url}}
+    <form action="{{action}}" method="post">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <div data-region="areas">
+            {{#areas}}
+                    <fieldset class="clp-arearow" data-region="area">
+                        <legend>{{#str}}area, mod_classpoll{{/str}} <span data-region="number"></span></legend>
+                        <label>{{#str}}area:left, mod_classpoll{{/str}} <input type="number" class="form-control" name="x[]" value="{{x}}" min="0" max="100" step="0.1" required></label>
+                        <label>{{#str}}area:top, mod_classpoll{{/str}} <input type="number" class="form-control" name="y[]" value="{{y}}" min="0" max="100" step="0.1" required></label>
+                        <label>{{#str}}area:width, mod_classpoll{{/str}} <input type="number" class="form-control" name="w[]" value="{{w}}" min="1" max="100" step="0.1" required></label>
+                        <label>{{#str}}area:height, mod_classpoll{{/str}} <input type="number" class="form-control" name="h[]" value="{{h}}" min="1" max="100" step="0.1" required></label>
+                        <button type="button" class="btn btn-outline-secondary" data-action="remove">{{#str}}area:remove, mod_classpoll{{/str}}</button>
+                    </fieldset>
+            {{/areas}}
+        </div>
+        <template data-region="new">
+                    <fieldset class="clp-arearow" data-region="area">
+                        <legend>{{#str}}area, mod_classpoll{{/str}} <span data-region="number"></span></legend>
+                        <label>{{#str}}area:left, mod_classpoll{{/str}} <input type="number" class="form-control" name="x[]" value="40" min="0" max="100" step="0.1" required></label>
+                        <label>{{#str}}area:top, mod_classpoll{{/str}} <input type="number" class="form-control" name="y[]" value="40" min="0" max="100" step="0.1" required></label>
+                        <label>{{#str}}area:width, mod_classpoll{{/str}} <input type="number" class="form-control" name="w[]" value="20" min="1" max="100" step="0.1" required></label>
+                        <label>{{#str}}area:height, mod_classpoll{{/str}} <input type="number" class="form-control" name="h[]" value="20" min="1" max="100" step="0.1" required></label>
+                        <button type="button" class="btn btn-outline-secondary" data-action="remove">{{#str}}area:remove, mod_classpoll{{/str}}</button>
+                    </fieldset>
+        </template>
+        <div class="clp-controls">
+            <button type="button" class="btn btn-secondary" data-action="add">{{#str}}area:add, mod_classpoll{{/str}}</button>
+            <button type="submit" class="btn btn-primary">{{#str}}savechanges{{/str}}</button>
+            <a class="btn btn-outline-secondary" href="{{deckurl}}">{{#str}}cancel{{/str}}</a>
+        </div>
+    </form>
+</div>
+{{#js}}
+require(['mod_classpoll/areas'], function(Areas) {
+    Areas.init('clp-areas-{{uniqid}}');
+});
+{{/js}}

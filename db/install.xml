@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="mod/classpoll/db" VERSION="20261222" COMMENT="XMLDB file for the class poll activity"
+<XMLDB PATH="mod/classpoll/db" VERSION="2026122206" COMMENT="XMLDB file for the class poll activity"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
 >
@@ -39,10 +39,11 @@
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="pollid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Room"/>
-        <FIELD NAME="qtype" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="Kind of question: choice, numeric, wordcloud or text"/>
+        <FIELD NAME="qtype" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="Kind of question: choice, numeric, picture, wordcloud or text"/>
         <FIELD NAME="prompt" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Question text, empty when it is on the lecturer's slide"/>
         <FIELD NAME="choices" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON list of choices, each with key and label"/>
-        <FIELD NAME="correct" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON: list of correct keys, or value and tolerance of a number. Empty if no answer is correct"/>
+        <FIELD NAME="correct" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON: list of correct keys, value and tolerance of a number, or areas of a picture. Empty if no answer is correct"/>
+        <FIELD NAME="picturetext" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Description of the picture for people who cannot see it"/>
         <FIELD NAME="sortorder" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Position in the deck, 0 if the question is not part of it"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
       </FIELDS>

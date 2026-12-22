@@ -23,6 +23,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use mod_classpoll\local\picture;
 use mod_classpoll\local\session_manager;
 
 /**
@@ -52,7 +53,7 @@ class backup_classpoll_activity_structure_step extends backup_activity_structure
         ]);
         $questions = new backup_nested_element('questions');
         $question = new backup_nested_element('question', ['id'], [
-            'qtype', 'prompt', 'choices', 'correct', 'sortorder', 'timecreated',
+            'qtype', 'prompt', 'choices', 'correct', 'picturetext', 'sortorder', 'timecreated',
         ]);
         $sessions = new backup_nested_element('sessions');
         $session = new backup_nested_element('session', ['id'], [
@@ -100,6 +101,7 @@ class backup_classpoll_activity_structure_step extends backup_activity_structure
         $response->annotate_ids('user', 'userid');
         $participation->annotate_ids('user', 'userid');
         $poll->annotate_files('mod_classpoll', 'intro', null);
+        $question->annotate_files('mod_classpoll', picture::FILEAREA, 'id');
 
         return $this->prepare_activity_structure($poll);
     }

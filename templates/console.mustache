@@ -54,7 +54,7 @@
         "qr": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1 1\"></svg>",
         "anonymous": false,
         "maxprompt": 500,
-        "results": "{\"status\":\"waiting\",\"sessionid\":0,\"questionid\":0,\"qtype\":\"\",\"round\":0,\"revealed\":false,\"solvable\":false,\"solution\":\"\",\"prompt\":\"\",\"total\":0,\"bars\":[],\"words\":[],\"texts\":[],\"note\":\"\",\"discussing\":false,\"seconds\":0,\"lost\":0,\"recap\":false}",
+        "results": "{\"status\":\"waiting\",\"sessionid\":0,\"questionid\":0,\"qtype\":\"\",\"round\":0,\"revealed\":false,\"solvable\":false,\"solution\":\"\",\"prompt\":\"\",\"total\":0,\"bars\":[],\"words\":[],\"texts\":[],\"picture\":\"\",\"picturetext\":\"\",\"spots\":[],\"areas\":[],\"note\":\"\",\"discussing\":false,\"seconds\":0,\"lost\":0,\"recap\":false}",
         "presets": [{"name": "abcd", "label": "A B C D"}],
         "deck": [{"id": 1, "prompt": "Is a virus alive?", "kind": "Choice", "label": "Ask: Is a virus alive?", "asked": false}],
         "hasdeck": true,
@@ -92,6 +92,11 @@
                     <span class="clp-tag" data-region="round" hidden></span>
                 </p>
                 <h2 class="clp-question" data-region="prompt"></h2>
+                <div class="clp-picture" data-region="picture" hidden>
+                    <img data-region="image" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+                    <canvas data-region="heatmap" aria-hidden="true" hidden></canvas>
+                    <div data-region="areas"></div>
+                </div>
                 <p class="clp-count"><strong data-region="total">0</strong> {{#str}}answers, mod_classpoll{{/str}}</p>
                 <div class="clp-discussion" data-region="discussion" hidden>
                     <p>{{#str}}discussnow, mod_classpoll{{/str}}</p>

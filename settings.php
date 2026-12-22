@@ -84,7 +84,8 @@ if ($ADMIN->fulltree) {
 
     $settings->add($heading('features'));
     $switches = [
-        features::ANONYMOUS, features::WORDS, features::CONFUSION, features::ROTATING, features::LINK, features::CONFERENCE,
+        features::ANONYMOUS, features::WORDS, features::FILTER, features::CONFUSION, features::ROTATING, features::LINK,
+        features::CONFERENCE,
     ];
     foreach ($switches as $feature) {
         $settings->add(new admin_setting_configcheckbox(
@@ -94,6 +95,16 @@ if ($ADMIN->fulltree) {
             $feature === features::CONFERENCE ? 0 : 1
         ));
     }
+
+    $settings->add(new admin_setting_configtextarea(
+        'mod_classpoll/blockedwords',
+        $text('setting:blockedwords'),
+        $text('setting:blockedwords_desc'),
+        '',
+        PARAM_RAW,
+        60,
+        4
+    ));
 
     $settings->add($heading('retention'));
     $settings->add(new admin_setting_configselect(

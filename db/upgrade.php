@@ -129,5 +129,14 @@ function xmldb_classpoll_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122203, 'classpoll');
     }
 
+    if ($oldversion < 2026122206) {
+        $table = new xmldb_table('classpoll_questions');
+        $field = new xmldb_field('picturetext', XMLDB_TYPE_CHAR, '255', null, null, null, null, 'correct');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_mod_savepoint(true, 2026122206, 'classpoll');
+    }
+
     return true;
 }

@@ -30,6 +30,16 @@ import {student, visitor} from './repository';
 /** Milliseconds between two heartbeats. */
 const PAUSE = 2000;
 
+/** Places in a picture are given in thousandths of its width and height. */
+const SCALE = 1000;
+
+/** How far an arrow key moves the mark in a picture, alone and together with the shift key. */
+const STEP = 20;
+const LARGE_STEP = 100;
+
+/** Direction of the arrow keys. */
+const ARROWS = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
+
 class Responder {
     /**
      * Constructor.
@@ -44,6 +54,9 @@ class Responder {
         this.saved = root.dataset.answer;
         this.wanted = null;
         this.sending = false;
+        this.draft = null;
+        this.region('place').addEventListener('click', (e) => this.place(e));
+        this.region('place').addEventListener('keydown', (e) => this.movePlace(e));
         this.region('choices').addEventListener('click', (e) => {
             const button = e.target.closest('button');
             if (button) {
@@ -107,6 +120,7 @@ class Responder {
                 this.saved = '';
             }
             this.wanted = null;
+            this.draft = null;
             this.showQuestion(state);
         }
         this.mark();
@@ -129,7 +143,14 @@ class Responder {
         }));
         const typed = state.maxlength > 0;
         const input = this.region('input');
-        this.region('choices').hidden = typed;
+        this.region('choices').hidden = typed || state.picture !== '';
+        this.region('tap').hidden = !state.picture;
+        if (state.picture) {
+            this.region('image').src = state.picture;
+            this.region('image').alt = state.picturetext;
+        } else {
+            this.region('image').removeAttribute('src');
+        }
         this.region('typed').hidden = !typed;
         // Phones offer a keyboard with digits and a minus sign for this type.
         input.type = state.qtype === 'numeric' ? 'number' : 'text';
@@ -162,6 +183,66 @@ class Responder {
         this.region('typed').querySelectorAll('input, button').forEach((element) => {
             element.disabled = this.state.status !== 'open';
         });
+        this.region('place').disabled = this.state.status !== 'open';
+        this.markPlace(this.draft ?? answer);
+    }
+
+    /**
+     * Show the mark in the picture.
+     *
+     * @param {String} place Place, empty for none.
+     */
+    markPlace(place) {
+        const spot = this.region('spot');
+        spot.hidden = !this.state.picture || !place;
+        if (!spot.hidden) {
+            const [x, y] = place.split(',').map((value) => `${100 * value / SCALE}%`);
+            spot.style.left = x;
+            spot.style.top = y;
+        }
+    }
+
+    /**
+     * Take the place that was tapped, or the one chosen with the arrow keys.
+     *
+     * @param {MouseEvent} e Event.
+     */
+    place(e) {
+        // Keyboards and screen readers send a click without a position.
+        if (e.detail === 0) {
+            if (this.draft) {
+                this.choose(this.draft);
+            } else {
+                this.movePlace(e);
+            }
+            return;
+        }
+        const box = this.region('image').getBoundingClientRect();
+        const share = (value, size) => Math.round(Math.min(1, Math.max(0, value / size)) * SCALE);
+        this.choose(`${share(e.clientX - box.left, box.width)},${share(e.clientY - box.top, box.height)}`);
+    }
+
+    /**
+     * Move the mark with the arrow keys. Nothing is sent until the student presses Enter.
+     *
+     * @param {Event} e Event.
+     */
+    async movePlace(e) {
+        const direction = e.type === 'click' ? [0, 0] : ARROWS[e.key];
+        if (!direction || this.state.status !== 'open') {
+            return;
+        }
+        e.preventDefault();
+        const step = e.shiftKey ? LARGE_STEP : STEP;
+        const start = (this.draft || this.saved || `${SCALE / 2},${SCALE / 2}`).split(',');
+        const [x, y] = start.map((value, i) => Math.min(SCALE, Math.max(0, Number(value) + direction[i] * step)));
+        const draft = this.draft = `${x},${y}`;
+        this.markPlace(draft);
+        const position = {left: Math.round(100 * x / SCALE), top: Math.round(100 * y / SCALE)};
+        const text = await getString('picture:position', 'mod_classpoll', position);
+        if (this.draft === draft) {
+            this.region('status').textContent = text;
+        }
     }
 
     /**
@@ -171,7 +252,7 @@ class Responder {
      * @returns {String}
      */
     label(key) {
-        if (this.state.maxlength) {
+        if (this.state.maxlength || this.state.picture) {
             return key;
         }
         return this.state.choices.find((choice) => choice.key === key)?.label ?? '';
@@ -181,15 +262,17 @@ class Responder {
      * Say where the student stands.
      */
     async report() {
-        const {status, discussing} = this.state;
+        const {status, discussing, picture} = this.state;
+        // The place of a mark is easier to see than to read.
+        const kind = picture ? ':picture' : '';
         const answer = this.label(this.saved);
         let text = '';
         if (discussing) {
             text = await getString('discuss', 'mod_classpoll');
         } else if (status === 'frozen') {
-            text = await getString(answer ? 'pausedwith' : 'paused', 'mod_classpoll', answer);
+            text = await getString(answer ? `pausedwith${kind}` : 'paused', 'mod_classpoll', answer);
         } else if (status === 'open' && answer) {
-            text = await getString('saved', 'mod_classpoll', answer);
+            text = await getString(`saved${kind}`, 'mod_classpoll', answer);
         }
         // A newer report may have finished first.
         if (this.state.status === status && this.state.discussing === discussing && this.label(this.saved) === answer) {
@@ -249,6 +332,7 @@ class Responder {
      */
     async choose(key) {
         this.wanted = key;
+        this.draft = null;
         this.mark();
         if (this.sending) {
             return;
