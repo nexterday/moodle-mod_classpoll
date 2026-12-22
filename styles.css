@@ -30,7 +30,10 @@
     --clp-before: #a04b00;
 }
 
-/* The brand colours are computed for the panels above. Panels of other looks must not be lighter in the dark or darker in the light. */
+/*
+ * The brand colours are computed for the panels above.
+ * Panels of other looks must not be lighter in the dark or darker in the light.
+ */
 .clp-console[data-clp-look="contrast"] {
     --clp-bg: #000;
     --clp-panel: #1c1c1c;
