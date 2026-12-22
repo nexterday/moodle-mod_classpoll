@@ -43,10 +43,7 @@ final class session_manager {
     public const CLOSED = 'closed';
 
     /** @var string[] What {@see self::act()} can do. */
-    public const ACTIONS = ['freeze', 'resume', 'reveal', 'hide', 'repoll', 'finish'];
-
-    /** @var int Longest question text, in characters. */
-    public const MAXPROMPT = 500;
+    public const ACTIONS = ['freeze', 'resume', 'reveal', 'solve', 'hide', 'repoll', 'finish'];
 
     /** @var \core\clock Clock. */
     private readonly \core\clock $clock;
@@ -91,34 +88,19 @@ final class session_manager {
      * @return \stdClass The new session.
      */
     public function start(string $preset, string $prompt = ''): \stdClass {
-        $choices = presets::choices($preset);
-        $prompt = \core_text::substr(trim($prompt), 0, self::MAXPROMPT);
-        return $this->locked(function () use ($choices, $prompt): \stdClass {
-            global $DB;
-            $running = self::find_active($this->room->id());
-            if ($running) {
-                $this->close($running);
-            }
-            $now = $this->clock->time();
-            $questionid = $DB->insert_record('classpoll_questions', (object) [
-                'pollid' => $this->room->id(),
-                'qtype' => 'choice',
-                'prompt' => $prompt,
-                'choices' => json_encode($choices),
-                'timecreated' => $now,
-            ]);
-            $anonymous = (int) $this->room->poll->anonymous;
-            $id = $DB->insert_record('classpoll_sessions', (object) [
-                'pollid' => $this->room->id(),
-                'questionid' => $questionid,
-                'status' => self::OPEN,
-                'anonymous' => $anonymous,
-                'salt' => $anonymous ? bin2hex(random_bytes(32)) : null,
-                'timestarted' => $now,
-            ]);
-            session_started::from_session($this->room, $id)->trigger();
-            return $DB->get_record('classpoll_sessions', ['id' => $id], '*', MUST_EXIST);
-        });
+        $question = presets::question($preset, $prompt);
+        return $this->locked(fn(): \stdClass => $this->open($question->insert($this->room->id())));
+    }
+
+    /**
+     * Ask a question of the deck. A question that is still running is ended first.
+     *
+     * @param int $questionid Question.
+     * @return \stdClass The new session.
+     * @throws \moodle_exception If the deck does not contain the question.
+     */
+    public function ask(int $questionid): \stdClass {
+        return $this->locked(fn(): \stdClass => $this->open((new deck($this->room))->get($questionid)->id));
     }
 
     /**
@@ -152,6 +134,31 @@ final class session_manager {
     }
 
     /**
+     * Start a session.
+     *
+     * @param int $questionid Question.
+     * @return \stdClass The new session.
+     */
+    private function open(int $questionid): \stdClass {
+        global $DB;
+        $running = self::find_active($this->room->id());
+        if ($running) {
+            $this->close($running);
+        }
+        $anonymous = (int) $this->room->poll->anonymous;
+        $id = $DB->insert_record('classpoll_sessions', (object) [
+            'pollid' => $this->room->id(),
+            'questionid' => $questionid,
+            'status' => self::OPEN,
+            'anonymous' => $anonymous,
+            'salt' => $anonymous ? bin2hex(random_bytes(32)) : null,
+            'timestarted' => $this->clock->time(),
+        ]);
+        session_started::from_session($this->room, $id)->trigger();
+        return $DB->get_record('classpoll_sessions', ['id' => $id], '*', MUST_EXIST);
+    }
+
+    /**
      * Fields an action sets.
      *
      * @param \stdClass $session Session.
@@ -163,8 +170,15 @@ final class session_manager {
             'freeze' => ['status' => self::FROZEN, 'timefrozen' => $this->clock->time()],
             'resume' => ['status' => self::OPEN, 'timefrozen' => 0],
             'reveal' => ['revealed' => 1],
-            'hide' => ['revealed' => 0],
-            'repoll' => ['status' => self::OPEN, 'timefrozen' => 0, 'revealed' => 0, 'round' => $session->round + 1],
+            'solve' => ['revealed' => 1, 'solved' => 1],
+            'hide' => ['revealed' => 0, 'solved' => 0],
+            'repoll' => [
+                'status' => self::OPEN,
+                'timefrozen' => 0,
+                'revealed' => 0,
+                'solved' => 0,
+                'round' => $session->round + 1,
+            ],
         };
     }
 
@@ -175,7 +189,7 @@ final class session_manager {
      */
     private function close(\stdClass $session): void {
         global $DB;
-        $tallies = tally::count((int) $session->id);
+        $tallies = tally::count((int) $session->id, question::find((int) $session->questionid));
         participation::record($this->room, $session);
         $session->status = self::CLOSED;
         $session->timeended = $this->clock->time();
@@ -187,26 +201,12 @@ final class session_manager {
     }
 
     /**
-     * Run a change alone and in one transaction, then tell the students.
+     * Run a change alone, then tell the students.
      *
      * @param callable $change Makes the change and returns the session.
      * @return \stdClass The session.
-     * @throws \moodle_exception If another change takes too long.
      */
     private function locked(callable $change): \stdClass {
-        global $DB;
-        $lock = \core\lock\lock_config::get_lock_factory('mod_classpoll')->get_lock('room' . $this->room->id(), 5);
-        if (!$lock) {
-            throw new \moodle_exception('error:busy', 'mod_classpoll');
-        }
-        try {
-            $transaction = $DB->start_delegated_transaction();
-            $session = $change();
-            $transaction->allow_commit();
-            (new live_state())->publish($this->room->id());
-            return $session;
-        } finally {
-            $lock->release();
-        }
+        return $this->room->exclusive($change, fn() => (new live_state())->publish($this->room->id()));
     }
 }

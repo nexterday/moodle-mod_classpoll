@@ -27,6 +27,7 @@
     * state - state of the room as JSON
     * answer - answer already given in this round, may be empty
     * courseurl - address of the course
+    * recapurl - address of the page with own answers, empty if it is turned off
     * attended, total, percent - participation of the student
 
     Example context (json):
@@ -35,9 +36,10 @@
         "name": "Biology 101",
         "standalone": true,
         "ticket": "",
-        "state": "{\"status\":\"waiting\",\"sessionid\":0,\"round\":0,\"anonymous\":false,\"prompt\":\"\",\"choices\":[]}",
+        "state": "{\"status\":\"waiting\",\"sessionid\":0,\"round\":0,\"anonymous\":false,\"qtype\":\"\",\"prompt\":\"\",\"choices\":[],\"maxlength\":0}",
         "answer": "",
         "courseurl": "https://moodle.example.edu/course/view.php?id=2",
+        "recapurl": "https://moodle.example.edu/mod/classpoll/recap.php?id=2",
         "attended": 18,
         "total": 20,
         "percent": 90
@@ -59,6 +61,9 @@
         {{#total}}
             <p class="clp-receipt">{{#str}}participation, mod_classpoll, { "attended": {{attended}}, "total": {{total}}, "percent": {{percent}} }{{/str}}</p>
         {{/total}}
+        {{#recapurl}}
+            <p><a href="{{recapurl}}">{{#str}}recap, mod_classpoll{{/str}}</a></p>
+        {{/recapurl}}
     </section>
 
     <section class="clp-card" data-region="question" hidden>
@@ -68,6 +73,11 @@
         </p>
         <h2 class="clp-lead" data-region="prompt" id="clp-prompt-{{uniqid}}"></h2>
         <div class="clp-choices" data-region="choices" role="group" aria-labelledby="clp-prompt-{{uniqid}}"></div>
+        <form class="clp-typed" data-region="typed" hidden>
+            <label for="clp-typed-{{uniqid}}" data-region="typedlabel"></label>
+            <input type="text" id="clp-typed-{{uniqid}}" class="form-control" data-region="input" autocomplete="off">
+            <button type="submit" class="btn btn-primary btn-lg">{{#str}}send, mod_classpoll{{/str}}</button>
+        </form>
     </section>
 
     <p class="clp-status" data-region="status" role="status"></p>

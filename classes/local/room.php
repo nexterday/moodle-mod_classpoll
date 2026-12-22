@@ -132,6 +132,33 @@ final class room {
     }
 
     /**
+     * Change something in the room alone and in one transaction.
+     *
+     * @param callable $change Makes the change and returns a result.
+     * @param callable|null $publish Runs after the change was saved, before anybody else can make the next one.
+     * @return mixed What the change returned.
+     * @throws \moodle_exception If another change takes too long.
+     */
+    public function exclusive(callable $change, ?callable $publish = null): mixed {
+        global $DB;
+        $lock = \core\lock\lock_config::get_lock_factory('mod_classpoll')->get_lock('room' . $this->id(), 5);
+        if (!$lock) {
+            throw new \moodle_exception('error:busy', 'mod_classpoll');
+        }
+        try {
+            $transaction = $DB->start_delegated_transaction();
+            $result = $change();
+            $transaction->allow_commit();
+            if ($publish) {
+                $publish();
+            }
+            return $result;
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
      * Log a visit and update view completion.
      */
     public function mark_viewed(): void {

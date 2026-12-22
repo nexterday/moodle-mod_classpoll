@@ -50,6 +50,10 @@ class Responder {
                 this.choose(button.dataset.key);
             }
         });
+        this.region('typed').addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.sendTyped();
+        });
         this.show(JSON.parse(root.dataset.state));
         new Heartbeat(() => this.refresh(), PAUSE).start();
     }
@@ -119,15 +123,26 @@ class Responder {
             button.textContent = label;
             return button;
         }));
+        const typed = state.maxlength > 0;
+        const input = this.region('input');
+        this.region('choices').hidden = typed;
+        this.region('typed').hidden = !typed;
+        // Phones offer a keyboard with digits and a minus sign for this type.
+        input.type = state.qtype === 'numeric' ? 'number' : 'text';
+        input.step = 'any';
+        input.maxLength = state.maxlength || 1;
+        input.value = this.saved;
         this.region('anonymous').hidden = !state.anonymous;
         this.region('round').hidden = state.round < 2;
-        const [prompt, round] = await Promise.all([
+        const [prompt, round, label] = await Promise.all([
             state.prompt || getString('lookatslide', 'mod_classpoll'),
             getString('round', 'mod_classpoll', state.round),
+            typed ? getString(`answerlabel:${state.qtype}`, 'mod_classpoll') : '',
         ]);
         if (this.state.sessionid === state.sessionid) {
             this.region('prompt').textContent = prompt;
             this.region('round').textContent = round;
+            this.region('typedlabel').textContent = label;
         }
     }
 
@@ -140,15 +155,21 @@ class Responder {
             button.setAttribute('aria-pressed', String(button.dataset.key === answer));
             button.disabled = this.state.status !== 'open';
         });
+        this.region('typed').querySelectorAll('input, button').forEach((element) => {
+            element.disabled = this.state.status !== 'open';
+        });
     }
 
     /**
-     * Label of a choice.
+     * An answer as people read it.
      *
-     * @param {String} key Key of the choice.
+     * @param {String} key Key of a choice or typed text.
      * @returns {String}
      */
     label(key) {
+        if (this.state.maxlength) {
+            return key;
+        }
         return this.state.choices.find((choice) => choice.key === key)?.label ?? '';
     }
 
@@ -171,9 +192,24 @@ class Responder {
     }
 
     /**
+     * Take what was typed.
+     */
+    async sendTyped() {
+        const input = this.region('input');
+        const answer = input.value.trim();
+        if (answer) {
+            this.choose(answer);
+            return;
+        }
+        const name = this.state.qtype === 'numeric' ? 'error:notanumber' : 'error:emptyanswer';
+        this.region('status').textContent = await getString(name, 'mod_classpoll');
+        input.focus();
+    }
+
+    /**
      * Take an answer. Taps during a request are kept, only the last one is sent.
      *
-     * @param {String} key Key of the choice.
+     * @param {String} key Key of the choice or typed text.
      */
     async choose(key) {
         this.wanted = key;
@@ -187,14 +223,15 @@ class Responder {
             const sent = this.wanted;
             const {sessionid, round} = this.state;
             let failure = null;
+            let answer = '';
             try {
-                await submitVote(this.pollid, sessionid, round, sent);
+                ({answer} = await submitVote(this.pollid, sessionid, round, sent));
             } catch (error) {
                 failure = error;
             }
             const current = this.state.sessionid === sessionid && this.state.round === round;
             if (current && !failure) {
-                this.saved = sent;
+                this.saved = answer;
             }
             if (failure || this.wanted === sent) {
                 this.wanted = null;

@@ -61,4 +61,5 @@ export const getState = (pollid, ticket) => poll('get_state', {pollid, ticket});
 export const getResults = (pollid) => poll('get_results', {pollid});
 export const submitVote = (pollid, sessionid, round, answer) => call('submit_vote', {pollid, sessionid, round, answer});
 export const startSession = (pollid, preset, prompt) => call('start_session', {pollid, preset, prompt});
+export const askQuestion = (pollid, questionid) => call('ask_question', {pollid, questionid});
 export const controlSession = (pollid, sessionid, action) => call('control_session', {pollid, sessionid, action});

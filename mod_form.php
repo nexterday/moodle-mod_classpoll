@@ -23,6 +23,8 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use mod_classpoll\local\recap;
+
 defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->dirroot . '/course/moodleform_mod.php');
@@ -52,6 +54,14 @@ class mod_classpoll_mod_form extends moodleform_mod {
 
         $mform->addElement('advcheckbox', 'anonymous', get_string('anonymous', 'mod_classpoll'));
         $mform->addHelpButton('anonymous', 'anonymous', 'mod_classpoll');
+
+        $mform->addElement('select', 'recap', get_string('recapsetting', 'mod_classpoll'), [
+            recap::SOLUTIONS => get_string('recapsetting:solutions', 'mod_classpoll'),
+            recap::ANSWERS => get_string('recapsetting:answers', 'mod_classpoll'),
+            recap::OFF => get_string('recapsetting:off', 'mod_classpoll'),
+        ]);
+        $mform->setDefault('recap', recap::SOLUTIONS);
+        $mform->addHelpButton('recap', 'recapsetting', 'mod_classpoll');
 
         $this->standard_coursemodule_elements();
         $this->add_action_buttons();

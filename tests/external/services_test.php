@@ -19,6 +19,8 @@ declare(strict_types=1);
 namespace mod_classpoll\external;
 
 use core_external\external_api;
+use mod_classpoll\local\deck;
+use mod_classpoll\local\question;
 use mod_classpoll\room_testcase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -30,6 +32,7 @@ require_once(__DIR__ . '/../room_testcase.php');
 #[CoversClass(submit_vote::class)]
 #[CoversClass(get_results::class)]
 #[CoversClass(start_session::class)]
+#[CoversClass(ask_question::class)]
 #[CoversClass(control_session::class)]
 /**
  * Tests for the web services.
@@ -42,6 +45,7 @@ require_once(__DIR__ . '/../room_testcase.php');
  * @covers     \mod_classpoll\external\submit_vote
  * @covers     \mod_classpoll\external\get_results
  * @covers     \mod_classpoll\external\start_session
+ * @covers     \mod_classpoll\external\ask_question
  * @covers     \mod_classpoll\external\control_session
  */
 final class services_test extends room_testcase {
@@ -165,5 +169,52 @@ final class services_test extends room_testcase {
         $this->create_room();
         $this->expectException(\invalid_parameter_exception::class);
         start_session::execute($this->room->id(), 'abc');
+    }
+
+    /**
+     * A prepared question with typed answers, through the services only.
+     */
+    public function test_prepared_question(): void {
+        $clock = $this->mock_clock_with_frozen();
+        $this->create_room();
+        $pollid = $this->room->id();
+        $deck = new deck($this->room);
+        $deck->add([new question('numeric', 'How many?', [], ['value' => 4.5, 'tolerance' => 0])]);
+        $asked = external_api::clean_returnvalue(
+            ask_question::execute_returns(),
+            ask_question::execute($pollid, $deck->next())
+        );
+        $this->assertSame('numeric', $asked['qtype']);
+        $this->assertTrue($asked['solvable']);
+        $this->assertSame('', $asked['solution']);
+
+        $this->setUser($this->students[0]);
+        $state = external_api::clean_returnvalue(get_state::execute_returns(), get_state::execute($pollid));
+        $this->assertSame('numeric', $state['qtype']);
+        $this->assertGreaterThan(0, $state['maxlength']);
+        $vote = submit_vote::execute($pollid, $state['sessionid'], $state['round'], '4,50');
+        $this->assertSame(['answer' => '4.5'], external_api::clean_returnvalue(submit_vote::execute_returns(), $vote));
+
+        $this->setUser($this->teacher);
+        $clock->bump(2);
+        $results = external_api::clean_returnvalue(
+            control_session::execute_returns(),
+            control_session::execute($pollid, $asked['sessionid'], 'solve')
+        );
+        $this->assertSame('4.5', $results['solution']);
+        $this->assertSame([true], array_column($results['bars'], 'correct'));
+        $this->assertNotEmpty($results['note']);
+    }
+
+    /**
+     * Students cannot ask prepared questions.
+     */
+    public function test_ask_needs_capability(): void {
+        $this->create_room();
+        $deck = new deck($this->room);
+        $deck->add([new question('text', 'Why?')]);
+        $this->setUser($this->students[0]);
+        $this->expectException(\required_capability_exception::class);
+        ask_question::execute($this->room->id(), $deck->next());
     }
 }

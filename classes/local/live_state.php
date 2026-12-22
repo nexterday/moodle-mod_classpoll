@@ -55,7 +55,8 @@ final class live_state {
      * Current state of a room.
      *
      * @param int $pollid Room.
-     * @return array Keys: status (waiting, open or frozen), sessionid, round, anonymous, prompt, choices.
+     * @return array Keys: status (waiting, open or frozen), sessionid, round, anonymous, qtype, prompt, choices
+     *     and maxlength, the longest answer that can be typed or 0 if students choose.
      */
     public function get(int $pollid): array {
         $entry = $this->transport->fetch($pollid);
@@ -93,21 +94,23 @@ final class live_state {
      * @return array
      */
     private function build(int $pollid): array {
-        global $DB;
         $session = session_manager::find_active($pollid);
         if (!$session) {
             return [
-                'status' => 'waiting', 'sessionid' => 0, 'round' => 0, 'anonymous' => false, 'prompt' => '', 'choices' => [],
+                'status' => 'waiting', 'sessionid' => 0, 'round' => 0, 'anonymous' => false, 'qtype' => '', 'prompt' => '',
+                'choices' => [], 'maxlength' => 0,
             ];
         }
-        $question = $DB->get_record('classpoll_questions', ['id' => $session->questionid], '*', MUST_EXIST);
+        $question = question::find((int) $session->questionid);
         return [
             'status' => $session->status,
             'sessionid' => (int) $session->id,
             'round' => (int) $session->round,
             'anonymous' => (bool) $session->anonymous,
-            'prompt' => (string) $question->prompt,
-            'choices' => json_decode($question->choices, true),
+            'qtype' => $question->qtype,
+            'prompt' => $question->prompt,
+            'choices' => $question->choices,
+            'maxlength' => $question->type()->max_length(),
         ];
     }
 }

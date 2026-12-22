@@ -56,9 +56,16 @@ $functions = [
         'capabilities' => 'mod/classpoll:control',
         'ajax' => true,
     ],
+    'mod_classpoll_ask_question' => [
+        'classname' => 'mod_classpoll\external\ask_question',
+        'description' => 'Ask a prepared question.',
+        'type' => 'write',
+        'capabilities' => 'mod/classpoll:control',
+        'ajax' => true,
+    ],
     'mod_classpoll_control_session' => [
         'classname' => 'mod_classpoll\external\control_session',
-        'description' => 'Pause, resume, show, hide, ask again or end the current question.',
+        'description' => 'Pause, resume, show, solve, hide, ask again or end the current question.',
         'type' => 'write',
         'capabilities' => 'mod/classpoll:control',
         'ajax' => true,

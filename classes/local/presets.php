@@ -28,16 +28,31 @@ namespace mod_classpoll\local;
  */
 final class presets {
     /** @var string[] Names of the presets, in the order of the console. */
-    public const NAMES = ['abcd', 'abcde', 'truefalse', 'yesno', 'scale5'];
+    public const NAMES = ['abcd', 'abcde', 'truefalse', 'yesno', 'scale5', 'numeric', 'wordcloud', 'text'];
+
+    /**
+     * Question of a preset.
+     *
+     * @param string $name One of {@see self::NAMES}.
+     * @param string $prompt Question text, may be empty.
+     * @return question
+     * @throws \invalid_parameter_exception If there is no such preset.
+     */
+    public static function question(string $name, string $prompt): question {
+        return match ($name) {
+            'numeric', 'wordcloud', 'text' => new question($name, $prompt),
+            default => new question('choice', $prompt, self::choices($name)),
+        };
+    }
 
     /**
      * Choices of a preset.
      *
-     * @param string $name One of {@see self::NAMES}.
+     * @param string $name Name of a preset with choices.
      * @return array[] Choices, each with key and label.
      * @throws \invalid_parameter_exception If there is no such preset.
      */
-    public static function choices(string $name): array {
+    private static function choices(string $name): array {
         return match ($name) {
             'abcd' => self::same_labels(['A', 'B', 'C', 'D']),
             'abcde' => self::same_labels(['A', 'B', 'C', 'D', 'E']),

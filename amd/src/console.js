@@ -26,7 +26,7 @@ import Notification from 'core/notification';
 import Pending from 'core/pending';
 import {getString} from 'core/str';
 import Heartbeat from './heartbeat';
-import {controlSession, getResults, startSession} from './repository';
+import {askQuestion, controlSession, getResults, startSession} from './repository';
 
 /** Milliseconds between two counts. */
 const PAUSE = 1500;
@@ -45,6 +45,8 @@ class Console {
         this.pollid = Number(root.dataset.pollid);
         this.results = null;
         this.changes = 0;
+        this.announced = '';
+        this.next = Number(root.dataset.next);
         this.heartbeat = new Heartbeat(() => this.refresh(), PAUSE);
         root.dataset.clpTheme = this.storedTheme() ?? root.dataset.clpTheme;
         root.addEventListener('click', (e) => this.click(e.target.closest('button')));
@@ -53,6 +55,7 @@ class Console {
                 e.preventDefault();
             }
         });
+        this.showNext();
         this.show(JSON.parse(root.dataset.results));
     }
 
@@ -85,9 +88,11 @@ class Console {
      * @param {HTMLButtonElement|null} button Button.
      */
     click(button) {
-        const {preset, action, tool} = button?.dataset ?? {};
+        const {preset, action, tool, ask} = button?.dataset ?? {};
         if (preset) {
             this.change(() => startSession(this.pollid, preset, this.region('ask').value));
+        } else if (ask) {
+            this.change(() => askQuestion(this.pollid, Number(ask)));
         } else if (action) {
             this.change(() => controlSession(this.pollid, this.results.sessionid, action));
         } else if (tool) {
@@ -128,7 +133,7 @@ class Console {
      */
     async change(request) {
         const pending = new Pending('mod_classpoll/change');
-        const buttons = this.root.querySelectorAll('[data-action], [data-preset]');
+        const buttons = this.root.querySelectorAll('[data-action], [data-preset], [data-ask]');
         this.changes++;
         buttons.forEach((button) => {
             button.disabled = true;
@@ -175,6 +180,9 @@ class Console {
             results = {...old, status: 'closed'};
         }
         this.results = results;
+        if (results.questionid && results.questionid !== old?.questionid) {
+            this.passQuestion(results.questionid);
+        }
         const running = ['open', 'frozen'].includes(results.status);
         const revealed = results.revealed || results.status === 'closed';
         if (running) {
@@ -186,11 +194,12 @@ class Console {
         this.region('stage').hidden = !results.sessionid;
         this.region('controls').hidden = !running;
         this.region('concealed').hidden = revealed;
-        this.region('bars').hidden = !revealed;
+        this.region('answers').hidden = !revealed;
         this.region('round').hidden = results.round < 2;
         this.region('total').textContent = results.total;
         this.toggleActions({
             reveal: !revealed,
+            solve: results.solvable && !results.solution,
             hide: revealed,
             freeze: results.status === 'open',
             resume: results.status === 'frozen',
@@ -198,9 +207,46 @@ class Console {
             finish: true,
         });
         if (results.sessionid) {
-            await this.showTexts(results, old);
+            await this.showTexts(results);
             await this.showBars(results);
+            await this.showDetails(results);
         }
+    }
+
+    /**
+     * Mark a prepared question as asked and move on to the one after it.
+     *
+     * @param {Number} questionid Question on the screen. Instant questions are not in the deck and change nothing.
+     */
+    passQuestion(questionid) {
+        const item = this.root.querySelector(`[data-question="${questionid}"]`);
+        if (item) {
+            item.querySelector('[data-asked]').hidden = false;
+            this.next = Number(item.nextElementSibling?.dataset.question ?? 0);
+            this.showNext();
+        }
+    }
+
+    /**
+     * Offer the next prepared question. The buttons do not name it, because the class is watching.
+     */
+    async showNext() {
+        const deck = this.region('deck');
+        if (!deck) {
+            return;
+        }
+        const next = this.next;
+        const number = [...deck.children].findIndex((item) => Number(item.dataset.question) === next) + 1;
+        const text = number ? await getString('asknext', 'mod_classpoll', {number, total: deck.children.length}) : '';
+        if (next !== this.next) {
+            return;
+        }
+        this.root.querySelectorAll('.clp-next').forEach((button) => {
+            button.hidden = !number;
+            button.dataset.ask = next || '';
+            button.textContent = text;
+        });
+        this.region('deckend').hidden = number > 0;
     }
 
     /**
@@ -218,19 +264,23 @@ class Console {
      * Show question, state and round, and announce a new state to screen readers.
      *
      * @param {Object} results Results.
-     * @param {Object|null} old Results shown before.
      */
-    async showTexts(results, old) {
+    async showTexts(results) {
         const [prompt, state, round] = await Promise.all([
             results.prompt || getString('lookatslide', 'mod_classpoll'),
             getString(`status:${results.status}`, 'mod_classpoll'),
             getString('round', 'mod_classpoll', results.round),
         ]);
+        if (this.results !== results) {
+            return;
+        }
         this.region('prompt').textContent = prompt;
         this.region('state').textContent = state;
         this.region('state').dataset.status = results.status;
         this.region('round').textContent = round;
-        if (old?.status !== results.status || old?.round !== results.round) {
+        const news = [results.sessionid, results.status, results.round].join();
+        if (this.announced !== news) {
+            this.announced = news;
             this.region('live').textContent = results.round > 1 ? `${state}. ${round}` : state;
         }
     }
@@ -241,15 +291,21 @@ class Console {
      * @param {Object} results Results.
      */
     async showBars(results) {
+        const [correct, ...before] = await Promise.all([
+            getString('correcttag', 'mod_classpoll'),
+            ...(results.round > 1 ? results.bars.map((bar) => getString('before', 'mod_classpoll', bar.previous)) : []),
+        ]);
+        // Newer results may have arrived in the meantime.
+        if (this.results !== results) {
+            return;
+        }
         const list = this.region('bars');
-        const id = String(results.sessionid);
-        if (list.dataset.session !== id) {
-            list.dataset.session = id;
+        // Groups of numbers change while answers come in, choices only with the question.
+        const id = JSON.stringify([results.sessionid, results.bars.map((bar) => bar.label)]);
+        if (this.rows !== id) {
+            this.rows = id;
             list.replaceChildren(...results.bars.map((bar) => this.createRow(bar)));
         }
-        const before = results.round > 1
-            ? await Promise.all(results.bars.map((bar) => getString('before', 'mod_classpoll', bar.previous)))
-            : [];
         results.bars.forEach((bar, i) => {
             const row = list.children[i];
             row.querySelector('.clp-fill').style.inlineSize = `${bar.percent}%`;
@@ -259,6 +315,40 @@ class Console {
             mark.hidden = text.hidden = results.round < 2;
             mark.style.inlineSize = `${Math.max(bar.previous, 0)}%`;
             text.textContent = before[i] ?? '';
+            row.classList.toggle('clp-correct', bar.correct);
+            row.querySelector('.clp-mark').textContent = bar.correct ? `✓ ${correct}` : '';
+        });
+    }
+
+    /**
+     * Show words, single answers, statistics and the correct answer.
+     *
+     * @param {Object} results Results.
+     */
+    async showDetails(results) {
+        const solution = results.solution ? await getString('solution', 'mod_classpoll', results.solution) : '';
+        if (this.results !== results) {
+            return;
+        }
+        this.region('solution').textContent = solution;
+        this.region('note').textContent = results.note;
+        this.region('words').replaceChildren(...results.words.map(({text, count, size}) => {
+            const item = document.createElement('li');
+            item.dataset.size = size;
+            item.textContent = text;
+            const number = document.createElement('span');
+            number.className = 'clp-times';
+            number.textContent = ` ${count}`;
+            item.append(number);
+            return item;
+        }));
+        this.region('texts').replaceChildren(...results.texts.map((text) => {
+            const item = document.createElement('li');
+            item.textContent = text;
+            return item;
+        }));
+        ['bars', 'words', 'texts', 'note', 'solution'].forEach((name) => {
+            this.region(name).hidden = !this.region(name).hasChildNodes();
         });
     }
 
@@ -278,7 +368,8 @@ class Console {
             parent.append(element);
             return element;
         };
-        add(row, 'clp-label', bar.label);
+        const label = add(row, 'clp-label', bar.label);
+        add(label, 'clp-mark');
         const track = add(row, 'clp-track');
         add(track, 'clp-fill');
         add(track, 'clp-before');

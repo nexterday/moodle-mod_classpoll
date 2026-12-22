@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Question deck: prepare questions with correct answers, put them in order and ask them one after the other.
+- New kinds of questions: number, word cloud and open answer, prepared or on the spot.
+- Import multiple choice and true/false questions from the question bank.
+- Show the correct answer on the projector, separately from the results.
+- Students can look up their own and the correct answers after a question has ended. A room setting limits this.
+
 ## 0.1.0
 
 First development version.

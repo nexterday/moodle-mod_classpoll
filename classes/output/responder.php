@@ -24,6 +24,7 @@ use core\output\templatable;
 use mod_classpoll\local\ballot;
 use mod_classpoll\local\live_state;
 use mod_classpoll\local\participation;
+use mod_classpoll\local\recap;
 use mod_classpoll\local\room;
 use mod_classpoll\local\session_manager;
 use mod_classpoll\local\ticket;
@@ -57,6 +58,7 @@ final class responder implements renderable, templatable {
     #[\Override]
     public function export_for_template(renderer_base $output): array {
         $session = session_manager::find_active($this->room->id());
+        $recapurl = new \moodle_url('/mod/classpoll/recap.php', ['id' => $this->room->cm->id]);
         return [
             'pollid' => $this->room->id(),
             'name' => $this->room->name(),
@@ -65,6 +67,7 @@ final class responder implements renderable, templatable {
             'state' => json_encode((new live_state())->get($this->room->id())),
             'answer' => $session ? ballot::current_answer($session, $this->userid) : '',
             'courseurl' => course_get_url($this->room->cm->course)->out(false),
+            'recapurl' => (new recap($this->room))->is_available() ? $recapurl->out(false) : '',
         ] + participation::summary($this->room->id(), $this->userid);
     }
 }

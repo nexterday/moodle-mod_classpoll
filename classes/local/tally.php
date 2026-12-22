@@ -34,9 +34,10 @@ final class tally {
      * Counts of a session: live while it runs, the stored result afterwards.
      *
      * @param \stdClass $session Record of classpoll_sessions.
-     * @return array Round => choice key => number of answers.
+     * @param question $question Question of the session.
+     * @return array Round => answer => number of students.
      */
-    public static function for_session(\stdClass $session): array {
+    public static function for_session(\stdClass $session, question $question): array {
         if ($session->status === session_manager::CLOSED) {
             return json_decode((string) $session->tallies, true) ?: [];
         }
@@ -44,7 +45,7 @@ final class tally {
         $cache = \cache::make('mod_classpoll', 'tallies');
         $entry = $cache->get($session->id);
         if (!$entry || $entry['time'] <= $now - self::MAXAGE) {
-            $entry = ['time' => $now, 'counts' => self::count((int) $session->id)];
+            $entry = ['time' => $now, 'counts' => self::count((int) $session->id, $question)];
             $cache->set($session->id, $entry);
         }
         return $entry['counts'];
@@ -53,24 +54,21 @@ final class tally {
     /**
      * Count the stored answers of a session.
      *
+     * This happens here and not in the database, because databases disagree on whether capital letters and accents matter.
+     *
      * @param int $sessionid Session.
-     * @return array Round => choice key => number of answers.
+     * @param question $question Question of the session.
+     * @return array Round => answer => number of students. What counts as the same answer depends on the kind of question.
      */
-    public static function count(int $sessionid): array {
+    public static function count(int $sessionid, question $question): array {
         global $DB;
-        $rows = $DB->get_recordset_sql(
-            'SELECT round, answer, COUNT(id) AS votes
-               FROM {classpoll_responses}
-              WHERE sessionid = ?
-           GROUP BY round, answer
-           ORDER BY round, answer',
-            [$sessionid]
-        );
+        $rows = $DB->get_recordset('classpoll_responses', ['sessionid' => $sessionid], 'round, answer', 'id, round, answer');
         $counts = [];
         foreach ($rows as $row) {
-            $counts[(int) $row->round][$row->answer] = (int) $row->votes;
+            $round = (int) $row->round;
+            $counts[$round][$row->answer] = ($counts[$round][$row->answer] ?? 0) + 1;
         }
         $rows->close();
-        return $counts;
+        return array_map($question->type()->merge_counts(...), $counts);
     }
 }

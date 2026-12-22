@@ -1,0 +1,70 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_classpoll/recap
+
+    Questions that have ended, with the answers of a student.
+
+    Context variables required for this template:
+    * entries - questions, each with time, prompt, anonymous, answer, right, wrong and solution
+    * hasentries - whether there are any
+    * roomurl - address of the room
+
+    Example context (json):
+    {
+        "entries": [{
+            "time": "22/12/26, 10:15",
+            "prompt": "Is a virus alive?",
+            "anonymous": false,
+            "answer": "Your answer: Yes",
+            "right": false,
+            "wrong": true,
+            "solution": "Correct answer: No"
+        }],
+        "hasentries": true,
+        "roomurl": "https://moodle.example.edu/mod/classpoll/view.php?id=2"
+    }
+}}
+<div class="clp-phone" data-region="clp-recap">
+    <h2 class="clp-title">{{#str}}recap, mod_classpoll{{/str}}</h2>
+    {{#hasentries}}
+        <ol class="clp-recap">
+            {{#entries}}
+                <li class="clp-card">
+                    <p class="clp-time">{{time}}</p>
+                    <p class="clp-deckprompt">{{prompt}}{{^prompt}}{{#str}}lookatslide, mod_classpoll{{/str}}{{/prompt}}</p>
+                    {{#anonymous}}<p>{{#str}}recap:anonymous, mod_classpoll{{/str}}</p>{{/anonymous}}
+                    {{^anonymous}}
+                        {{#answer}}
+                            <p>
+                                {{answer}}
+                                {{#right}}<span class="clp-tag clp-right">{{#str}}recap:correct, mod_classpoll{{/str}}</span>{{/right}}
+                                {{#wrong}}<span class="clp-tag">{{#str}}recap:incorrect, mod_classpoll{{/str}}</span>{{/wrong}}
+                            </p>
+                        {{/answer}}
+                        {{^answer}}<p>{{#str}}noanswer, mod_classpoll{{/str}}</p>{{/answer}}
+                    {{/anonymous}}
+                    {{#solution}}<p>{{solution}}</p>{{/solution}}
+                </li>
+            {{/entries}}
+        </ol>
+    {{/hasentries}}
+    {{^hasentries}}
+        <p>{{#str}}recap:empty, mod_classpoll{{/str}}</p>
+    {{/hasentries}}
+    <p><a href="{{roomurl}}">{{#str}}backtoroom, mod_classpoll{{/str}}</a></p>
+</div>

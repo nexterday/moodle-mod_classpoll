@@ -21,11 +21,12 @@ namespace mod_classpoll\output;
 use core\output\renderable;
 use core\output\renderer_base;
 use core\output\templatable;
+use mod_classpoll\local\deck;
 use mod_classpoll\local\presets;
 use mod_classpoll\local\qr;
+use mod_classpoll\local\question;
 use mod_classpoll\local\results;
 use mod_classpoll\local\room;
-use mod_classpoll\local\session_manager;
 
 /**
  * The projector console of a lecturer.
@@ -49,6 +50,18 @@ final class console implements renderable, templatable {
 
     #[\Override]
     public function export_for_template(renderer_base $output): array {
+        $deck = new deck($this->room);
+        $asked = $deck->asked();
+        $questions = [];
+        foreach ($deck->questions() as $question) {
+            $questions[] = [
+                'id' => $question->id,
+                'prompt' => $question->prompt,
+                'kind' => get_string('qtype:' . $question->qtype, 'mod_classpoll'),
+                'label' => get_string('askthis', 'mod_classpoll', $question->prompt),
+                'asked' => in_array($question->id, $asked, true),
+            ];
+        }
         return [
             'pollid' => $this->room->id(),
             'name' => $this->room->name(),
@@ -56,7 +69,12 @@ final class console implements renderable, templatable {
             'typedurl' => $this->room->typed_url(),
             'qr' => qr::svg($this->room->join_url()->out(false), get_string('qrlabel', 'mod_classpoll')),
             'anonymous' => (bool) $this->room->poll->anonymous,
-            'maxprompt' => session_manager::MAXPROMPT,
+            'maxprompt' => question::MAXPROMPT,
+            'deck' => $questions,
+            'hasdeck' => (bool) $questions,
+            'decksize' => count($questions),
+            'next' => $deck->next(),
+            'deckurl' => (new \moodle_url('/mod/classpoll/deck.php', ['id' => $this->room->cm->id]))->out(false),
             'results' => json_encode(results::current($this->room->id())),
             'presets' => array_map(
                 fn(string $name): array => ['name' => $name, 'label' => get_string('preset:' . $name, 'mod_classpoll')],

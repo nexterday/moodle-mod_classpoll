@@ -29,6 +29,10 @@
     * maxprompt - longest question text
     * results - results of the running question as JSON
     * presets - instant questions, each with name and label
+    * deck - prepared questions, each with id, prompt, kind, label of the button and asked
+    * hasdeck, decksize - whether there are any and how many
+    * next - prepared question that comes next, 0 at the end
+    * deckurl - address of the page to prepare questions
 
     Example context (json):
     {
@@ -39,11 +43,16 @@
         "qr": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1 1\"></svg>",
         "anonymous": false,
         "maxprompt": 500,
-        "results": "{\"status\":\"waiting\",\"sessionid\":0,\"round\":0,\"revealed\":false,\"prompt\":\"\",\"total\":0,\"bars\":[]}",
-        "presets": [{"name": "abcd", "label": "A B C D"}]
+        "results": "{\"status\":\"waiting\",\"sessionid\":0,\"questionid\":0,\"qtype\":\"\",\"round\":0,\"revealed\":false,\"solvable\":false,\"solution\":\"\",\"prompt\":\"\",\"total\":0,\"bars\":[],\"words\":[],\"texts\":[],\"note\":\"\"}",
+        "presets": [{"name": "abcd", "label": "A B C D"}],
+        "deck": [{"id": 1, "prompt": "Is a virus alive?", "kind": "Choice", "label": "Ask: Is a virus alive?", "asked": false}],
+        "hasdeck": true,
+        "decksize": 1,
+        "next": 1,
+        "deckurl": "https://moodle.example.edu/mod/classpoll/deck.php?id=2"
     }
 }}
-<div class="clp-console" id="clp-console-{{uniqid}}" data-pollid="{{pollid}}" data-results="{{results}}" data-clp-theme="dark">
+<div class="clp-console" id="clp-console-{{uniqid}}" data-pollid="{{pollid}}" data-results="{{results}}" data-next="{{next}}" data-clp-theme="dark">
     <div class="clp-top">
         <div class="clp-joinline">
             <span>{{#str}}joinat, mod_classpoll{{/str}} <strong>{{typedurl}}</strong></span>
@@ -66,18 +75,46 @@
                 <h2 class="clp-question" data-region="prompt"></h2>
                 <p class="clp-count"><strong data-region="total">0</strong> {{#str}}answers, mod_classpoll{{/str}}</p>
                 <p class="clp-hint" data-region="concealed">{{#str}}resultshidden, mod_classpoll{{/str}}</p>
-                <ul class="clp-bars" data-region="bars" hidden></ul>
+                <div data-region="answers" hidden>
+                    <ul class="clp-bars" data-region="bars"></ul>
+                    <ul class="clp-cloud" data-region="words"></ul>
+                    <ul class="clp-texts" data-region="texts"></ul>
+                    <p data-region="note"></p>
+                    <p class="clp-solution" data-region="solution"></p>
+                </div>
                 <div class="clp-controls" data-region="controls">
                     <button type="button" class="clp-btn clp-btn-main" data-action="reveal">{{#str}}action:reveal, mod_classpoll{{/str}}</button>
+                    <button type="button" class="clp-btn" data-action="solve">{{#str}}action:solve, mod_classpoll{{/str}}</button>
                     <button type="button" class="clp-btn" data-action="hide">{{#str}}action:hide, mod_classpoll{{/str}}</button>
                     <button type="button" class="clp-btn" data-action="freeze">{{#str}}action:freeze, mod_classpoll{{/str}}</button>
                     <button type="button" class="clp-btn" data-action="resume">{{#str}}action:resume, mod_classpoll{{/str}}</button>
                     <button type="button" class="clp-btn" data-action="repoll">{{#str}}action:repoll, mod_classpoll{{/str}}</button>
                     <button type="button" class="clp-btn" data-action="finish">{{#str}}action:finish, mod_classpoll{{/str}}</button>
+                    <button type="button" class="clp-btn clp-next" data-ask="" hidden></button>
                 </div>
             </section>
 
             <section class="clp-launcher" data-region="launcher" hidden>
+                {{#hasdeck}}
+                    <h2 class="clp-question">{{#str}}askprepared, mod_classpoll{{/str}}</h2>
+                    <div class="clp-controls">
+                        <button type="button" class="clp-btn clp-btn-main clp-next" data-ask="" hidden></button>
+                        <span class="clp-hint" data-region="deckend" hidden>{{#str}}deckend, mod_classpoll{{/str}}</span>
+                    </div>
+                    <details class="clp-decklist">
+                        <summary>{{#str}}allquestions, mod_classpoll, {{decksize}}{{/str}}</summary>
+                        <ol data-region="deck">
+                            {{#deck}}
+                                <li data-question="{{id}}">
+                                    <span class="clp-deckprompt">{{prompt}}</span>
+                                    <span class="clp-tag">{{kind}}</span>
+                                    <span class="clp-tag" data-asked{{^asked}} hidden{{/asked}}>{{#str}}asked, mod_classpoll{{/str}}</span>
+                                    <button type="button" class="clp-btn" data-ask="{{id}}" aria-label="{{label}}">{{#str}}ask, mod_classpoll{{/str}}</button>
+                                </li>
+                            {{/deck}}
+                        </ol>
+                    </details>
+                {{/hasdeck}}
                 <h2 class="clp-question">{{#str}}asknow, mod_classpoll{{/str}}</h2>
                 <label for="clp-ask-{{uniqid}}">{{#str}}questiontext, mod_classpoll{{/str}}</label>
                 <input type="text" id="clp-ask-{{uniqid}}" class="clp-input" data-region="ask" maxlength="{{maxprompt}}" autocomplete="off">
@@ -89,6 +126,7 @@
                 {{#anonymous}}
                     <p class="clp-hint">{{#str}}anonymousnote, mod_classpoll{{/str}}</p>
                 {{/anonymous}}
+                <p><a class="clp-link" href="{{deckurl}}">{{#str}}editdeck, mod_classpoll{{/str}}</a></p>
             </section>
         </div>
 

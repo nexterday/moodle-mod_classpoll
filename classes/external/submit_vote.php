@@ -44,7 +44,7 @@ final class submit_vote extends external_api {
             'pollid' => new external_value(PARAM_INT, 'Room'),
             'sessionid' => new external_value(PARAM_INT, 'Session on the screen of the student'),
             'round' => new external_value(PARAM_INT, 'Round on the screen of the student'),
-            'answer' => new external_value(PARAM_ALPHANUMEXT, 'Key of the choice'),
+            'answer' => new external_value(PARAM_RAW, 'Key of the choice or typed text, checked against the question'),
         ]);
     }
 
@@ -54,7 +54,7 @@ final class submit_vote extends external_api {
      * @param int $pollid Room.
      * @param int $sessionid Session.
      * @param int $round Round.
-     * @param string $answer Key of the choice.
+     * @param string $answer Key of the choice or typed text.
      * @return array
      */
     public static function execute(int $pollid, int $sessionid, int $round, string $answer): array {
@@ -66,8 +66,8 @@ final class submit_vote extends external_api {
         $room = room::from_id($params['pollid']);
         self::validate_context($room->context);
         require_capability('mod/classpoll:vote', $room->context);
-        (new ballot($room))->submit($params['sessionid'], $params['round'], $params['answer'], (int) $USER->id);
-        return ['answer' => $params['answer']];
+        $ballot = new ballot($room);
+        return ['answer' => $ballot->submit($params['sessionid'], $params['round'], $params['answer'], (int) $USER->id)];
     }
 
     /**
@@ -77,7 +77,7 @@ final class submit_vote extends external_api {
      */
     public static function execute_returns(): external_single_structure {
         return new external_single_structure([
-            'answer' => new external_value(PARAM_ALPHANUMEXT, 'The saved answer'),
+            'answer' => new external_value(PARAM_RAW, 'The saved answer, plain text'),
         ]);
     }
 }

@@ -13,6 +13,7 @@
         <FIELD NAME="introformat" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Format of the description"/>
         <FIELD NAME="joincode" TYPE="char" LENGTH="6" NOTNULL="true" SEQUENCE="false" COMMENT="PIN students enter to join"/>
         <FIELD NAME="anonymous" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether new questions are asked anonymously"/>
+        <FIELD NAME="recap" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="2" SEQUENCE="false" COMMENT="What students see after class: 0 nothing, 1 own answers, 2 own and correct answers"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
       </FIELDS>
@@ -24,13 +25,15 @@
         <INDEX NAME="joincode" UNIQUE="true" FIELDS="joincode"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="classpoll_questions" COMMENT="Questions asked in a room">
+    <TABLE NAME="classpoll_questions" COMMENT="Questions of a room, prepared or asked on the spot">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="pollid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Room"/>
-        <FIELD NAME="qtype" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="Kind of question"/>
+        <FIELD NAME="qtype" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="Kind of question: choice, numeric, wordcloud or text"/>
         <FIELD NAME="prompt" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Question text, empty when it is on the lecturer's slide"/>
         <FIELD NAME="choices" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON list of choices, each with key and label"/>
+        <FIELD NAME="correct" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON: list of correct keys, or value and tolerance of a number. Empty if no answer is correct"/>
+        <FIELD NAME="sortorder" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Position in the deck, 0 if the question is not part of it"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
       </FIELDS>
       <KEYS>
@@ -46,6 +49,7 @@
         <FIELD NAME="status" TYPE="char" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="open, frozen or closed"/>
         <FIELD NAME="round" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Current round, 2 and up after a re-poll"/>
         <FIELD NAME="revealed" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether the projector shows the results"/>
+        <FIELD NAME="solved" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether the projector shows the correct answer"/>
         <FIELD NAME="anonymous" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether answers were taken anonymously"/>
         <FIELD NAME="salt" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="Key for anonymous voter hashes, erased when the session closes"/>
         <FIELD NAME="counted" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether the session counts towards participation"/>
@@ -67,7 +71,7 @@
         <FIELD NAME="round" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Round of the session"/>
         <FIELD NAME="voterkey" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" COMMENT="One value per voter and session, a keyed hash for anonymous sessions"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Voter, 0 for anonymous sessions"/>
-        <FIELD NAME="answer" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Key of the choice"/>
+        <FIELD NAME="answer" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Key of the choice, or what the student typed"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the answer was last changed, 0 for anonymous sessions"/>
       </FIELDS>
       <KEYS>

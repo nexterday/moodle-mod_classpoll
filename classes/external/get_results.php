@@ -69,8 +69,12 @@ final class get_results extends external_api {
         return new external_single_structure([
             'status' => new external_value(PARAM_ALPHA, 'waiting, open, frozen or closed'),
             'sessionid' => new external_value(PARAM_INT, 'Session, 0 if there is none'),
+            'questionid' => new external_value(PARAM_INT, 'Question of the session, 0 if there is none'),
+            'qtype' => new external_value(PARAM_ALPHA, 'choice, numeric, wordcloud, text or empty'),
             'round' => new external_value(PARAM_INT, 'Round of the session'),
             'revealed' => new external_value(PARAM_BOOL, 'Whether the projector shows the results'),
+            'solvable' => new external_value(PARAM_BOOL, 'Whether the question has a correct answer'),
+            'solution' => new external_value(PARAM_RAW, 'Correct answer, plain text, empty until it is shown'),
             'prompt' => new external_value(PARAM_RAW, 'Question text, plain text'),
             'total' => new external_value(PARAM_INT, 'Number of answers in this round'),
             'bars' => new external_multiple_structure(new external_single_structure([
@@ -79,7 +83,15 @@ final class get_results extends external_api {
                 'count' => new external_value(PARAM_INT, 'Number of answers'),
                 'percent' => new external_value(PARAM_INT, 'Share of the answers'),
                 'previous' => new external_value(PARAM_INT, 'Share in the round before, -1 in the first round'),
-            ])),
+                'correct' => new external_value(PARAM_BOOL, 'Whether to mark the choice as correct'),
+            ]), 'Choices, or groups of numbers'),
+            'words' => new external_multiple_structure(new external_single_structure([
+                'text' => new external_value(PARAM_RAW, 'Word, plain text'),
+                'count' => new external_value(PARAM_INT, 'Number of answers'),
+                'size' => new external_value(PARAM_INT, 'Size from 1 to 5'),
+            ]), 'Words of a word cloud'),
+            'texts' => new external_multiple_structure(new external_value(PARAM_RAW, 'Answer, plain text'), 'Open answers'),
+            'note' => new external_value(PARAM_RAW, 'Statistics, plain text'),
         ]);
     }
 }

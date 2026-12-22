@@ -28,6 +28,7 @@ class mod_classpoll_generator extends testing_module_generator {
         global $DB;
         $record = (object) (array) $record;
         $record->anonymous ??= 0;
+        $record->recap ??= 2;
         $joincode = $record->joincode ?? '';
         $instance = parent::create_instance($record, $options);
         // New rooms get a random PIN. Tests that type it need a known one.

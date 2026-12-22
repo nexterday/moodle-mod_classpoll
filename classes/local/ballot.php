@@ -50,21 +50,20 @@ final class ballot {
      *
      * @param int $sessionid Session the student sees.
      * @param int $round Round the student sees.
-     * @param string $answer Key of a choice.
+     * @param string $answer Key of a choice, or what the student typed.
      * @param int $userid Student.
+     * @return string The answer as it was saved.
      * @throws \moodle_exception If voting is over or paused.
      */
-    public function submit(int $sessionid, int $round, string $answer, int $userid): void {
+    public function submit(int $sessionid, int $round, string $answer, int $userid): string {
         global $DB;
         $session = $DB->get_record('classpoll_sessions', ['id' => $sessionid, 'pollid' => $this->room->id()], '*', MUST_EXIST);
         if (!$this->accepts($session, $round)) {
             throw new \moodle_exception('error:votingclosed', 'mod_classpoll');
         }
-        $choices = $DB->get_field('classpoll_questions', 'choices', ['id' => $session->questionid], MUST_EXIST);
-        if (!in_array($answer, array_column(json_decode($choices, true), 'key'), true)) {
-            throw new \invalid_parameter_exception('Unknown choice');
-        }
+        $answer = question::find((int) $session->questionid)->type()->clean_answer($answer);
         $this->save($session, $answer, $userid);
+        return $answer;
     }
 
     /**
@@ -72,7 +71,7 @@ final class ballot {
      *
      * @param \stdClass $session Record of classpoll_sessions.
      * @param int $userid Student.
-     * @return string Key of the choice, empty if there is no answer.
+     * @return string Stored answer, empty if there is none.
      */
     public static function current_answer(\stdClass $session, int $userid): string {
         global $DB;
@@ -105,7 +104,7 @@ final class ballot {
      * Write an answer.
      *
      * @param \stdClass $session Session.
-     * @param string $answer Key of the choice.
+     * @param string $answer Answer that has been checked.
      * @param int $userid Student.
      */
     private function save(\stdClass $session, string $answer, int $userid): void {

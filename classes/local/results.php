@@ -27,6 +27,9 @@ namespace mod_classpoll\local;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class results {
+    /** @var int Most single answers on the projector. */
+    public const MAXTEXTS = 100;
+
     /**
      * Results of the running session of a room.
      *
@@ -41,50 +44,67 @@ final class results {
      * Results of a session.
      *
      * @param \stdClass|null $session Record of classpoll_sessions, null if no question was asked.
-     * @return array Keys: status, sessionid, round, revealed, prompt, total and bars. Each bar has key, label, count,
-     *     percent and previous, the percentage of the round before or -1 in the first round.
+     * @return array Keys:
+     *     - status, sessionid, questionid, qtype, round, revealed, prompt and total, the number of answers in this round,
+     *     - solvable: whether the question has a correct answer,
+     *     - solution: the correct answer, empty until it may be shown,
+     *     - bars: each with key, label, count, percent, previous (percentage of the round before, -1 in the first round) and
+     *       correct,
+     *     - words: each with text, count and size from 1 to 5,
+     *     - texts: single answers,
+     *     - note: a line of statistics.
      */
     public static function for_session(?\stdClass $session): array {
-        global $DB;
+        $nothing = ['bars' => [], 'words' => [], 'texts' => [], 'note' => ''];
         if (!$session) {
             return [
-                'status' => 'waiting', 'sessionid' => 0, 'round' => 0, 'revealed' => false, 'prompt' => '', 'total' => 0,
-                'bars' => [],
-            ];
+                'status' => 'waiting', 'sessionid' => 0, 'questionid' => 0, 'qtype' => '', 'round' => 0, 'revealed' => false,
+                'solvable' => false, 'solution' => '', 'prompt' => '', 'total' => 0,
+            ] + $nothing;
         }
-        $question = $DB->get_record('classpoll_questions', ['id' => $session->questionid], '*', MUST_EXIST);
+        $question = question::find((int) $session->questionid);
+        $type = $question->type();
         $round = (int) $session->round;
-        $counts = tally::for_session($session);
+        $counts = tally::for_session($session, $question);
         $now = $counts[$round] ?? [];
-        $before = $counts[$round - 1] ?? [];
-        $bars = [];
-        foreach (json_decode($question->choices, true) as $choice) {
-            $bars[] = $choice + [
-                'count' => $now[$choice['key']] ?? 0,
-                'percent' => self::percent($now, $choice['key']),
-                'previous' => $round > 1 ? self::percent($before, $choice['key']) : -1,
-            ];
-        }
-        return [
+        // The end of a question uncovers everything, there is nothing left to spoil.
+        $solved = $session->solved || $session->status === session_manager::CLOSED;
+        $results = [
             'status' => $session->status,
             'sessionid' => (int) $session->id,
+            'questionid' => $question->id,
+            'qtype' => $question->qtype,
             'round' => $round,
             'revealed' => (bool) $session->revealed,
-            'prompt' => (string) $question->prompt,
+            'solvable' => $type->solution() !== '',
+            'solution' => $solved ? $type->solution() : '',
+            'prompt' => $question->prompt,
             'total' => array_sum($now),
-            'bars' => $bars,
         ];
+        if ($type->shows_texts()) {
+            $results['texts'] = self::texts($session);
+        }
+        $before = $round > 1 ? $counts[$round - 1] ?? [] : null;
+        return $results + $type->display($now, $before, $solved) + $nothing;
     }
 
     /**
-     * Share of a choice.
+     * Single answers of the current round.
      *
-     * @param int[] $counts Choice key => number of answers.
-     * @param string $key Choice.
-     * @return int Percentage, 0 if nobody answered.
+     * They are sorted by voter key, so their order does not tell who was fast.
+     *
+     * @param \stdClass $session Session.
+     * @return string[]
      */
-    private static function percent(array $counts, string $key): int {
-        $total = array_sum($counts);
-        return $total ? (int) round(100 * ($counts[$key] ?? 0) / $total) : 0;
+    private static function texts(\stdClass $session): array {
+        global $DB;
+        return array_values($DB->get_records_menu(
+            'classpoll_responses',
+            ['sessionid' => $session->id, 'round' => $session->round],
+            'voterkey',
+            'id, answer',
+            0,
+            self::MAXTEXTS
+        ));
     }
 }

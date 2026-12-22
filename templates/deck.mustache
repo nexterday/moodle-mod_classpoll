@@ -1,0 +1,104 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_classpoll/deck
+
+    Prepared questions of a room.
+
+    Context variables required for this template:
+    * questions - questions, each with id, prompt, kind, labels, solution, asked, first, last, editurl, removeurl
+      and the button texts for screen readers editlabel, uplabel, downlabel and removelabel
+    * hasquestions - whether there are any
+    * action - address changes are sent to
+    * sesskey - session key
+    * roomurl - address of the room
+    * importurl - address of the import page
+    * kinds - kinds of questions, each with name and url of the form
+
+    Example context (json):
+    {
+        "questions": [{
+            "id": 1,
+            "prompt": "Is a virus alive?",
+            "kind": "Choice",
+            "labels": ["Yes", "No"],
+            "solution": "Correct answer: No",
+            "asked": true,
+            "first": true,
+            "last": true,
+            "editurl": "https://moodle.example.edu/mod/classpoll/edit.php?id=2&questionid=1",
+            "removeurl": "https://moodle.example.edu/mod/classpoll/deck.php?id=2&questionid=1&action=remove",
+            "editlabel": "Edit: Is a virus alive?",
+            "uplabel": "Move up: Is a virus alive?",
+            "downlabel": "Move down: Is a virus alive?",
+            "removelabel": "Remove: Is a virus alive?"
+        }],
+        "hasquestions": true,
+        "action": "https://moodle.example.edu/mod/classpoll/deck.php?id=2",
+        "sesskey": "abc",
+        "roomurl": "https://moodle.example.edu/mod/classpoll/view.php?id=2",
+        "importurl": "https://moodle.example.edu/mod/classpoll/import.php?id=2",
+        "kinds": [{"name": "Choice", "url": "https://moodle.example.edu/mod/classpoll/edit.php?id=2&qtype=choice"}]
+    }
+}}
+<div class="clp-page" data-region="clp-deck">
+    <h2>{{#str}}deck, mod_classpoll{{/str}}</h2>
+    <p>{{#str}}deck_desc, mod_classpoll{{/str}}</p>
+    {{#hasquestions}}
+        <ol class="clp-deck">
+            {{#questions}}
+                <li class="clp-card">
+                    <p class="clp-deckprompt">{{prompt}}</p>
+                    <p class="clp-tags">
+                        <span class="clp-tag">{{kind}}</span>
+                        {{#asked}}<span class="clp-tag">{{#str}}asked, mod_classpoll{{/str}}</span>{{/asked}}
+                    </p>
+                    {{#labels.0}}
+                        <ul>
+                            {{#labels}}<li>{{.}}</li>{{/labels}}
+                        </ul>
+                    {{/labels.0}}
+                    {{#solution}}<p>{{solution}}</p>{{/solution}}
+                    <form class="clp-controls" action="{{action}}" method="post">
+                        <input type="hidden" name="sesskey" value="{{sesskey}}">
+                        <input type="hidden" name="questionid" value="{{id}}">
+                        <a class="btn btn-outline-secondary" href="{{editurl}}" aria-label="{{editlabel}}">{{#str}}edit{{/str}}</a>
+                        {{^first}}
+                            <button type="submit" class="btn btn-outline-secondary" name="action" value="up" aria-label="{{uplabel}}">{{#str}}moveup{{/str}}</button>
+                        {{/first}}
+                        {{^last}}
+                            <button type="submit" class="btn btn-outline-secondary" name="action" value="down" aria-label="{{downlabel}}">{{#str}}movedown{{/str}}</button>
+                        {{/last}}
+                        <a class="btn btn-outline-secondary" href="{{removeurl}}" aria-label="{{removelabel}}">{{#str}}remove{{/str}}</a>
+                    </form>
+                </li>
+            {{/questions}}
+        </ol>
+    {{/hasquestions}}
+    {{^hasquestions}}
+        <p>{{#str}}deckempty, mod_classpoll{{/str}}</p>
+    {{/hasquestions}}
+
+    <h3>{{#str}}addquestion, mod_classpoll{{/str}}</h3>
+    <div class="clp-controls">
+        {{#kinds}}
+            <a class="btn btn-primary" href="{{url}}">{{name}}</a>
+        {{/kinds}}
+        <a class="btn btn-secondary" href="{{importurl}}">{{#str}}import, mod_classpoll{{/str}}</a>
+    </div>
+    <p><a href="{{roomurl}}">{{#str}}backtoroom, mod_classpoll{{/str}}</a></p>
+</div>

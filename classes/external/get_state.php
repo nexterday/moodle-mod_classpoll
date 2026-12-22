@@ -85,11 +85,13 @@ final class get_state extends external_api {
             'sessionid' => new external_value(PARAM_INT, 'Running session, 0 while waiting'),
             'round' => new external_value(PARAM_INT, 'Round of the session'),
             'anonymous' => new external_value(PARAM_BOOL, 'Whether answers are anonymous'),
+            'qtype' => new external_value(PARAM_ALPHA, 'choice, numeric, wordcloud, text or empty'),
             'prompt' => new external_value(PARAM_RAW, 'Question text, plain text'),
             'choices' => new external_multiple_structure(new external_single_structure([
                 'key' => new external_value(PARAM_ALPHANUMEXT, 'Key to submit'),
                 'label' => new external_value(PARAM_RAW, 'Label, plain text'),
             ])),
+            'maxlength' => new external_value(PARAM_INT, 'Longest answer that can be typed, 0 if students choose'),
             'ticket' => new external_value(PARAM_ALPHANUMEXT, 'New ticket, empty while the old one is valid'),
         ]);
     }

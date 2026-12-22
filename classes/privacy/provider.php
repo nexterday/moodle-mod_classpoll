@@ -26,6 +26,7 @@ use core_privacy\local\request\helper;
 use core_privacy\local\request\transform;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
+use mod_classpoll\local\question;
 
 /**
  * Privacy API of the class poll activity.
@@ -111,18 +112,21 @@ final class provider implements
                 ['pollid' => $pollid, 'userid' => $user->id]
             );
             $rows = $DB->get_records_sql(
-                'SELECT r.id, q.prompt, q.choices, r.round, r.answer, r.timemodified
+                'SELECT r.id, s.questionid, r.round, r.answer, r.timemodified
                    FROM {classpoll_responses} r
                    JOIN {classpoll_sessions} s ON s.id = r.sessionid
-                   JOIN {classpoll_questions} q ON q.id = s.questionid
                   WHERE s.pollid = ? AND r.userid = ?
                ORDER BY r.id',
                 [$pollid, $user->id]
             );
+            $questions = array_map(
+                question::from_record(...),
+                $DB->get_records_list('classpoll_questions', 'id', array_unique(array_column($rows, 'questionid')))
+            );
             $data->answers = array_map(fn(\stdClass $row): array => [
-                'question' => $row->prompt,
+                'question' => $questions[$row->questionid]->prompt,
                 'round' => (int) $row->round,
-                'answer' => array_column(json_decode($row->choices, true), 'label', 'key')[$row->answer] ?? $row->answer,
+                'answer' => $questions[$row->questionid]->type()->describe($row->answer),
                 'time' => transform::datetime($row->timemodified),
             ], array_values($rows));
             writer::with_context($context)->export_data([], $data);

@@ -44,7 +44,7 @@ final class control_session extends external_api {
         return new external_function_parameters([
             'pollid' => new external_value(PARAM_INT, 'Room'),
             'sessionid' => new external_value(PARAM_INT, 'Session on the screen of the lecturer'),
-            'action' => new external_value(PARAM_ALPHA, 'freeze, resume, reveal, hide, repoll or finish'),
+            'action' => new external_value(PARAM_ALPHA, 'freeze, resume, reveal, solve, hide, repoll or finish'),
         ]);
     }
 
