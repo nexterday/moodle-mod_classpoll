@@ -26,8 +26,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_classpoll';
-$plugin->version = 2026122206;
+$plugin->version = 2026122207;
 $plugin->requires = 2024100700; // Moodle 4.5 LTS.
 $plugin->supported = [405, 503];
-$plugin->maturity = MATURITY_ALPHA;
-$plugin->release = '0.7.0';
+$plugin->maturity = MATURITY_RC;
+$plugin->release = '1.0.0-rc1';

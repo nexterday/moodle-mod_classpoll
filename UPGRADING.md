@@ -2,6 +2,10 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 1.0.0-rc1
+
+- Nothing to set up. The database tables, the web services and their fields are the same as in 0.7.0.
+
 ## 0.7.0
 
 - Offensive words are hidden from now on. To keep showing everything, turn off "Hide offensive words" in the site settings.

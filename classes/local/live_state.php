@@ -36,6 +36,9 @@ final class live_state {
     /** @var int Seconds after which a published state is rebuilt from the database. */
     private const MAXAGE = 30;
 
+    /** @var int Most attempts to publish a state that keeps changing. */
+    private const ATTEMPTS = 3;
+
     /** @var \core\clock Clock. */
     private readonly \core\clock $clock;
 
@@ -62,7 +65,7 @@ final class live_state {
     public function get(int $pollid): array {
         $entry = $this->transport->fetch($pollid);
         if ($entry === null || $entry['time'] < $this->clock->time() - self::MAXAGE) {
-            return $this->publish($pollid);
+            return $this->refresh($pollid);
         }
         return $entry['state'];
     }
@@ -76,6 +79,27 @@ final class live_state {
     public function publish(int $pollid): array {
         $state = $this->build($pollid);
         $this->transport->publish($pollid, ['time' => $this->clock->time(), 'state' => $state]);
+        return $state;
+    }
+
+    /**
+     * Rebuild a state that is missing or old. Unlike a change of the session this runs without a lock.
+     *
+     * The lecturer may change the session between reading and publishing. The old state would then replace the new one for
+     * {@see self::MAXAGE} seconds, so the database is read again afterwards.
+     *
+     * @param int $pollid Room.
+     * @return array The state.
+     */
+    private function refresh(int $pollid): array {
+        $state = $this->publish($pollid);
+        for ($i = 1; $i < self::ATTEMPTS; $i++) {
+            $now = $this->build($pollid);
+            if ($now === $state) {
+                break;
+            }
+            $state = $this->publish($pollid);
+        }
         return $state;
     }
 

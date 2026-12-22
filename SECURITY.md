@@ -4,7 +4,8 @@
 
 | Version | Supported |
 | --- | --- |
-| 0.4.x | Yes |
+| 1.0.x | Yes |
+| Older | No |
 
 Class poll runs on Moodle 4.5 LTS and later.
 

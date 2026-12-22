@@ -50,6 +50,17 @@ Feature: Ask a question in class
     And I should see "Waiting for the next question"
     And I should see "You answered 1 of 1 questions so far (100%)."
 
+  Scenario: The keyboard keeps its place on the console
+    Given I am on the "Poll room" "classpoll activity" page logged in as teacher
+    When I press "A B C D"
+    Then the focused element is "[data-region=prompt]" "css_element"
+    And I press "Pause voting"
+    And the focused element is "Resume voting" "button"
+    And I press "Show results"
+    And the focused element is "Hide results" "button"
+    And I press "End question"
+    And the focused element is "Question (leave empty if it is on your slide)" "field"
+
   Scenario: Join with a PIN
     Given I visit "/mod/classpoll/join.php"
     And I set the field "Enter the PIN shown on the projector" to "k7qx"
@@ -74,6 +85,8 @@ Feature: Ask a question in class
       | Anonymous answers | 1             |
     And I am on the "Lecture polls" "classpoll activity" page
     Then I should see "Answers in this room are anonymous."
+    And I am on the "Biology" "classpoll index" page
+    And I should see "Lecture polls" in the "region-main" "region"
 
   @accessibility
   Scenario: The screens can be used by everyone

@@ -41,6 +41,9 @@ const RETRY = 3000;
 /** How far the clock may run apart from the server before it is corrected, in milliseconds. */
 const TOLERANCE = 1500;
 
+/** Actions that undo each other. Their buttons take turns. */
+const OPPOSITES = {freeze: 'resume', resume: 'freeze', reveal: 'hide', hide: 'reveal'};
+
 /** Where the browser remembers the theme of the projector. */
 const THEME_KEY = 'mod_classpoll/theme';
 
@@ -153,6 +156,7 @@ class Console {
     async change(request, fail = Notification.exception) {
         const pending = new Pending('mod_classpoll/change');
         const buttons = this.root.querySelectorAll('[data-action], [data-preset], [data-ask]');
+        const focused = [...buttons].find((button) => button === document.activeElement);
         this.changes++;
         buttons.forEach((button) => {
             button.disabled = true;
@@ -166,7 +170,28 @@ class Console {
         buttons.forEach((button) => {
             button.disabled = false;
         });
+        if (focused) {
+            this.restoreFocus(focused);
+        }
         pending.resolve();
+    }
+
+    /**
+     * Give the focus back after a change. Browsers take it from buttons that are disabled or hidden, and people who use the
+     * keyboard would have to start again at the top of the page. It never moves to a button that does something unrelated,
+     * so pressing Enter twice does no harm.
+     *
+     * @param {HTMLButtonElement} button Button that had the focus.
+     */
+    restoreFocus(button) {
+        const active = document.activeElement;
+        if (active && active !== document.body && active !== button) {
+            return;
+        }
+        const opposite = this.root.querySelector(`[data-action="${OPPOSITES[button.dataset.action]}"]`);
+        [button, opposite, this.region('ask'), this.region('prompt')]
+            .find((element) => element?.getClientRects().length > 0)
+            ?.focus();
     }
 
     /**

@@ -20,6 +20,7 @@ namespace mod_classpoll\local;
 
 use mod_classpoll\event\session_ended;
 use mod_classpoll\event\session_started;
+use mod_classpoll\local\transport\transport;
 use mod_classpoll\room_testcase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -78,6 +79,53 @@ final class session_manager_test extends room_testcase {
         $id = (int) $this->manager->start('abcd')->id;
         \cache_helper::purge_by_definition('mod_classpoll', 'state');
         $this->assertSame($id, (new live_state())->get($this->room->id())['sessionid']);
+    }
+
+    /**
+     * A phone that rebuilds the state must not undo what the lecturer changes at the same moment.
+     */
+    public function test_rebuilding_does_not_undo_a_change(): void {
+        $this->create_room();
+        $id = (int) $this->manager->start('abcd')->id;
+        $change = fn() => $this->manager->act($id, 'freeze');
+        // The change happens after the phone has read the database and before it publishes what it read.
+        $transport = new class ($change) implements transport {
+            /** @var array|null State published last. */
+            public ?array $entry = null;
+
+            /**
+             * Constructor.
+             *
+             * @param \Closure|null $change Runs once, before the first state is published.
+             */
+            public function __construct(
+                /** @var \Closure|null Runs once, before the first state is published. */
+                private ?\Closure $change
+            ) {
+            }
+
+            #[\Override]
+            public function publish(int $pollid, array $state): void {
+                $change = $this->change;
+                $this->change = null;
+                if ($change) {
+                    $change();
+                }
+                $this->entry = $state;
+            }
+
+            #[\Override]
+            public function fetch(int $pollid): ?array {
+                return $this->entry;
+            }
+
+            #[\Override]
+            public function forget(int $pollid): void {
+                $this->entry = null;
+            }
+        };
+        $this->assertSame('frozen', (new live_state($transport))->get($this->room->id())['status']);
+        $this->assertSame('frozen', $transport->entry['state']['status']);
     }
 
     /**

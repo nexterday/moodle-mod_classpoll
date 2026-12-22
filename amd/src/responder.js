@@ -122,9 +122,30 @@ class Responder {
             this.wanted = null;
             this.draft = null;
             this.showQuestion(state);
+            if (old) {
+                this.announce(state);
+            }
         }
         this.mark();
         this.report();
+    }
+
+    /**
+     * Tell screen readers that the question has changed, because this happens without any action of the student.
+     *
+     * @param {Object} state State from the server.
+     */
+    async announce(state) {
+        let text = '';
+        if (state.status === 'waiting') {
+            text = await getString('waiting', 'mod_classpoll');
+        } else {
+            const prompt = state.prompt || await getString('lookatslide', 'mod_classpoll');
+            text = await getString(state.round > 1 ? 'news:round' : 'news:question', 'mod_classpoll', prompt);
+        }
+        if (this.state.sessionid === state.sessionid && this.state.round === state.round) {
+            this.region('news').textContent = text;
+        }
     }
 
     /**

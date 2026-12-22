@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0-rc1
+
+- Screen readers announce a new question, a new round and the end of a question to students who are waiting.
+- Keyboard users keep their place on the console after every action. Before, they had to start again at the top of the page.
+- Long words in answers no longer break in the middle on phones.
+- Phones could show an old state for up to 30 seconds if they asked for it at the very moment the lecturer changed something.
+- Tested with 300 students at once, in dark mode on Moodle 5.3 and with an upgrade from the first version on Moodle 4.5 and 5.3.
+- The README has pictures and advice for large classes.
+
 ## 0.7.0
 
 - Questions about a picture: students mark a place, the projector shows a heat map. Correct areas can be marked in the picture.

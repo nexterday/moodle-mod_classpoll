@@ -73,7 +73,7 @@ jobs:
           ZIPNAME: ${{ steps.version.outputs.component }}-v${{ steps.version.outputs.release }}.zip
         run: |
           prerelease=""
-          if grep -Eq "MATURITY_(ALPHA|BETA)" version.php; then
+          if grep -Eq "MATURITY_(ALPHA|BETA|RC)" version.php; then
             prerelease="--prerelease"
           fi
           git config user.name "Nexterday"

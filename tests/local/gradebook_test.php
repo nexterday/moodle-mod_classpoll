@@ -95,6 +95,38 @@ final class gradebook_test extends room_testcase {
     }
 
     /**
+     * Extra material can be offered only to students who got questions wrong, as the README describes it.
+     */
+    public function test_extra_material_for_wrong_answers(): void {
+        global $CFG;
+        require_once($CFG->libdir . '/gradelib.php');
+        $CFG->enableavailability = 1;
+        $this->create_room(['grade_correctness' => 10]);
+        $courseid = (int) $this->room->poll->course;
+        $item = \grade_item::fetch([
+            'courseid' => $courseid,
+            'itemmodule' => 'classpoll',
+            'iteminstance' => $this->room->id(),
+            'itemnumber' => gradebook::CORRECTNESS,
+        ]);
+        $condition = \availability_grade\condition::get_json((int) $item->id, null, 60);
+        $page = $this->getDataGenerator()->create_module('page', [
+            'course' => $courseid,
+            'availability' => json_encode(\core_availability\tree::get_root_json([$condition])),
+        ]);
+        $this->run_question([0 => 'true', 1 => 'false']);
+        $this->runAdhocTasks(update_grades::class);
+        \cache_helper::purge_by_definition('availability_grade', 'scores');
+
+        // The third student did not answer and has no grade.
+        $open = array_map(
+            fn(\stdClass $student): bool => get_fast_modinfo($courseid, (int) $student->id)->get_cm($page->cmid)->available,
+            $this->students
+        );
+        $this->assertSame([false, true, false], $open);
+    }
+
+    /**
      * After a second round the last answer decides.
      */
     public function test_last_round_counts(): void {
