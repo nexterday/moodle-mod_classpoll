@@ -19,7 +19,7 @@
  * Every pause is shifted at random, so hundreds of phones that opened the page together do not ask together. After a
  * failure the pause doubles up to a limit.
  *
- * @module     mod_livepoll/heartbeat
+ * @module     mod_classpoll/heartbeat
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later

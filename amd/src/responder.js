@@ -16,7 +16,7 @@
 /**
  * Answer screen of a student.
  *
- * @module     mod_livepoll/responder
+ * @module     mod_classpoll/responder
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -114,7 +114,7 @@ class Responder {
         this.region('choices').replaceChildren(...state.choices.map(({key, label}) => {
             const button = document.createElement('button');
             button.type = 'button';
-            button.className = 'lvp-choice';
+            button.className = 'clp-choice';
             button.dataset.key = key;
             button.textContent = label;
             return button;
@@ -122,8 +122,8 @@ class Responder {
         this.region('anonymous').hidden = !state.anonymous;
         this.region('round').hidden = state.round < 2;
         const [prompt, round] = await Promise.all([
-            state.prompt || getString('lookatslide', 'mod_livepoll'),
-            getString('round', 'mod_livepoll', state.round),
+            state.prompt || getString('lookatslide', 'mod_classpoll'),
+            getString('round', 'mod_classpoll', state.round),
         ]);
         if (this.state.sessionid === state.sessionid) {
             this.region('prompt').textContent = prompt;
@@ -160,9 +160,9 @@ class Responder {
         const answer = this.label(this.saved);
         let text = '';
         if (status === 'frozen') {
-            text = await getString(answer ? 'pausedwith' : 'paused', 'mod_livepoll', answer);
+            text = await getString(answer ? 'pausedwith' : 'paused', 'mod_classpoll', answer);
         } else if (status === 'open' && answer) {
-            text = await getString('saved', 'mod_livepoll', answer);
+            text = await getString('saved', 'mod_classpoll', answer);
         }
         // A newer report may have finished first.
         if (this.state.status === status && this.label(this.saved) === answer) {
@@ -181,7 +181,7 @@ class Responder {
         if (this.sending) {
             return;
         }
-        const pending = new Pending('mod_livepoll/vote');
+        const pending = new Pending('mod_classpoll/vote');
         this.sending = true;
         while (this.wanted !== null) {
             const sent = this.wanted;
@@ -202,7 +202,7 @@ class Responder {
             this.mark();
             await this.report();
             if (current && failure) {
-                this.region('status').textContent = await getString('notsaved', 'mod_livepoll', failure.message ?? '');
+                this.region('status').textContent = await getString('notsaved', 'mod_classpoll', failure.message ?? '');
             }
         }
         this.sending = false;

@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Site settings of the live lecture poll activity.
+ * Site settings of the class poll activity.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -27,9 +27,9 @@ defined('MOODLE_INTERNAL') || die();
 
 if ($ADMIN->fulltree) {
     $settings->add(new admin_setting_configtext(
-        'mod_livepoll/shorturl',
-        new lang_string('setting:shorturl', 'mod_livepoll'),
-        new lang_string('setting:shorturl_desc', 'mod_livepoll', $CFG->wwwroot . '/mod/livepoll/join.php'),
+        'mod_classpoll/shorturl',
+        new lang_string('setting:shorturl', 'mod_classpoll'),
+        new lang_string('setting:shorturl_desc', 'mod_classpoll', $CFG->wwwroot . '/mod/classpoll/join.php'),
         '',
         PARAM_URL
     ));

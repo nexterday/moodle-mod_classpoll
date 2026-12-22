@@ -16,10 +16,10 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\local;
+namespace mod_classpoll\local;
 
-use mod_livepoll\event\session_ended;
-use mod_livepoll\event\session_started;
+use mod_classpoll\event\session_ended;
+use mod_classpoll\event\session_started;
 
 /**
  * Runs the questions of a room: ask, pause, reveal, ask again, end.
@@ -27,7 +27,7 @@ use mod_livepoll\event\session_started;
  * A room has at most one session that is not closed. Every change takes a lock on the room, so two lecturers or a double
  * click cannot start two sessions or count participation twice.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -67,12 +67,12 @@ final class session_manager {
      * The session that is running in a room.
      *
      * @param int $pollid Room.
-     * @return \stdClass|null Record of livepoll_sessions, null if none is running.
+     * @return \stdClass|null Record of classpoll_sessions, null if none is running.
      */
     public static function find_active(int $pollid): ?\stdClass {
         global $DB;
         $sessions = $DB->get_records_select(
-            'livepoll_sessions',
+            'classpoll_sessions',
             'pollid = ? AND status <> ?',
             [$pollid, self::CLOSED],
             'id DESC',
@@ -100,7 +100,7 @@ final class session_manager {
                 $this->close($running);
             }
             $now = $this->clock->time();
-            $questionid = $DB->insert_record('livepoll_questions', (object) [
+            $questionid = $DB->insert_record('classpoll_questions', (object) [
                 'pollid' => $this->room->id(),
                 'qtype' => 'choice',
                 'prompt' => $prompt,
@@ -108,7 +108,7 @@ final class session_manager {
                 'timecreated' => $now,
             ]);
             $anonymous = (int) $this->room->poll->anonymous;
-            $id = $DB->insert_record('livepoll_sessions', (object) [
+            $id = $DB->insert_record('classpoll_sessions', (object) [
                 'pollid' => $this->room->id(),
                 'questionid' => $questionid,
                 'status' => self::OPEN,
@@ -117,7 +117,7 @@ final class session_manager {
                 'timestarted' => $now,
             ]);
             session_started::from_session($this->room, $id)->trigger();
-            return $DB->get_record('livepoll_sessions', ['id' => $id], '*', MUST_EXIST);
+            return $DB->get_record('classpoll_sessions', ['id' => $id], '*', MUST_EXIST);
         });
     }
 
@@ -137,7 +137,7 @@ final class session_manager {
             global $DB;
             $session = self::find_active($this->room->id());
             if (!$session || (int) $session->id !== $sessionid) {
-                throw new \moodle_exception('error:sessionover', 'mod_livepoll');
+                throw new \moodle_exception('error:sessionover', 'mod_classpoll');
             }
             if ($action === 'finish') {
                 $this->close($session);
@@ -146,7 +146,7 @@ final class session_manager {
             foreach ($this->changes($session, $action) as $field => $value) {
                 $session->$field = $value;
             }
-            $DB->update_record('livepoll_sessions', $session);
+            $DB->update_record('classpoll_sessions', $session);
             return $session;
         });
     }
@@ -182,7 +182,7 @@ final class session_manager {
         $session->tallies = json_encode($tallies, JSON_FORCE_OBJECT);
         $session->counted = $tallies ? 1 : 0;
         $session->salt = null;
-        $DB->update_record('livepoll_sessions', $session);
+        $DB->update_record('classpoll_sessions', $session);
         session_ended::from_session($this->room, (int) $session->id)->trigger();
     }
 
@@ -195,9 +195,9 @@ final class session_manager {
      */
     private function locked(callable $change): \stdClass {
         global $DB;
-        $lock = \core\lock\lock_config::get_lock_factory('mod_livepoll')->get_lock('room' . $this->room->id(), 5);
+        $lock = \core\lock\lock_config::get_lock_factory('mod_classpoll')->get_lock('room' . $this->room->id(), 5);
         if (!$lock) {
-            throw new \moodle_exception('error:busy', 'mod_livepoll');
+            throw new \moodle_exception('error:busy', 'mod_classpoll');
         }
         try {
             $transaction = $DB->start_delegated_transaction();

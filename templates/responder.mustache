@@ -15,7 +15,7 @@
     along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 }}
 {{!
-    @template mod_livepoll/responder
+    @template mod_classpoll/responder
 
     Answer screen of a student. The script shows the part that fits the state of the room.
 
@@ -43,38 +43,38 @@
         "percent": 90
     }
 }}
-<div class="lvp-phone" id="lvp-responder-{{uniqid}}" data-pollid="{{pollid}}" data-ticket="{{ticket}}" data-state="{{state}}"
+<div class="clp-phone" id="clp-responder-{{uniqid}}" data-pollid="{{pollid}}" data-ticket="{{ticket}}" data-state="{{state}}"
     data-answer="{{answer}}">
     {{#standalone}}
-        <header class="lvp-phonebar">
-            <h1 class="lvp-title">{{{name}}}</h1>
-            <a href="{{courseurl}}">{{#str}}backtocourse, mod_livepoll{{/str}}</a>
+        <header class="clp-phonebar">
+            <h1 class="clp-title">{{{name}}}</h1>
+            <a href="{{courseurl}}">{{#str}}backtocourse, mod_classpoll{{/str}}</a>
         </header>
     {{/standalone}}
 
-    <section class="lvp-card lvp-waiting" data-region="waiting" hidden>
-        <span class="lvp-pulse" aria-hidden="true"></span>
-        <h2 class="lvp-lead">{{#str}}waiting, mod_livepoll{{/str}}</h2>
-        <p>{{#str}}waiting_desc, mod_livepoll{{/str}}</p>
+    <section class="clp-card clp-waiting" data-region="waiting" hidden>
+        <span class="clp-pulse" aria-hidden="true"></span>
+        <h2 class="clp-lead">{{#str}}waiting, mod_classpoll{{/str}}</h2>
+        <p>{{#str}}waiting_desc, mod_classpoll{{/str}}</p>
         {{#total}}
-            <p class="lvp-receipt">{{#str}}participation, mod_livepoll, { "attended": {{attended}}, "total": {{total}}, "percent": {{percent}} }{{/str}}</p>
+            <p class="clp-receipt">{{#str}}participation, mod_classpoll, { "attended": {{attended}}, "total": {{total}}, "percent": {{percent}} }{{/str}}</p>
         {{/total}}
     </section>
 
-    <section class="lvp-card" data-region="question" hidden>
-        <p class="lvp-tags">
-            <span class="lvp-tag" data-region="round" hidden></span>
-            <span class="lvp-tag" data-region="anonymous" hidden>{{#str}}anonymoustag, mod_livepoll{{/str}}</span>
+    <section class="clp-card" data-region="question" hidden>
+        <p class="clp-tags">
+            <span class="clp-tag" data-region="round" hidden></span>
+            <span class="clp-tag" data-region="anonymous" hidden>{{#str}}anonymoustag, mod_classpoll{{/str}}</span>
         </p>
-        <h2 class="lvp-lead" data-region="prompt" id="lvp-prompt-{{uniqid}}"></h2>
-        <div class="lvp-choices" data-region="choices" role="group" aria-labelledby="lvp-prompt-{{uniqid}}"></div>
+        <h2 class="clp-lead" data-region="prompt" id="clp-prompt-{{uniqid}}"></h2>
+        <div class="clp-choices" data-region="choices" role="group" aria-labelledby="clp-prompt-{{uniqid}}"></div>
     </section>
 
-    <p class="lvp-status" data-region="status" role="status"></p>
-    <p class="lvp-status lvp-offline" data-region="offline" role="alert" hidden>{{#str}}offline, mod_livepoll{{/str}}</p>
+    <p class="clp-status" data-region="status" role="status"></p>
+    <p class="clp-status clp-offline" data-region="offline" role="alert" hidden>{{#str}}offline, mod_classpoll{{/str}}</p>
 </div>
 {{#js}}
-require(['mod_livepoll/responder'], function(Responder) {
-    Responder.init('lvp-responder-{{uniqid}}');
+require(['mod_classpoll/responder'], function(Responder) {
+    Responder.init('clp-responder-{{uniqid}}');
 });
 {{/js}}

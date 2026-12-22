@@ -16,12 +16,12 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\local;
+namespace mod_classpoll\local;
 
 /**
  * Instant questions a lecturer can ask without preparing anything.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -43,8 +43,8 @@ final class presets {
             'abcde' => self::same_labels(['A', 'B', 'C', 'D', 'E']),
             'scale5' => self::same_labels(['1', '2', '3', '4', '5']),
             'truefalse' => [
-                ['key' => 'true', 'label' => get_string('choice:true', 'mod_livepoll')],
-                ['key' => 'false', 'label' => get_string('choice:false', 'mod_livepoll')],
+                ['key' => 'true', 'label' => get_string('choice:true', 'mod_classpoll')],
+                ['key' => 'false', 'label' => get_string('choice:false', 'mod_classpoll')],
             ],
             'yesno' => [
                 ['key' => 'yes', 'label' => get_string('yes')],

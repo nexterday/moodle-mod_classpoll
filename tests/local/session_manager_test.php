@@ -16,11 +16,11 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\local;
+namespace mod_classpoll\local;
 
-use mod_livepoll\event\session_ended;
-use mod_livepoll\event\session_started;
-use mod_livepoll\room_testcase;
+use mod_classpoll\event\session_ended;
+use mod_classpoll\event\session_started;
+use mod_classpoll\room_testcase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 defined('MOODLE_INTERNAL') || die();
@@ -35,15 +35,15 @@ require_once(__DIR__ . '/../room_testcase.php');
 /**
  * Tests for running questions.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \mod_livepoll\local\session_manager
- * @covers     \mod_livepoll\local\live_state
- * @covers     \mod_livepoll\local\participation
- * @covers     \mod_livepoll\local\results
- * @covers     \mod_livepoll\local\tally
+ * @covers     \mod_classpoll\local\session_manager
+ * @covers     \mod_classpoll\local\live_state
+ * @covers     \mod_classpoll\local\participation
+ * @covers     \mod_classpoll\local\results
+ * @covers     \mod_classpoll\local\tally
  */
 final class session_manager_test extends room_testcase {
     /**
@@ -76,7 +76,7 @@ final class session_manager_test extends room_testcase {
     public function test_state_survives_a_cache_purge(): void {
         $this->create_room();
         $id = (int) $this->manager->start('abcd')->id;
-        \cache_helper::purge_by_definition('mod_livepoll', 'state');
+        \cache_helper::purge_by_definition('mod_classpoll', 'state');
         $this->assertSame($id, (new live_state())->get($this->room->id())['sessionid']);
     }
 
@@ -88,7 +88,7 @@ final class session_manager_test extends room_testcase {
         $clock = $this->mock_clock_with_frozen();
         $this->create_room();
         $id = (int) $this->manager->start('abcd')->id;
-        $DB->set_field('livepoll_sessions', 'status', 'frozen', ['id' => $id]);
+        $DB->set_field('classpoll_sessions', 'status', 'frozen', ['id' => $id]);
         $this->assertSame('open', (new live_state())->get($this->room->id())['status']);
         $clock->bump(31);
         $this->assertSame('frozen', (new live_state())->get($this->room->id())['status']);
@@ -176,8 +176,8 @@ final class session_manager_test extends room_testcase {
         $this->assertSame('C', ballot::current_answer($session, (int) $this->students[0]->id));
         $this->manager->act($id, 'finish');
 
-        $this->assertNull($DB->get_field('livepoll_sessions', 'salt', ['id' => $id]));
-        $rows = $DB->get_records('livepoll_responses', ['sessionid' => $id]);
+        $this->assertNull($DB->get_field('classpoll_sessions', 'salt', ['id' => $id]));
+        $rows = $DB->get_records('classpoll_responses', ['sessionid' => $id]);
         $this->assertCount(2, $rows);
         foreach ($rows as $row) {
             $this->assertEquals(0, $row->userid);
@@ -194,7 +194,7 @@ final class session_manager_test extends room_testcase {
         $this->create_room();
         $old = (int) $this->manager->start('abcd')->id;
         $this->manager->start('abcd');
-        $this->expectExceptionMessage(get_string('error:sessionover', 'mod_livepoll'));
+        $this->expectExceptionMessage(get_string('error:sessionover', 'mod_classpoll'));
         $this->manager->act($old, 'finish');
     }
 
@@ -214,7 +214,7 @@ final class session_manager_test extends room_testcase {
             $this->assertEquals($this->room->context, $event->get_context());
             $this->assertNotEmpty($event->get_name());
             $this->assertStringContainsString((string) $id, $event->get_description());
-            $this->assertStringContainsString('/mod/livepoll/view.php', $event->get_url()->out());
+            $this->assertStringContainsString('/mod/classpoll/view.php', $event->get_url()->out());
         }
     }
 }

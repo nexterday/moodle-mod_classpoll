@@ -15,7 +15,7 @@
     along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 }}
 {{!
-    @template mod_livepoll/console
+    @template mod_classpoll/console
 
     Projector console of a lecturer.
 
@@ -43,65 +43,65 @@
         "presets": [{"name": "abcd", "label": "A B C D"}]
     }
 }}
-<div class="lvp-console" id="lvp-console-{{uniqid}}" data-pollid="{{pollid}}" data-results="{{results}}" data-lvp-theme="dark">
-    <div class="lvp-top">
-        <div class="lvp-joinline">
-            <span>{{#str}}joinat, mod_livepoll{{/str}} <strong>{{typedurl}}</strong></span>
-            <span class="lvp-pin"><span>{{#str}}pin, mod_livepoll{{/str}}</span> <strong>{{code}}</strong></span>
+<div class="clp-console" id="clp-console-{{uniqid}}" data-pollid="{{pollid}}" data-results="{{results}}" data-clp-theme="dark">
+    <div class="clp-top">
+        <div class="clp-joinline">
+            <span>{{#str}}joinat, mod_classpoll{{/str}} <strong>{{typedurl}}</strong></span>
+            <span class="clp-pin"><span>{{#str}}pin, mod_classpoll{{/str}}</span> <strong>{{code}}</strong></span>
         </div>
-        <div class="lvp-tools">
-            <button type="button" class="lvp-btn" data-tool="qr" aria-expanded="true" aria-controls="lvp-qr-{{uniqid}}">{{#str}}qrcode, mod_livepoll{{/str}}</button>
-            <button type="button" class="lvp-btn" data-tool="theme">{{#str}}switchtheme, mod_livepoll{{/str}}</button>
-            <button type="button" class="lvp-btn" data-tool="fullscreen">{{#str}}fullscreen, mod_livepoll{{/str}}</button>
+        <div class="clp-tools">
+            <button type="button" class="clp-btn" data-tool="qr" aria-expanded="true" aria-controls="clp-qr-{{uniqid}}">{{#str}}qrcode, mod_classpoll{{/str}}</button>
+            <button type="button" class="clp-btn" data-tool="theme">{{#str}}switchtheme, mod_classpoll{{/str}}</button>
+            <button type="button" class="clp-btn" data-tool="fullscreen">{{#str}}fullscreen, mod_classpoll{{/str}}</button>
         </div>
     </div>
 
-    <div class="lvp-body">
-        <div class="lvp-main">
+    <div class="clp-body">
+        <div class="clp-main">
             <section data-region="stage" hidden>
-                <p class="lvp-tags">
-                    <span class="lvp-tag" data-region="state"></span>
-                    <span class="lvp-tag" data-region="round" hidden></span>
+                <p class="clp-tags">
+                    <span class="clp-tag" data-region="state"></span>
+                    <span class="clp-tag" data-region="round" hidden></span>
                 </p>
-                <h2 class="lvp-question" data-region="prompt"></h2>
-                <p class="lvp-count"><strong data-region="total">0</strong> {{#str}}answers, mod_livepoll{{/str}}</p>
-                <p class="lvp-hint" data-region="concealed">{{#str}}resultshidden, mod_livepoll{{/str}}</p>
-                <ul class="lvp-bars" data-region="bars" hidden></ul>
-                <div class="lvp-controls" data-region="controls">
-                    <button type="button" class="lvp-btn lvp-btn-main" data-action="reveal">{{#str}}action:reveal, mod_livepoll{{/str}}</button>
-                    <button type="button" class="lvp-btn" data-action="hide">{{#str}}action:hide, mod_livepoll{{/str}}</button>
-                    <button type="button" class="lvp-btn" data-action="freeze">{{#str}}action:freeze, mod_livepoll{{/str}}</button>
-                    <button type="button" class="lvp-btn" data-action="resume">{{#str}}action:resume, mod_livepoll{{/str}}</button>
-                    <button type="button" class="lvp-btn" data-action="repoll">{{#str}}action:repoll, mod_livepoll{{/str}}</button>
-                    <button type="button" class="lvp-btn" data-action="finish">{{#str}}action:finish, mod_livepoll{{/str}}</button>
+                <h2 class="clp-question" data-region="prompt"></h2>
+                <p class="clp-count"><strong data-region="total">0</strong> {{#str}}answers, mod_classpoll{{/str}}</p>
+                <p class="clp-hint" data-region="concealed">{{#str}}resultshidden, mod_classpoll{{/str}}</p>
+                <ul class="clp-bars" data-region="bars" hidden></ul>
+                <div class="clp-controls" data-region="controls">
+                    <button type="button" class="clp-btn clp-btn-main" data-action="reveal">{{#str}}action:reveal, mod_classpoll{{/str}}</button>
+                    <button type="button" class="clp-btn" data-action="hide">{{#str}}action:hide, mod_classpoll{{/str}}</button>
+                    <button type="button" class="clp-btn" data-action="freeze">{{#str}}action:freeze, mod_classpoll{{/str}}</button>
+                    <button type="button" class="clp-btn" data-action="resume">{{#str}}action:resume, mod_classpoll{{/str}}</button>
+                    <button type="button" class="clp-btn" data-action="repoll">{{#str}}action:repoll, mod_classpoll{{/str}}</button>
+                    <button type="button" class="clp-btn" data-action="finish">{{#str}}action:finish, mod_classpoll{{/str}}</button>
                 </div>
             </section>
 
-            <section class="lvp-launcher" data-region="launcher" hidden>
-                <h2 class="lvp-question">{{#str}}asknow, mod_livepoll{{/str}}</h2>
-                <label for="lvp-ask-{{uniqid}}">{{#str}}questiontext, mod_livepoll{{/str}}</label>
-                <input type="text" id="lvp-ask-{{uniqid}}" class="lvp-input" data-region="ask" maxlength="{{maxprompt}}" autocomplete="off">
-                <div class="lvp-controls">
+            <section class="clp-launcher" data-region="launcher" hidden>
+                <h2 class="clp-question">{{#str}}asknow, mod_classpoll{{/str}}</h2>
+                <label for="clp-ask-{{uniqid}}">{{#str}}questiontext, mod_classpoll{{/str}}</label>
+                <input type="text" id="clp-ask-{{uniqid}}" class="clp-input" data-region="ask" maxlength="{{maxprompt}}" autocomplete="off">
+                <div class="clp-controls">
                     {{#presets}}
-                        <button type="button" class="lvp-btn lvp-btn-main" data-preset="{{name}}">{{label}}</button>
+                        <button type="button" class="clp-btn clp-btn-main" data-preset="{{name}}">{{label}}</button>
                     {{/presets}}
                 </div>
                 {{#anonymous}}
-                    <p class="lvp-hint">{{#str}}anonymousnote, mod_livepoll{{/str}}</p>
+                    <p class="clp-hint">{{#str}}anonymousnote, mod_classpoll{{/str}}</p>
                 {{/anonymous}}
             </section>
         </div>
 
-        <aside class="lvp-qr" id="lvp-qr-{{uniqid}}" data-region="qr">
+        <aside class="clp-qr" id="clp-qr-{{uniqid}}" data-region="qr">
             {{{qr}}}
-            <p>{{#str}}scantojoin, mod_livepoll{{/str}}</p>
+            <p>{{#str}}scantojoin, mod_classpoll{{/str}}</p>
         </aside>
     </div>
     <p class="visually-hidden" data-region="live" role="status"></p>
-    <p class="lvp-hint" data-region="offline" role="alert" hidden>{{#str}}offline, mod_livepoll{{/str}}</p>
+    <p class="clp-hint" data-region="offline" role="alert" hidden>{{#str}}offline, mod_classpoll{{/str}}</p>
 </div>
 {{#js}}
-require(['mod_livepoll/console'], function(Console) {
-    Console.init('lvp-console-{{uniqid}}');
+require(['mod_classpoll/console'], function(Console) {
+    Console.init('clp-console-{{uniqid}}');
 });
 {{/js}}

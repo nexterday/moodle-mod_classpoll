@@ -16,14 +16,14 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\local;
+namespace mod_classpoll\local;
 
 /**
  * How many questions each student answered.
  *
  * A question counts once, no matter how many rounds it had, and only if somebody answered it.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -38,7 +38,7 @@ final class participation {
     public static function record(room $room, \stdClass $session): void {
         global $DB;
         $now = \core\di::get(\core\clock::class)->time();
-        $known = $DB->get_records_menu('livepoll_participation', ['pollid' => $room->id()], '', 'userid, id');
+        $known = $DB->get_records_menu('classpoll_participation', ['pollid' => $room->id()], '', 'userid, id');
         $new = [];
         $update = [];
         foreach (self::voters($room, $session) as $userid) {
@@ -51,11 +51,11 @@ final class participation {
         if ($update) {
             [$insql, $params] = $DB->get_in_or_equal($update);
             $DB->execute(
-                "UPDATE {livepoll_participation} SET attended = attended + 1, timemodified = ? WHERE id $insql",
+                "UPDATE {classpoll_participation} SET attended = attended + 1, timemodified = ? WHERE id $insql",
                 [$now, ...$params]
             );
         }
-        $DB->insert_records('livepoll_participation', $new);
+        $DB->insert_records('classpoll_participation', $new);
     }
 
     /**
@@ -67,8 +67,8 @@ final class participation {
      */
     public static function summary(int $pollid, int $userid): array {
         global $DB;
-        $total = $DB->count_records('livepoll_sessions', ['pollid' => $pollid, 'counted' => 1]);
-        $attended = (int) $DB->get_field('livepoll_participation', 'attended', ['pollid' => $pollid, 'userid' => $userid]);
+        $total = $DB->count_records('classpoll_sessions', ['pollid' => $pollid, 'counted' => 1]);
+        $attended = (int) $DB->get_field('classpoll_participation', 'attended', ['pollid' => $pollid, 'userid' => $userid]);
         return [
             'attended' => $attended,
             'total' => $total,
@@ -86,12 +86,12 @@ final class participation {
     private static function voters(room $room, \stdClass $session): array {
         global $DB;
         if (!$session->anonymous) {
-            $sql = 'SELECT DISTINCT userid FROM {livepoll_responses} WHERE sessionid = ? ORDER BY userid';
+            $sql = 'SELECT DISTINCT userid FROM {classpoll_responses} WHERE sessionid = ? ORDER BY userid';
             return array_map('intval', $DB->get_fieldset_sql($sql, [$session->id]));
         }
-        $keys = $DB->get_fieldset_sql('SELECT DISTINCT voterkey FROM {livepoll_responses} WHERE sessionid = ?', [$session->id]);
+        $keys = $DB->get_fieldset_sql('SELECT DISTINCT voterkey FROM {classpoll_responses} WHERE sessionid = ?', [$session->id]);
         $keys = array_flip($keys);
-        $users = get_enrolled_users($room->context, 'mod/livepoll:vote', 0, 'u.id', 'u.id');
+        $users = get_enrolled_users($room->context, 'mod/classpoll:vote', 0, 'u.id', 'u.id');
         return array_values(array_filter(
             array_map('intval', array_keys($users)),
             fn(int $userid): bool => isset($keys[voter::key($session, $userid)])

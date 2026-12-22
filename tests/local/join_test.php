@@ -16,9 +16,9 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\local;
+namespace mod_classpoll\local;
 
-use mod_livepoll\room_testcase;
+use mod_classpoll\room_testcase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 defined('MOODLE_INTERNAL') || die();
@@ -32,14 +32,14 @@ require_once(__DIR__ . '/../room_testcase.php');
 /**
  * Tests for PINs, tickets and QR codes.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \mod_livepoll\local\join_code
- * @covers     \mod_livepoll\local\room
- * @covers     \mod_livepoll\local\ticket
- * @covers     \mod_livepoll\local\qr
+ * @covers     \mod_classpoll\local\join_code
+ * @covers     \mod_classpoll\local\room
+ * @covers     \mod_classpoll\local\ticket
+ * @covers     \mod_classpoll\local\qr
  */
 final class join_test extends room_testcase {
     /**
@@ -60,9 +60,9 @@ final class join_test extends room_testcase {
      */
     public function test_typed_url(): void {
         $this->create_room();
-        $this->assertStringEndsWith('/mod/livepoll/join.php', $this->room->typed_url());
+        $this->assertStringEndsWith('/mod/classpoll/join.php', $this->room->typed_url());
         $this->assertStringStartsNotWith('http', $this->room->typed_url());
-        set_config('shorturl', 'https://moodle.example.edu/poll', 'mod_livepoll');
+        set_config('shorturl', 'https://moodle.example.edu/poll', 'mod_classpoll');
         $this->assertSame('moodle.example.edu/poll', $this->room->typed_url());
     }
 
@@ -86,7 +86,7 @@ final class join_test extends room_testcase {
      * QR codes are drawn as SVG and the label is escaped.
      */
     public function test_qr(): void {
-        $svg = qr::svg('https://moodle.example.edu/mod/livepoll/join.php?code=ABCD', 'Scan "me"');
+        $svg = qr::svg('https://moodle.example.edu/mod/classpoll/join.php?code=ABCD', 'Scan "me"');
         $this->assertNotFalse(simplexml_load_string($svg));
         $this->assertStringContainsString('Scan &quot;me&quot;', $svg);
         $this->assertGreaterThan(100, substr_count($svg, 'h1v1h-1z'));

@@ -16,12 +16,12 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\local;
+namespace mod_classpoll\local;
 
 /**
  * Takes the answers of students.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -56,11 +56,11 @@ final class ballot {
      */
     public function submit(int $sessionid, int $round, string $answer, int $userid): void {
         global $DB;
-        $session = $DB->get_record('livepoll_sessions', ['id' => $sessionid, 'pollid' => $this->room->id()], '*', MUST_EXIST);
+        $session = $DB->get_record('classpoll_sessions', ['id' => $sessionid, 'pollid' => $this->room->id()], '*', MUST_EXIST);
         if (!$this->accepts($session, $round)) {
-            throw new \moodle_exception('error:votingclosed', 'mod_livepoll');
+            throw new \moodle_exception('error:votingclosed', 'mod_classpoll');
         }
-        $choices = $DB->get_field('livepoll_questions', 'choices', ['id' => $session->questionid], MUST_EXIST);
+        $choices = $DB->get_field('classpoll_questions', 'choices', ['id' => $session->questionid], MUST_EXIST);
         if (!in_array($answer, array_column(json_decode($choices, true), 'key'), true)) {
             throw new \invalid_parameter_exception('Unknown choice');
         }
@@ -70,13 +70,13 @@ final class ballot {
     /**
      * The answer a student gave in the current round of a running session.
      *
-     * @param \stdClass $session Record of livepoll_sessions.
+     * @param \stdClass $session Record of classpoll_sessions.
      * @param int $userid Student.
      * @return string Key of the choice, empty if there is no answer.
      */
     public static function current_answer(\stdClass $session, int $userid): string {
         global $DB;
-        return (string) $DB->get_field('livepoll_responses', 'answer', [
+        return (string) $DB->get_field('classpoll_responses', 'answer', [
             'sessionid' => $session->id,
             'round' => $session->round,
             'voterkey' => voter::key($session, $userid),
@@ -112,19 +112,19 @@ final class ballot {
         global $DB;
         $key = ['sessionid' => $session->id, 'round' => $session->round, 'voterkey' => voter::key($session, $userid)];
         $values = ['answer' => $answer, 'timemodified' => $session->anonymous ? 0 : $this->clock->time()];
-        $id = $DB->get_field('livepoll_responses', 'id', $key);
+        $id = $DB->get_field('classpoll_responses', 'id', $key);
         if (!$id) {
             try {
-                $DB->insert_record('livepoll_responses', $key + $values + ['userid' => $session->anonymous ? 0 : $userid]);
+                $DB->insert_record('classpoll_responses', $key + $values + ['userid' => $session->anonymous ? 0 : $userid]);
                 return;
             } catch (\dml_write_exception $e) {
                 // A second tap may have been saved in the meantime. The unique index keeps one answer per person.
-                $id = $DB->get_field('livepoll_responses', 'id', $key);
+                $id = $DB->get_field('classpoll_responses', 'id', $key);
                 if (!$id) {
                     throw $e;
                 }
             }
         }
-        $DB->update_record('livepoll_responses', ['id' => $id] + $values);
+        $DB->update_record('classpoll_responses', ['id' => $id] + $values);
     }
 }

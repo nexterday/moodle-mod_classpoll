@@ -16,21 +16,21 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\external;
+namespace mod_classpoll\external;
 
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
-use mod_livepoll\local\live_state;
-use mod_livepoll\local\room;
-use mod_livepoll\local\ticket;
+use mod_classpoll\local\live_state;
+use mod_classpoll\local\room;
+use mod_classpoll\local\ticket;
 
 /**
  * Heartbeat of the answer screen.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -68,7 +68,7 @@ final class get_state extends external_api {
         if (!ticket::is_valid($ticket, $pollid, (int) $USER->id)) {
             $room = room::from_id($pollid);
             self::validate_context($room->context);
-            require_capability('mod/livepoll:vote', $room->context);
+            require_capability('mod/classpoll:vote', $room->context);
             $renewed = ticket::issue($pollid, (int) $USER->id);
         }
         return (new live_state())->get($pollid) + ['ticket' => $renewed];

@@ -16,7 +16,7 @@
 /**
  * Projector console of a lecturer.
  *
- * @module     mod_livepoll/console
+ * @module     mod_classpoll/console
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -32,7 +32,7 @@ import {controlSession, getResults, startSession} from './repository';
 const PAUSE = 1500;
 
 /** Where the browser remembers the theme of the projector. */
-const THEME_KEY = 'mod_livepoll/theme';
+const THEME_KEY = 'mod_classpoll/theme';
 
 class Console {
     /**
@@ -46,7 +46,7 @@ class Console {
         this.results = null;
         this.changes = 0;
         this.heartbeat = new Heartbeat(() => this.refresh(), PAUSE);
-        root.dataset.lvpTheme = this.storedTheme() ?? root.dataset.lvpTheme;
+        root.dataset.clpTheme = this.storedTheme() ?? root.dataset.clpTheme;
         root.addEventListener('click', (e) => this.click(e.target.closest('button')));
         this.region('ask').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
@@ -107,8 +107,8 @@ class Console {
             qr.hidden = !qr.hidden;
             button.setAttribute('aria-expanded', String(!qr.hidden));
         } else if (tool === 'theme') {
-            const theme = this.root.dataset.lvpTheme === 'dark' ? 'light' : 'dark';
-            this.root.dataset.lvpTheme = theme;
+            const theme = this.root.dataset.clpTheme === 'dark' ? 'light' : 'dark';
+            this.root.dataset.clpTheme = theme;
             try {
                 window.localStorage.setItem(THEME_KEY, theme);
             } catch (error) {
@@ -127,7 +127,7 @@ class Console {
      * @param {Function} request Sends the change.
      */
     async change(request) {
-        const pending = new Pending('mod_livepoll/change');
+        const pending = new Pending('mod_classpoll/change');
         const buttons = this.root.querySelectorAll('[data-action], [data-preset]');
         this.changes++;
         buttons.forEach((button) => {
@@ -222,9 +222,9 @@ class Console {
      */
     async showTexts(results, old) {
         const [prompt, state, round] = await Promise.all([
-            results.prompt || getString('lookatslide', 'mod_livepoll'),
-            getString(`status:${results.status}`, 'mod_livepoll'),
-            getString('round', 'mod_livepoll', results.round),
+            results.prompt || getString('lookatslide', 'mod_classpoll'),
+            getString(`status:${results.status}`, 'mod_classpoll'),
+            getString('round', 'mod_classpoll', results.round),
         ]);
         this.region('prompt').textContent = prompt;
         this.region('state').textContent = state;
@@ -248,14 +248,14 @@ class Console {
             list.replaceChildren(...results.bars.map((bar) => this.createRow(bar)));
         }
         const before = results.round > 1
-            ? await Promise.all(results.bars.map((bar) => getString('before', 'mod_livepoll', bar.previous)))
+            ? await Promise.all(results.bars.map((bar) => getString('before', 'mod_classpoll', bar.previous)))
             : [];
         results.bars.forEach((bar, i) => {
             const row = list.children[i];
-            row.querySelector('.lvp-fill').style.inlineSize = `${bar.percent}%`;
-            row.querySelector('.lvp-value').textContent = `${bar.percent}% (${bar.count})`;
-            const mark = row.querySelector('.lvp-before');
-            const text = row.querySelector('.lvp-beforetext');
+            row.querySelector('.clp-fill').style.inlineSize = `${bar.percent}%`;
+            row.querySelector('.clp-value').textContent = `${bar.percent}% (${bar.count})`;
+            const mark = row.querySelector('.clp-before');
+            const text = row.querySelector('.clp-beforetext');
             mark.hidden = text.hidden = results.round < 2;
             mark.style.inlineSize = `${Math.max(bar.previous, 0)}%`;
             text.textContent = before[i] ?? '';
@@ -270,7 +270,7 @@ class Console {
      */
     createRow(bar) {
         const row = document.createElement('li');
-        row.className = 'lvp-row';
+        row.className = 'clp-row';
         const add = (parent, className, text = '') => {
             const element = document.createElement('span');
             element.className = className;
@@ -278,12 +278,12 @@ class Console {
             parent.append(element);
             return element;
         };
-        add(row, 'lvp-label', bar.label);
-        const track = add(row, 'lvp-track');
-        add(track, 'lvp-fill');
-        add(track, 'lvp-before');
-        add(row, 'lvp-value');
-        add(row, 'lvp-beforetext');
+        add(row, 'clp-label', bar.label);
+        const track = add(row, 'clp-track');
+        add(track, 'clp-fill');
+        add(track, 'clp-before');
+        add(row, 'clp-value');
+        add(row, 'clp-beforetext');
         return row;
     }
 }

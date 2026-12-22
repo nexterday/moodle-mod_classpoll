@@ -16,7 +16,7 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\local;
+namespace mod_classpoll\local;
 
 /**
  * Signed proof that a user was allowed into a room a short while ago.
@@ -25,7 +25,7 @@ namespace mod_livepoll\local;
  * capability checks, which cost several queries per request, until the ticket runs out. It only opens the state of the
  * room. Voting always runs the full checks.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -72,10 +72,10 @@ final class ticket {
      * @return string
      */
     private static function sign(int $pollid, int $userid, int $expires): string {
-        $secret = get_config('mod_livepoll', 'ticketsecret');
+        $secret = get_config('mod_classpoll', 'ticketsecret');
         if (!$secret) {
             $secret = bin2hex(random_bytes(32));
-            set_config('ticketsecret', $secret, 'mod_livepoll');
+            set_config('ticketsecret', $secret, 'mod_classpoll');
         }
         return hash_hmac('sha256', "$pollid:$userid:$expires", $secret);
     }

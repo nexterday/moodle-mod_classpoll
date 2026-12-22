@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Settings form of the live lecture poll activity.
+ * Settings form of the class poll activity.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -30,12 +30,12 @@ require_once($CFG->dirroot . '/course/moodleform_mod.php');
 /**
  * Settings form of a poll room.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class mod_livepoll_mod_form extends moodleform_mod {
+class mod_classpoll_mod_form extends moodleform_mod {
     /**
      * Form fields.
      */
@@ -43,15 +43,15 @@ class mod_livepoll_mod_form extends moodleform_mod {
         $mform = $this->_form;
 
         $mform->addElement('header', 'general', get_string('general', 'form'));
-        $mform->addElement('text', 'name', get_string('roomname', 'mod_livepoll'), ['size' => 64]);
+        $mform->addElement('text', 'name', get_string('roomname', 'mod_classpoll'), ['size' => 64]);
         $mform->setType('name', PARAM_TEXT);
-        $mform->setDefault('name', get_string('roomname_default', 'mod_livepoll'));
+        $mform->setDefault('name', get_string('roomname_default', 'mod_classpoll'));
         $mform->addRule('name', null, 'required', null, 'client');
         $mform->addRule('name', get_string('maximumchars', '', 255), 'maxlength', 255, 'client');
         $this->standard_intro_elements();
 
-        $mform->addElement('advcheckbox', 'anonymous', get_string('anonymous', 'mod_livepoll'));
-        $mform->addHelpButton('anonymous', 'anonymous', 'mod_livepoll');
+        $mform->addElement('advcheckbox', 'anonymous', get_string('anonymous', 'mod_classpoll'));
+        $mform->addHelpButton('anonymous', 'anonymous', 'mod_classpoll');
 
         $this->standard_coursemodule_elements();
         $this->add_action_buttons();

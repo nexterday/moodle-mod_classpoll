@@ -16,12 +16,12 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\local;
+namespace mod_classpoll\local;
 
 /**
  * Counts answers.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -33,7 +33,7 @@ final class tally {
     /**
      * Counts of a session: live while it runs, the stored result afterwards.
      *
-     * @param \stdClass $session Record of livepoll_sessions.
+     * @param \stdClass $session Record of classpoll_sessions.
      * @return array Round => choice key => number of answers.
      */
     public static function for_session(\stdClass $session): array {
@@ -41,7 +41,7 @@ final class tally {
             return json_decode((string) $session->tallies, true) ?: [];
         }
         $now = \core\di::get(\core\clock::class)->time();
-        $cache = \cache::make('mod_livepoll', 'tallies');
+        $cache = \cache::make('mod_classpoll', 'tallies');
         $entry = $cache->get($session->id);
         if (!$entry || $entry['time'] <= $now - self::MAXAGE) {
             $entry = ['time' => $now, 'counts' => self::count((int) $session->id)];
@@ -60,7 +60,7 @@ final class tally {
         global $DB;
         $rows = $DB->get_recordset_sql(
             'SELECT round, answer, COUNT(id) AS votes
-               FROM {livepoll_responses}
+               FROM {classpoll_responses}
               WHERE sessionid = ?
            GROUP BY round, answer
            ORDER BY round, answer',

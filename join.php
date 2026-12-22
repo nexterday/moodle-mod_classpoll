@@ -19,30 +19,30 @@
  *
  * Public on purpose. It never says whether a PIN exists; respond.php checks that after login.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use mod_livepoll\local\join_code;
+use mod_classpoll\local\join_code;
 
 // phpcs:ignore moodle.Files.RequireLogin.Missing
 require(__DIR__ . '/../../config.php');
 
 $code = join_code::normalise(optional_param('code', '', PARAM_ALPHANUM));
 if ($code !== '') {
-    redirect(new moodle_url('/mod/livepoll/respond.php', ['code' => $code]));
+    redirect(new moodle_url('/mod/classpoll/respond.php', ['code' => $code]));
 }
 
-$PAGE->set_url('/mod/livepoll/join.php');
+$PAGE->set_url('/mod/classpoll/join.php');
 $PAGE->set_context(context_system::instance());
 $PAGE->set_pagelayout('embedded');
-$PAGE->set_title(get_string('joinroom', 'mod_livepoll'));
+$PAGE->set_title(get_string('joinroom', 'mod_classpoll'));
 
 echo $OUTPUT->header();
-echo $OUTPUT->render_from_template('mod_livepoll/join', [
-    'action' => (new moodle_url('/mod/livepoll/join.php'))->out(false),
+echo $OUTPUT->render_from_template('mod_classpoll/join', [
+    'action' => (new moodle_url('/mod/classpoll/join.php'))->out(false),
     'maxlength' => join_code::LENGTH,
 ]);
 echo $OUTPUT->footer();

@@ -16,22 +16,22 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\output;
+namespace mod_classpoll\output;
 
 use core\output\renderable;
 use core\output\renderer_base;
 use core\output\templatable;
-use mod_livepoll\local\ballot;
-use mod_livepoll\local\live_state;
-use mod_livepoll\local\participation;
-use mod_livepoll\local\room;
-use mod_livepoll\local\session_manager;
-use mod_livepoll\local\ticket;
+use mod_classpoll\local\ballot;
+use mod_classpoll\local\live_state;
+use mod_classpoll\local\participation;
+use mod_classpoll\local\room;
+use mod_classpoll\local\session_manager;
+use mod_classpoll\local\ticket;
 
 /**
  * The answer screen of a student.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later

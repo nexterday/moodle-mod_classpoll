@@ -16,12 +16,12 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\local;
+namespace mod_classpoll\local;
 
 /**
  * A poll room together with its course module and context.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -30,12 +30,12 @@ final class room {
     /**
      * Constructor.
      *
-     * @param \stdClass $poll Record of the livepoll table.
+     * @param \stdClass $poll Record of the classpoll table.
      * @param \cm_info $cm Course module.
      * @param \context_module $context Context of the module.
      */
     private function __construct(
-        /** @var \stdClass Record of the livepoll table. */
+        /** @var \stdClass Record of the classpoll table. */
         public readonly \stdClass $poll,
         /** @var \cm_info Course module. */
         public readonly \cm_info $cm,
@@ -52,20 +52,20 @@ final class room {
      */
     public static function from_cmid(int $cmid): self {
         global $DB;
-        [, $cm] = get_course_and_cm_from_cmid($cmid, 'livepoll');
-        $poll = $DB->get_record('livepoll', ['id' => $cm->instance], '*', MUST_EXIST);
+        [, $cm] = get_course_and_cm_from_cmid($cmid, 'classpoll');
+        $poll = $DB->get_record('classpoll', ['id' => $cm->instance], '*', MUST_EXIST);
         return new self($poll, $cm, \context_module::instance((int) $cm->id));
     }
 
     /**
      * Load a room by its own ID.
      *
-     * @param int $pollid ID in the livepoll table.
+     * @param int $pollid ID in the classpoll table.
      * @return self
      */
     public static function from_id(int $pollid): self {
         global $DB;
-        return self::from_record($DB->get_record('livepoll', ['id' => $pollid], '*', MUST_EXIST));
+        return self::from_record($DB->get_record('classpoll', ['id' => $pollid], '*', MUST_EXIST));
     }
 
     /**
@@ -76,23 +76,23 @@ final class room {
      */
     public static function from_code(string $code): ?self {
         global $DB;
-        $poll = $code === '' ? false : $DB->get_record('livepoll', ['joincode' => $code]);
+        $poll = $code === '' ? false : $DB->get_record('classpoll', ['joincode' => $code]);
         return $poll ? self::from_record($poll) : null;
     }
 
     /**
      * Load the module that belongs to a record.
      *
-     * @param \stdClass $poll Record of the livepoll table.
+     * @param \stdClass $poll Record of the classpoll table.
      * @return self
      */
     private static function from_record(\stdClass $poll): self {
-        [, $cm] = get_course_and_cm_from_instance($poll, 'livepoll');
+        [, $cm] = get_course_and_cm_from_instance($poll, 'classpoll');
         return new self($poll, $cm, \context_module::instance((int) $cm->id));
     }
 
     /**
-     * ID in the livepoll table.
+     * ID in the classpoll table.
      *
      * @return int
      */
@@ -115,7 +115,7 @@ final class room {
      * @return \moodle_url
      */
     public function join_url(): \moodle_url {
-        return new \moodle_url('/mod/livepoll/join.php', ['code' => $this->poll->joincode]);
+        return new \moodle_url('/mod/classpoll/join.php', ['code' => $this->poll->joincode]);
     }
 
     /**
@@ -124,9 +124,9 @@ final class room {
      * @return string
      */
     public function typed_url(): string {
-        $url = (string) get_config('mod_livepoll', 'shorturl');
+        $url = (string) get_config('mod_classpoll', 'shorturl');
         if ($url === '') {
-            $url = (new \moodle_url('/mod/livepoll/join.php'))->out(false);
+            $url = (new \moodle_url('/mod/classpoll/join.php'))->out(false);
         }
         return preg_replace('~^https?://~', '', $url);
     }
@@ -137,11 +137,11 @@ final class room {
     public function mark_viewed(): void {
         global $CFG;
         require_once($CFG->libdir . '/completionlib.php');
-        $event = \mod_livepoll\event\course_module_viewed::create([
+        $event = \mod_classpoll\event\course_module_viewed::create([
             'objectid' => $this->id(),
             'context' => $this->context,
         ]);
-        $event->add_record_snapshot('livepoll', $this->poll);
+        $event->add_record_snapshot('classpoll', $this->poll);
         $event->trigger();
         (new \completion_info($this->cm->get_course()))->set_module_viewed($this->cm);
     }

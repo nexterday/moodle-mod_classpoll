@@ -16,30 +16,30 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll;
+namespace mod_classpoll;
 
-use mod_livepoll\event\course_module_viewed;
+use mod_classpoll\event\course_module_viewed;
 use PHPUnit\Framework\Attributes\CoversFunction;
 
 defined('MOODLE_INTERNAL') || die();
 
 require_once(__DIR__ . '/room_testcase.php');
 
-#[CoversFunction('livepoll_add_instance')]
-#[CoversFunction('livepoll_update_instance')]
-#[CoversFunction('livepoll_delete_instance')]
-#[CoversFunction('livepoll_supports')]
+#[CoversFunction('classpoll_add_instance')]
+#[CoversFunction('classpoll_update_instance')]
+#[CoversFunction('classpoll_delete_instance')]
+#[CoversFunction('classpoll_supports')]
 /**
  * Tests for the callbacks.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     ::livepoll_add_instance
- * @covers     ::livepoll_update_instance
- * @covers     ::livepoll_delete_instance
- * @covers     ::livepoll_supports
+ * @covers     ::classpoll_add_instance
+ * @covers     ::classpoll_update_instance
+ * @covers     ::classpoll_delete_instance
+ * @covers     ::classpoll_supports
  */
 final class lib_test extends room_testcase {
     /**
@@ -50,8 +50,8 @@ final class lib_test extends room_testcase {
         $this->create_room();
         $code = $this->room->poll->joincode;
         $data = (object) ['instance' => $this->room->id(), 'name' => 'New', 'anonymous' => 1, 'joincode' => 'XXXX'];
-        $this->assertTrue(livepoll_update_instance($data));
-        $poll = $DB->get_record('livepoll', ['id' => $this->room->id()]);
+        $this->assertTrue(classpoll_update_instance($data));
+        $poll = $DB->get_record('classpoll', ['id' => $this->room->id()]);
         $this->assertSame(['New', $code, '1'], [$poll->name, $poll->joincode, (string) $poll->anonymous]);
     }
 
@@ -60,27 +60,27 @@ final class lib_test extends room_testcase {
      */
     public function test_delete(): void {
         global $DB;
-        $tables = ['livepoll', 'livepoll_questions', 'livepoll_sessions', 'livepoll_responses', 'livepoll_participation'];
+        $tables = ['classpoll', 'classpoll_questions', 'classpoll_sessions', 'classpoll_responses', 'classpoll_participation'];
         for ($i = 0; $i < 2; $i++) {
             $this->create_room();
             $id = (int) $this->manager->start('abcd')->id;
             $this->vote(0, 'A');
             $this->manager->act($id, 'finish');
         }
-        $this->assertTrue(livepoll_delete_instance($this->room->id()));
+        $this->assertTrue(classpoll_delete_instance($this->room->id()));
         foreach ($tables as $table) {
             $this->assertSame(1, $DB->count_records($table), $table);
         }
-        $this->assertFalse(livepoll_delete_instance($this->room->id()));
+        $this->assertFalse(classpoll_delete_instance($this->room->id()));
     }
 
     /**
      * Supported features.
      */
     public function test_supports(): void {
-        $this->assertTrue(livepoll_supports(FEATURE_COMPLETION_TRACKS_VIEWS));
-        $this->assertSame(MOD_PURPOSE_COMMUNICATION, livepoll_supports(FEATURE_MOD_PURPOSE));
-        $this->assertNull(livepoll_supports('unknown'));
+        $this->assertTrue(classpoll_supports(FEATURE_COMPLETION_TRACKS_VIEWS));
+        $this->assertSame(MOD_PURPOSE_COMMUNICATION, classpoll_supports(FEATURE_MOD_PURPOSE));
+        $this->assertNull(classpoll_supports('unknown'));
     }
 
     /**

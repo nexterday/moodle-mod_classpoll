@@ -16,10 +16,10 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\external;
+namespace mod_classpoll\external;
 
 use core_external\external_api;
-use mod_livepoll\room_testcase;
+use mod_classpoll\room_testcase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 defined('MOODLE_INTERNAL') || die();
@@ -34,15 +34,15 @@ require_once(__DIR__ . '/../room_testcase.php');
 /**
  * Tests for the web services.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \mod_livepoll\external\get_state
- * @covers     \mod_livepoll\external\submit_vote
- * @covers     \mod_livepoll\external\get_results
- * @covers     \mod_livepoll\external\start_session
- * @covers     \mod_livepoll\external\control_session
+ * @covers     \mod_classpoll\external\get_state
+ * @covers     \mod_classpoll\external\submit_vote
+ * @covers     \mod_classpoll\external\get_results
+ * @covers     \mod_classpoll\external\start_session
+ * @covers     \mod_classpoll\external\control_session
  */
 final class services_test extends room_testcase {
     /**

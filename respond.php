@@ -17,38 +17,38 @@
 /**
  * Answer screen without the site navigation, opened by QR code or PIN.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use mod_livepoll\local\join_code;
-use mod_livepoll\local\room;
-use mod_livepoll\output\responder;
+use mod_classpoll\local\join_code;
+use mod_classpoll\local\room;
+use mod_classpoll\output\responder;
 
 require(__DIR__ . '/../../config.php');
 
 $code = join_code::normalise(required_param('code', PARAM_ALPHANUM));
 
 // The PIN is only looked up for people who are logged in, so rooms cannot be guessed from outside.
-$PAGE->set_url('/mod/livepoll/respond.php', ['code' => $code]);
+$PAGE->set_url('/mod/classpoll/respond.php', ['code' => $code]);
 $PAGE->set_context(context_system::instance());
 require_login(null, false);
 
 $room = room::from_code($code);
 if (!$room) {
     redirect(
-        new moodle_url('/mod/livepoll/join.php'),
-        get_string('error:unknowncode', 'mod_livepoll', $code),
+        new moodle_url('/mod/classpoll/join.php'),
+        get_string('error:unknowncode', 'mod_classpoll', $code),
         null,
         \core\output\notification::NOTIFY_ERROR
     );
 }
 
 require_login($room->cm->get_course(), true, $room->cm);
-if (!has_capability('mod/livepoll:vote', $room->context)) {
-    redirect(new moodle_url('/mod/livepoll/view.php', ['id' => $room->cm->id]));
+if (!has_capability('mod/classpoll:vote', $room->context)) {
+    redirect(new moodle_url('/mod/classpoll/view.php', ['id' => $room->cm->id]));
 }
 
 $PAGE->set_pagelayout('embedded');
@@ -62,5 +62,5 @@ $room->mark_viewed();
 
 echo $OUTPUT->header();
 $responder = new responder($room, (int) $USER->id, true);
-echo $OUTPUT->render_from_template('mod_livepoll/responder', $responder->export_for_template($OUTPUT));
+echo $OUTPUT->render_from_template('mod_classpoll/responder', $responder->export_for_template($OUTPUT));
 echo $OUTPUT->footer();

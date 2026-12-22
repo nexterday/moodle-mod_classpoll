@@ -15,7 +15,7 @@
     along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 }}
 {{!
-    @template mod_livepoll/join
+    @template mod_classpoll/join
 
     Asks for the PIN of a room.
 
@@ -25,16 +25,16 @@
 
     Example context (json):
     {
-        "action": "https://moodle.example.edu/mod/livepoll/join.php",
+        "action": "https://moodle.example.edu/mod/classpoll/join.php",
         "maxlength": 4
     }
 }}
-<div class="lvp-phone">
-    <form class="lvp-card lvp-join" action="{{action}}" method="get">
-        <h1 class="lvp-title">{{#str}}joinroom, mod_livepoll{{/str}}</h1>
-        <label for="lvp-code">{{#str}}enterpin, mod_livepoll{{/str}}</label>
-        <input id="lvp-code" class="form-control lvp-pininput" name="code" type="text" maxlength="{{maxlength}}" required
+<div class="clp-phone">
+    <form class="clp-card clp-join" action="{{action}}" method="get">
+        <h1 class="clp-title">{{#str}}joinroom, mod_classpoll{{/str}}</h1>
+        <label for="clp-code">{{#str}}enterpin, mod_classpoll{{/str}}</label>
+        <input id="clp-code" class="form-control clp-pininput" name="code" type="text" maxlength="{{maxlength}}" required
             autofocus autocomplete="off" autocapitalize="characters" spellcheck="false">
-        <button type="submit" class="btn btn-primary btn-lg">{{#str}}join, mod_livepoll{{/str}}</button>
+        <button type="submit" class="btn btn-primary btn-lg">{{#str}}join, mod_classpoll{{/str}}</button>
     </form>
 </div>

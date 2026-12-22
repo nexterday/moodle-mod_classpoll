@@ -16,12 +16,12 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\local\transport;
+namespace mod_classpoll\local\transport;
 
 /**
  * Carries the state of a room from the lecturer to the students.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -31,7 +31,7 @@ interface transport {
      * Make a state available to the students of a room.
      *
      * @param int $pollid Room.
-     * @param array $state State as built by {@see \mod_livepoll\local\live_state}.
+     * @param array $state State as built by {@see \mod_classpoll\local\live_state}.
      */
     public function publish(int $pollid, array $state): void;
 

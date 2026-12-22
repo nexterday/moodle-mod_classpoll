@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Web services of the live lecture poll activity.
+ * Web services of the class poll activity.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -26,41 +26,41 @@
 defined('MOODLE_INTERNAL') || die();
 
 $functions = [
-    'mod_livepoll_get_state' => [
-        'classname' => 'mod_livepoll\external\get_state',
+    'mod_classpoll_get_state' => [
+        'classname' => 'mod_classpoll\external\get_state',
         'description' => 'Heartbeat of the student screen: what the room shows now.',
         'type' => 'read',
         'ajax' => true,
         'readonlysession' => true,
     ],
-    'mod_livepoll_submit_vote' => [
-        'classname' => 'mod_livepoll\external\submit_vote',
+    'mod_classpoll_submit_vote' => [
+        'classname' => 'mod_classpoll\external\submit_vote',
         'description' => 'Save or change the answer of the current user.',
         'type' => 'write',
-        'capabilities' => 'mod/livepoll:vote',
+        'capabilities' => 'mod/classpoll:vote',
         'ajax' => true,
         'readonlysession' => true,
     ],
-    'mod_livepoll_get_results' => [
-        'classname' => 'mod_livepoll\external\get_results',
+    'mod_classpoll_get_results' => [
+        'classname' => 'mod_classpoll\external\get_results',
         'description' => 'Live results for the projector.',
         'type' => 'read',
-        'capabilities' => 'mod/livepoll:control',
+        'capabilities' => 'mod/classpoll:control',
         'ajax' => true,
         'readonlysession' => true,
     ],
-    'mod_livepoll_start_session' => [
-        'classname' => 'mod_livepoll\external\start_session',
+    'mod_classpoll_start_session' => [
+        'classname' => 'mod_classpoll\external\start_session',
         'description' => 'Ask an instant question.',
         'type' => 'write',
-        'capabilities' => 'mod/livepoll:control',
+        'capabilities' => 'mod/classpoll:control',
         'ajax' => true,
     ],
-    'mod_livepoll_control_session' => [
-        'classname' => 'mod_livepoll\external\control_session',
+    'mod_classpoll_control_session' => [
+        'classname' => 'mod_classpoll\external\control_session',
         'description' => 'Pause, resume, show, hide, ask again or end the current question.',
         'type' => 'write',
-        'capabilities' => 'mod/livepoll:control',
+        'capabilities' => 'mod/classpoll:control',
         'ajax' => true,
     ],
 ];

@@ -16,12 +16,12 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\local\transport;
+namespace mod_classpoll\local\transport;
 
 /**
  * Keeps room states in the Moodle cache, where student heartbeats pick them up.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -48,6 +48,6 @@ final class cache_transport implements transport {
      * @return \cache
      */
     private function cache(): \cache {
-        return \cache::make('mod_livepoll', 'state');
+        return \cache::make('mod_classpoll', 'state');
     }
 }

@@ -16,16 +16,16 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll;
+namespace mod_classpoll;
 
-use mod_livepoll\local\ballot;
-use mod_livepoll\local\room;
-use mod_livepoll\local\session_manager;
+use mod_classpoll\local\ballot;
+use mod_classpoll\local\room;
+use mod_classpoll\local\session_manager;
 
 /**
  * Base of the tests that need a room with a lecturer and students.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -52,7 +52,7 @@ abstract class room_testcase extends \core_external\tests\externallib_testcase {
         $this->resetAfterTest();
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
-        $poll = $generator->create_module('livepoll', ['course' => $course->id] + $settings);
+        $poll = $generator->create_module('classpoll', ['course' => $course->id] + $settings);
         $this->teacher = $generator->create_and_enrol($course, 'editingteacher');
         $this->students = [];
         for ($i = 0; $i < 3; $i++) {

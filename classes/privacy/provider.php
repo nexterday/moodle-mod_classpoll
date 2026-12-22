@@ -16,7 +16,7 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\privacy;
+namespace mod_classpoll\privacy;
 
 use core_privacy\local\metadata\collection;
 use core_privacy\local\request\approved_contextlist;
@@ -28,11 +28,11 @@ use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 
 /**
- * Privacy API of the live lecture poll activity.
+ * Privacy API of the class poll activity.
  *
  * Answers of anonymous sessions carry no user ID, so they cannot be found, exported or deleted for one person.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -43,17 +43,17 @@ final class provider implements
     \core_privacy\local\request\plugin\provider {
     #[\Override]
     public static function get_metadata(collection $collection): collection {
-        $collection->add_database_table('livepoll_responses', [
-            'userid' => 'privacy:metadata:livepoll_responses:userid',
-            'voterkey' => 'privacy:metadata:livepoll_responses:voterkey',
-            'answer' => 'privacy:metadata:livepoll_responses:answer',
-            'timemodified' => 'privacy:metadata:livepoll_responses:timemodified',
-        ], 'privacy:metadata:livepoll_responses');
-        $collection->add_database_table('livepoll_participation', [
-            'userid' => 'privacy:metadata:livepoll_participation:userid',
-            'attended' => 'privacy:metadata:livepoll_participation:attended',
-            'timemodified' => 'privacy:metadata:livepoll_participation:timemodified',
-        ], 'privacy:metadata:livepoll_participation');
+        $collection->add_database_table('classpoll_responses', [
+            'userid' => 'privacy:metadata:classpoll_responses:userid',
+            'voterkey' => 'privacy:metadata:classpoll_responses:voterkey',
+            'answer' => 'privacy:metadata:classpoll_responses:answer',
+            'timemodified' => 'privacy:metadata:classpoll_responses:timemodified',
+        ], 'privacy:metadata:classpoll_responses');
+        $collection->add_database_table('classpoll_participation', [
+            'userid' => 'privacy:metadata:classpoll_participation:userid',
+            'attended' => 'privacy:metadata:classpoll_participation:attended',
+            'timemodified' => 'privacy:metadata:classpoll_participation:timemodified',
+        ], 'privacy:metadata:classpoll_participation');
         return $collection;
     }
 
@@ -63,15 +63,15 @@ final class provider implements
         $from = "SELECT ctx.id
                    FROM {context} ctx
                    JOIN {course_modules} cm ON cm.id = ctx.instanceid AND ctx.contextlevel = :level
-                   JOIN {modules} m ON m.id = cm.module AND m.name = 'livepoll'";
+                   JOIN {modules} m ON m.id = cm.module AND m.name = 'classpoll'";
         $params = ['level' => CONTEXT_MODULE, 'userid' => $userid];
         $list->add_from_sql(
-            "$from JOIN {livepoll_participation} p ON p.pollid = cm.instance WHERE p.userid = :userid",
+            "$from JOIN {classpoll_participation} p ON p.pollid = cm.instance WHERE p.userid = :userid",
             $params
         );
         $list->add_from_sql(
-            "$from JOIN {livepoll_sessions} s ON s.pollid = cm.instance
-                   JOIN {livepoll_responses} r ON r.sessionid = s.id
+            "$from JOIN {classpoll_sessions} s ON s.pollid = cm.instance
+                   JOIN {classpoll_responses} r ON r.sessionid = s.id
                   WHERE r.userid = :userid",
             $params
         );
@@ -84,12 +84,12 @@ final class provider implements
         if (!$pollid) {
             return;
         }
-        $userlist->add_from_sql('userid', 'SELECT userid FROM {livepoll_participation} WHERE pollid = ?', [$pollid]);
+        $userlist->add_from_sql('userid', 'SELECT userid FROM {classpoll_participation} WHERE pollid = ?', [$pollid]);
         $userlist->add_from_sql(
             'userid',
             'SELECT r.userid
-               FROM {livepoll_responses} r
-               JOIN {livepoll_sessions} s ON s.id = r.sessionid
+               FROM {classpoll_responses} r
+               JOIN {classpoll_sessions} s ON s.id = r.sessionid
               WHERE s.pollid = ? AND r.userid > 0',
             [$pollid]
         );
@@ -106,15 +106,15 @@ final class provider implements
             }
             $data = helper::get_context_data($context, $user);
             $data->attended = (int) $DB->get_field(
-                'livepoll_participation',
+                'classpoll_participation',
                 'attended',
                 ['pollid' => $pollid, 'userid' => $user->id]
             );
             $rows = $DB->get_records_sql(
                 'SELECT r.id, q.prompt, q.choices, r.round, r.answer, r.timemodified
-                   FROM {livepoll_responses} r
-                   JOIN {livepoll_sessions} s ON s.id = r.sessionid
-                   JOIN {livepoll_questions} q ON q.id = s.questionid
+                   FROM {classpoll_responses} r
+                   JOIN {classpoll_sessions} s ON s.id = r.sessionid
+                   JOIN {classpoll_questions} q ON q.id = s.questionid
                   WHERE s.pollid = ? AND r.userid = ?
                ORDER BY r.id',
                 [$pollid, $user->id]
@@ -136,13 +136,13 @@ final class provider implements
         $pollid = self::poll_of($context);
         if ($pollid) {
             $DB->delete_records_subquery(
-                'livepoll_responses',
+                'classpoll_responses',
                 'sessionid',
                 'id',
-                'SELECT id FROM {livepoll_sessions} WHERE pollid = ?',
+                'SELECT id FROM {classpoll_sessions} WHERE pollid = ?',
                 [$pollid]
             );
-            $DB->delete_records('livepoll_participation', ['pollid' => $pollid]);
+            $DB->delete_records('classpoll_participation', ['pollid' => $pollid]);
         }
     }
 
@@ -173,11 +173,11 @@ final class provider implements
         [$insql, $params] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
         $params['pollid'] = $pollid;
         $DB->delete_records_select(
-            'livepoll_responses',
-            "userid $insql AND sessionid IN (SELECT id FROM {livepoll_sessions} WHERE pollid = :pollid)",
+            'classpoll_responses',
+            "userid $insql AND sessionid IN (SELECT id FROM {classpoll_sessions} WHERE pollid = :pollid)",
             $params
         );
-        $DB->delete_records_select('livepoll_participation', "userid $insql AND pollid = :pollid", $params);
+        $DB->delete_records_select('classpoll_participation', "userid $insql AND pollid = :pollid", $params);
     }
 
     /**
@@ -190,7 +190,7 @@ final class provider implements
         if (!$context instanceof \context_module) {
             return 0;
         }
-        $cm = get_coursemodule_from_id('livepoll', $context->instanceid);
+        $cm = get_coursemodule_from_id('classpoll', $context->instanceid);
         return $cm ? (int) $cm->instance : 0;
     }
 }

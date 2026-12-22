@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Strings of the live lecture poll activity.
+ * Strings of the class poll activity.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -44,6 +44,10 @@ $string['cachedef_tallies'] = 'Live vote counts';
 $string['cannotvote'] = 'You can look at this poll room, but only students of the course can answer.';
 $string['choice:false'] = 'False';
 $string['choice:true'] = 'True';
+$string['classpoll:addinstance'] = 'Add a class poll';
+$string['classpoll:control'] = 'Ask questions and see results in a class poll';
+$string['classpoll:view'] = 'View a class poll';
+$string['classpoll:vote'] = 'Answer questions in a class poll';
 $string['enterpin'] = 'Enter the PIN shown on the projector';
 $string['error:busy'] = 'Somebody else is changing this question right now. Try again in a moment.';
 $string['error:sessionover'] = 'This question has already ended. Reload the page to see the current state.';
@@ -54,44 +58,40 @@ $string['event:sessionstarted'] = 'Poll question asked';
 $string['fullscreen'] = 'Full screen';
 $string['join'] = 'Join';
 $string['joinat'] = 'Join at';
-$string['joinroom'] = 'Join a live poll';
-$string['livepoll:addinstance'] = 'Add a live lecture poll';
-$string['livepoll:control'] = 'Ask questions and see results in a live lecture poll';
-$string['livepoll:view'] = 'View a live lecture poll';
-$string['livepoll:vote'] = 'Answer questions in a live lecture poll';
+$string['joinroom'] = 'Join a class poll';
 $string['lookatslide'] = 'The question is on the projector';
-$string['modulename'] = 'Live lecture poll';
+$string['modulename'] = 'Class poll';
 $string['modulename_help'] = 'Ask your class a question and watch the answers come in. Students join with a QR code or a short PIN and answer on their phones. One room serves the whole course.';
-$string['modulenameplural'] = 'Live lecture polls';
-$string['norooms'] = 'This course has no live lecture polls yet.';
+$string['modulenameplural'] = 'Class polls';
+$string['norooms'] = 'This course has no class polls yet.';
 $string['notsaved'] = 'Your answer was not saved. {$a}';
 $string['offline'] = 'Connection lost. Trying again.';
 $string['participation'] = 'You answered {$a->attended} of {$a->total} questions so far ({$a->percent}%).';
 $string['paused'] = 'Voting is paused. Look at the projector.';
 $string['pausedwith'] = 'Voting is paused. Your answer: {$a}';
 $string['pin'] = 'PIN';
-$string['pluginadministration'] = 'Live lecture poll administration';
-$string['pluginname'] = 'Live lecture poll';
+$string['pluginadministration'] = 'Class poll administration';
+$string['pluginname'] = 'Class poll';
 $string['preset:abcd'] = 'A B C D';
 $string['preset:abcde'] = 'A B C D E';
 $string['preset:scale5'] = 'Scale 1 to 5';
 $string['preset:truefalse'] = 'True or false';
 $string['preset:yesno'] = 'Yes or no';
-$string['privacy:metadata:livepoll_participation'] = 'How many questions a student answered in a poll room.';
-$string['privacy:metadata:livepoll_participation:attended'] = 'The number of questions the student answered.';
-$string['privacy:metadata:livepoll_participation:timemodified'] = 'When the number last changed.';
-$string['privacy:metadata:livepoll_participation:userid'] = 'The student.';
-$string['privacy:metadata:livepoll_responses'] = 'Answers given in class.';
-$string['privacy:metadata:livepoll_responses:answer'] = 'The answer.';
-$string['privacy:metadata:livepoll_responses:timemodified'] = 'When the answer was last changed. Not stored for anonymous questions.';
-$string['privacy:metadata:livepoll_responses:userid'] = 'The student who answered. Not stored for anonymous questions.';
-$string['privacy:metadata:livepoll_responses:voterkey'] = 'Keeps one answer per student. For anonymous questions this is a hash whose key is erased when the question ends.';
+$string['privacy:metadata:classpoll_participation'] = 'How many questions a student answered in a poll room.';
+$string['privacy:metadata:classpoll_participation:attended'] = 'The number of questions the student answered.';
+$string['privacy:metadata:classpoll_participation:timemodified'] = 'When the number last changed.';
+$string['privacy:metadata:classpoll_participation:userid'] = 'The student.';
+$string['privacy:metadata:classpoll_responses'] = 'Answers given in class.';
+$string['privacy:metadata:classpoll_responses:answer'] = 'The answer.';
+$string['privacy:metadata:classpoll_responses:timemodified'] = 'When the answer was last changed. Not stored for anonymous questions.';
+$string['privacy:metadata:classpoll_responses:userid'] = 'The student who answered. Not stored for anonymous questions.';
+$string['privacy:metadata:classpoll_responses:voterkey'] = 'Keeps one answer per student. For anonymous questions this is a hash whose key is erased when the question ends.';
 $string['qrcode'] = 'QR code';
 $string['qrlabel'] = 'QR code that opens this poll room';
 $string['questiontext'] = 'Question (leave empty if it is on your slide)';
 $string['resultshidden'] = 'Results stay hidden until you show them.';
 $string['roomname'] = 'Room name';
-$string['roomname_default'] = 'Live lecture poll';
+$string['roomname_default'] = 'Class poll';
 $string['round'] = 'Round {$a}';
 $string['saved'] = 'Answer saved: {$a}';
 $string['scantojoin'] = 'Scan to join';

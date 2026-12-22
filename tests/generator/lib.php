@@ -15,14 +15,14 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Test data generator of the live lecture poll activity.
+ * Test data generator of the class poll activity.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class mod_livepoll_generator extends testing_module_generator {
+class mod_classpoll_generator extends testing_module_generator {
     #[\Override]
     public function create_instance($record = null, ?array $options = null) {
         global $DB;
@@ -32,7 +32,7 @@ class mod_livepoll_generator extends testing_module_generator {
         $instance = parent::create_instance($record, $options);
         // New rooms get a random PIN. Tests that type it need a known one.
         if ($joincode !== '') {
-            $DB->set_field('livepoll', 'joincode', $joincode, ['id' => $instance->id]);
+            $DB->set_field('classpoll', 'joincode', $joincode, ['id' => $instance->id]);
             $instance->joincode = $joincode;
         }
         return $instance;

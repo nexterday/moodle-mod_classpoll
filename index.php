@@ -17,7 +17,7 @@
 /**
  * Lists the poll rooms of a course.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -30,18 +30,18 @@ $course = get_course($id);
 require_course_login($course);
 
 $context = context_course::instance($course->id);
-$PAGE->set_url('/mod/livepoll/index.php', ['id' => $id]);
+$PAGE->set_url('/mod/classpoll/index.php', ['id' => $id]);
 $PAGE->set_pagelayout('incourse');
-$PAGE->set_title(get_string('modulenameplural', 'mod_livepoll'));
+$PAGE->set_title(get_string('modulenameplural', 'mod_classpoll'));
 $PAGE->set_heading(format_string($course->fullname, true, ['context' => $context]));
 
-\mod_livepoll\event\course_module_instance_list_viewed::create(['context' => $context])->trigger();
+\mod_classpoll\event\course_module_instance_list_viewed::create(['context' => $context])->trigger();
 
 $table = new html_table();
 $table->head = [get_string('sectionname', 'format_' . $course->format), get_string('name')];
-foreach (get_all_instances_in_course('livepoll', $course) as $room) {
+foreach (get_all_instances_in_course('classpoll', $course) as $room) {
     $link = html_writer::link(
-        new moodle_url('/mod/livepoll/view.php', ['id' => $room->coursemodule]),
+        new moodle_url('/mod/classpoll/view.php', ['id' => $room->coursemodule]),
         format_string($room->name),
         $room->visible ? [] : ['class' => 'dimmed']
     );
@@ -49,6 +49,6 @@ foreach (get_all_instances_in_course('livepoll', $course) as $room) {
 }
 
 echo $OUTPUT->header();
-echo $OUTPUT->heading(get_string('modulenameplural', 'mod_livepoll'));
-echo $table->data ? html_writer::table($table) : $OUTPUT->notification(get_string('norooms', 'mod_livepoll'), 'info');
+echo $OUTPUT->heading(get_string('modulenameplural', 'mod_classpoll'));
+echo $table->data ? html_writer::table($table) : $OUTPUT->notification(get_string('norooms', 'mod_classpoll'), 'info');
 echo $OUTPUT->footer();

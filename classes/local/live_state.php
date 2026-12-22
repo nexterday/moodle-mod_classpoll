@@ -16,10 +16,10 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\local;
+namespace mod_classpoll\local;
 
-use mod_livepoll\local\transport\cache_transport;
-use mod_livepoll\local\transport\transport;
+use mod_classpoll\local\transport\cache_transport;
+use mod_classpoll\local\transport\transport;
 
 /**
  * What the students of a room see right now.
@@ -27,7 +27,7 @@ use mod_livepoll\local\transport\transport;
  * The database is the source of truth. The published copy is rebuilt when it is missing or older than
  * {@see self::MAXAGE}, so a cache purge in the middle of a lecture costs one rebuild and nothing else.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -100,7 +100,7 @@ final class live_state {
                 'status' => 'waiting', 'sessionid' => 0, 'round' => 0, 'anonymous' => false, 'prompt' => '', 'choices' => [],
             ];
         }
-        $question = $DB->get_record('livepoll_questions', ['id' => $session->questionid], '*', MUST_EXIST);
+        $question = $DB->get_record('classpoll_questions', ['id' => $session->questionid], '*', MUST_EXIST);
         return [
             'status' => $session->status,
             'sessionid' => (int) $session->id,

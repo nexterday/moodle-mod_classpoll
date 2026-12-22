@@ -16,9 +16,9 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\local;
+namespace mod_classpoll\local;
 
-use mod_livepoll\room_testcase;
+use mod_classpoll\room_testcase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 defined('MOODLE_INTERNAL') || die();
@@ -30,12 +30,12 @@ require_once(__DIR__ . '/../room_testcase.php');
 /**
  * Tests for taking answers.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \mod_livepoll\local\ballot
- * @covers     \mod_livepoll\local\voter
+ * @covers     \mod_classpoll\local\ballot
+ * @covers     \mod_classpoll\local\voter
  */
 final class ballot_test extends room_testcase {
     /**
@@ -49,7 +49,7 @@ final class ballot_test extends room_testcase {
         $this->vote(0, 'D');
         $this->assertSame('D', ballot::current_answer($session, (int) $this->students[0]->id));
         $this->assertSame('', ballot::current_answer($session, (int) $this->students[1]->id));
-        $this->assertSame(1, $DB->count_records('livepoll_responses'));
+        $this->assertSame(1, $DB->count_records('classpoll_responses'));
     }
 
     /**
@@ -63,7 +63,7 @@ final class ballot_test extends room_testcase {
         $clock->bump(ballot::GRACE);
         $this->vote(0, 'A');
         $clock->bump(1);
-        $this->expectExceptionMessage(get_string('error:votingclosed', 'mod_livepoll'));
+        $this->expectExceptionMessage(get_string('error:votingclosed', 'mod_classpoll'));
         $this->vote(1, 'A');
     }
 
@@ -74,7 +74,7 @@ final class ballot_test extends room_testcase {
         $this->create_room();
         $id = (int) $this->manager->start('abcd')->id;
         $this->manager->act($id, 'repoll');
-        $this->expectExceptionMessage(get_string('error:votingclosed', 'mod_livepoll'));
+        $this->expectExceptionMessage(get_string('error:votingclosed', 'mod_classpoll'));
         (new ballot($this->room))->submit($id, 1, 'A', (int) $this->students[0]->id);
     }
 
@@ -85,7 +85,7 @@ final class ballot_test extends room_testcase {
         $this->create_room();
         $id = (int) $this->manager->start('abcd')->id;
         $this->manager->act($id, 'finish');
-        $this->expectExceptionMessage(get_string('error:votingclosed', 'mod_livepoll'));
+        $this->expectExceptionMessage(get_string('error:votingclosed', 'mod_classpoll'));
         (new ballot($this->room))->submit($id, 1, 'A', (int) $this->students[0]->id);
     }
 

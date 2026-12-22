@@ -1,4 +1,4 @@
-# Live lecture poll
+# Class poll
 
 A Moodle activity for asking your class a question and watching the answers come in. Students scan a QR code or type a
 short PIN and answer on their phones. Everything runs on your own Moodle server.
@@ -26,38 +26,35 @@ This is a hobby project, built and maintained in spare time. Support and fixes c
 
 ## Installation
 
-1. Copy the plugin to `mod/livepoll` (`public/mod/livepoll` in Moodle 5.1 and later).
+1. Copy the plugin to `mod/classpoll` (`public/mod/classpoll` in Moodle 5.1 and later).
 2. Open **Site administration > Notifications** and follow the steps.
-
-This plugin cannot be installed next to the *Live poll* plugin from the Moodle plugins directory. Both use the name
-`mod_livepoll`.
 
 ## Short join address
 
 Students who type instead of scanning need an address. The projector shows the full address of the join page by default.
-For something shorter, let your web server redirect `/poll` to `/mod/livepoll/join.php`, then enter the short address under
-**Site administration > Plugins > Activity modules > Live lecture poll**.
+For something shorter, let your web server redirect `/poll` to `/mod/classpoll/join.php`, then enter the short address under
+**Site administration > Plugins > Activity modules > Class poll**.
 
 Apache:
 
 ```
-Redirect /poll /mod/livepoll/join.php
+Redirect /poll /mod/classpoll/join.php
 ```
 
 Nginx:
 
 ```
-location = /poll { return 302 /mod/livepoll/join.php; }
+location = /poll { return 302 /mod/classpoll/join.php; }
 ```
 
 ## Capabilities
 
 | Capability | Default roles | Allows |
 | --- | --- | --- |
-| `mod/livepoll:addinstance` | Teacher, manager | Add a poll room to a course |
-| `mod/livepoll:view` | Everybody in the course | Open the room |
-| `mod/livepoll:vote` | Student | Answer questions |
-| `mod/livepoll:control` | Non-editing teacher, teacher, manager | Ask questions and see results |
+| `mod/classpoll:addinstance` | Teacher, manager | Add a poll room to a course |
+| `mod/classpoll:view` | Everybody in the course | Open the room |
+| `mod/classpoll:vote` | Student | Answer questions |
+| `mod/classpoll:control` | Non-editing teacher, teacher, manager | Ask questions and see results |
 
 To try the student side as a teacher, switch your role to student.
 

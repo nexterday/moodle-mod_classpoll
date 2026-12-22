@@ -6,12 +6,12 @@
 | --- | --- |
 | 0.1.x | Yes |
 
-Live lecture poll runs on Moodle 4.5 LTS and later.
+Class poll runs on Moodle 4.5 LTS and later.
 
 ## Reporting a problem
 
 Please don't open a public issue for security problems. Report them privately through
-[GitHub security advisories](https://github.com/Nexterday/moodle-mod_livepoll/security/advisories/new)
+[GitHub security advisories](https://github.com/Nexterday/moodle-mod_classpoll/security/advisories/new)
 (the **Security** tab, then **Report a vulnerability**).
 
 Include what you found, the Moodle and plugin versions, and the steps to reproduce it.

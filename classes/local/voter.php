@@ -16,7 +16,7 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\local;
+namespace mod_classpoll\local;
 
 /**
  * Identifies voters within a session.
@@ -25,7 +25,7 @@ namespace mod_livepoll\local;
  * needed while the session runs, so people can change their answer and get credit for taking part. It is erased when the
  * session closes, and from then on nobody can tell who gave an answer.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -34,7 +34,7 @@ final class voter {
     /**
      * Key of a user in a session that has not been closed.
      *
-     * @param \stdClass $session Record of livepoll_sessions.
+     * @param \stdClass $session Record of classpoll_sessions.
      * @param int $userid User.
      * @return string
      */

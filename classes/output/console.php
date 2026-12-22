@@ -16,21 +16,21 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\output;
+namespace mod_classpoll\output;
 
 use core\output\renderable;
 use core\output\renderer_base;
 use core\output\templatable;
-use mod_livepoll\local\presets;
-use mod_livepoll\local\qr;
-use mod_livepoll\local\results;
-use mod_livepoll\local\room;
-use mod_livepoll\local\session_manager;
+use mod_classpoll\local\presets;
+use mod_classpoll\local\qr;
+use mod_classpoll\local\results;
+use mod_classpoll\local\room;
+use mod_classpoll\local\session_manager;
 
 /**
  * The projector console of a lecturer.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -54,12 +54,12 @@ final class console implements renderable, templatable {
             'name' => $this->room->name(),
             'code' => $this->room->poll->joincode,
             'typedurl' => $this->room->typed_url(),
-            'qr' => qr::svg($this->room->join_url()->out(false), get_string('qrlabel', 'mod_livepoll')),
+            'qr' => qr::svg($this->room->join_url()->out(false), get_string('qrlabel', 'mod_classpoll')),
             'anonymous' => (bool) $this->room->poll->anonymous,
             'maxprompt' => session_manager::MAXPROMPT,
             'results' => json_encode(results::current($this->room->id())),
             'presets' => array_map(
-                fn(string $name): array => ['name' => $name, 'label' => get_string('preset:' . $name, 'mod_livepoll')],
+                fn(string $name): array => ['name' => $name, 'label' => get_string('preset:' . $name, 'mod_classpoll')],
                 presets::NAMES
             ),
         ];

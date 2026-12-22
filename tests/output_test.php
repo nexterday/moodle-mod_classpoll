@@ -16,10 +16,10 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll;
+namespace mod_classpoll;
 
-use mod_livepoll\output\console;
-use mod_livepoll\output\responder;
+use mod_classpoll\output\console;
+use mod_classpoll\output\responder;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 defined('MOODLE_INTERNAL') || die();
@@ -31,12 +31,12 @@ require_once(__DIR__ . '/room_testcase.php');
 /**
  * Tests for the two screens.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \mod_livepoll\output\console
- * @covers     \mod_livepoll\output\responder
+ * @covers     \mod_classpoll\output\console
+ * @covers     \mod_classpoll\output\responder
  */
 final class output_test extends room_testcase {
     /**
@@ -49,7 +49,7 @@ final class output_test extends room_testcase {
         $PAGE->set_url('/');
         $output = $PAGE->get_renderer('core');
         $context = (new console($this->room))->export_for_template($output);
-        $html = $output->render_from_template('mod_livepoll/console', $context);
+        $html = $output->render_from_template('mod_classpoll/console', $context);
         $this->assertStringContainsString($this->room->poll->joincode, $html);
         $this->assertSame(5, substr_count($html, 'data-preset='));
         $this->assertStringNotContainsString('<b>Which?</b>', $html);
@@ -67,7 +67,7 @@ final class output_test extends room_testcase {
         $userid = (int) $this->students[0]->id;
         $output = $PAGE->get_renderer('core');
         $context = (new responder($this->room, $userid, true))->export_for_template($output);
-        $html = $output->render_from_template('mod_livepoll/responder', $context);
+        $html = $output->render_from_template('mod_classpoll/responder', $context);
         $this->assertStringContainsString('data-answer="B"', $html);
         $this->assertStringContainsString('Physics &amp; more', $html);
         $this->assertStringNotContainsString('&amp;amp;', $html);

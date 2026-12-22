@@ -16,15 +16,15 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\privacy;
+namespace mod_classpoll\privacy;
 
 use core_privacy\local\metadata\collection;
 use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
-use mod_livepoll\local\participation;
-use mod_livepoll\room_testcase;
+use mod_classpoll\local\participation;
+use mod_classpoll\room_testcase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 defined('MOODLE_INTERNAL') || die();
@@ -35,11 +35,11 @@ require_once(__DIR__ . '/../room_testcase.php');
 /**
  * Tests for the privacy provider.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \mod_livepoll\privacy\provider
+ * @covers     \mod_classpoll\privacy\provider
  */
 final class provider_test extends room_testcase {
     /**
@@ -56,11 +56,11 @@ final class provider_test extends room_testcase {
      * Every described field has a text.
      */
     public function test_metadata(): void {
-        $items = provider::get_metadata(new collection('mod_livepoll'))->get_collection();
+        $items = provider::get_metadata(new collection('mod_classpoll'))->get_collection();
         $this->assertCount(2, $items);
         foreach ($items as $item) {
             foreach ([$item->get_summary(), ...array_values($item->get_privacy_fields())] as $string) {
-                $this->assertTrue(get_string_manager()->string_exists($string, 'mod_livepoll'), $string);
+                $this->assertTrue(get_string_manager()->string_exists($string, 'mod_classpoll'), $string);
             }
         }
     }
@@ -75,7 +75,7 @@ final class provider_test extends room_testcase {
         $this->assertEquals([$this->room->context->id], $contexts);
         $this->assertEmpty(provider::get_contexts_for_userid((int) $this->students[2]->id)->get_contextids());
 
-        $list = new userlist($this->room->context, 'mod_livepoll');
+        $list = new userlist($this->room->context, 'mod_classpoll');
         provider::get_users_in_context($list);
         $this->assertEqualsCanonicalizing([$this->students[0]->id, $this->students[1]->id], $list->get_userids());
     }
@@ -86,12 +86,12 @@ final class provider_test extends room_testcase {
     public function test_export(): void {
         $this->create_room();
         $this->run_question();
-        $list = new approved_contextlist($this->students[1], 'mod_livepoll', [$this->room->context->id]);
+        $list = new approved_contextlist($this->students[1], 'mod_classpoll', [$this->room->context->id]);
         provider::export_user_data($list);
         $data = writer::with_context($this->room->context)->get_data([]);
         $this->assertSame(1, $data->attended);
         $this->assertSame('Is water wet?', $data->answers[0]['question']);
-        $this->assertSame(get_string('choice:false', 'mod_livepoll'), $data->answers[0]['answer']);
+        $this->assertSame(get_string('choice:false', 'mod_classpoll'), $data->answers[0]['answer']);
     }
 
     /**
@@ -101,15 +101,15 @@ final class provider_test extends room_testcase {
         global $DB;
         $this->create_room();
         $this->run_question();
-        $list = new approved_contextlist($this->students[0], 'mod_livepoll', [$this->room->context->id]);
+        $list = new approved_contextlist($this->students[0], 'mod_classpoll', [$this->room->context->id]);
         provider::delete_data_for_user($list);
-        $this->assertFalse($DB->record_exists('livepoll_responses', ['userid' => $this->students[0]->id]));
+        $this->assertFalse($DB->record_exists('classpoll_responses', ['userid' => $this->students[0]->id]));
         $this->assertSame(0, participation::summary($this->room->id(), (int) $this->students[0]->id)['attended']);
         $this->assertSame(1, participation::summary($this->room->id(), (int) $this->students[1]->id)['attended']);
 
-        $list = new approved_userlist($this->room->context, 'mod_livepoll', [(int) $this->students[1]->id]);
+        $list = new approved_userlist($this->room->context, 'mod_classpoll', [(int) $this->students[1]->id]);
         provider::delete_data_for_users($list);
-        $this->assertSame(0, $DB->count_records('livepoll_responses'));
+        $this->assertSame(0, $DB->count_records('classpoll_responses'));
     }
 
     /**
@@ -120,8 +120,8 @@ final class provider_test extends room_testcase {
         $this->create_room();
         $this->run_question();
         provider::delete_data_for_all_users_in_context($this->room->context);
-        $this->assertSame(0, $DB->count_records('livepoll_responses'));
-        $this->assertSame(0, $DB->count_records('livepoll_participation'));
-        $this->assertSame(1, $DB->count_records('livepoll_sessions'));
+        $this->assertSame(0, $DB->count_records('classpoll_responses'));
+        $this->assertSame(0, $DB->count_records('classpoll_participation'));
+        $this->assertSame(1, $DB->count_records('classpoll_sessions'));
     }
 }

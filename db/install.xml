@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="mod/livepoll/db" VERSION="20261222" COMMENT="XMLDB file for the live lecture poll activity"
+<XMLDB PATH="mod/classpoll/db" VERSION="20261222" COMMENT="XMLDB file for the class poll activity"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
 >
   <TABLES>
-    <TABLE NAME="livepoll" COMMENT="Poll rooms, one per activity">
+    <TABLE NAME="classpoll" COMMENT="Poll rooms, one per activity">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="course" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Course the activity belongs to"/>
@@ -24,7 +24,7 @@
         <INDEX NAME="joincode" UNIQUE="true" FIELDS="joincode"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="livepoll_questions" COMMENT="Questions asked in a room">
+    <TABLE NAME="classpoll_questions" COMMENT="Questions asked in a room">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="pollid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Room"/>
@@ -35,10 +35,10 @@
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="pollid" TYPE="foreign" FIELDS="pollid" REFTABLE="livepoll" REFFIELDS="id"/>
+        <KEY NAME="pollid" TYPE="foreign" FIELDS="pollid" REFTABLE="classpoll" REFFIELDS="id"/>
       </KEYS>
     </TABLE>
-    <TABLE NAME="livepoll_sessions" COMMENT="One run of a question in class, with all its rounds">
+    <TABLE NAME="classpoll_sessions" COMMENT="One run of a question in class, with all its rounds">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="pollid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Room"/>
@@ -56,11 +56,11 @@
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="pollid" TYPE="foreign" FIELDS="pollid" REFTABLE="livepoll" REFFIELDS="id"/>
-        <KEY NAME="questionid" TYPE="foreign" FIELDS="questionid" REFTABLE="livepoll_questions" REFFIELDS="id"/>
+        <KEY NAME="pollid" TYPE="foreign" FIELDS="pollid" REFTABLE="classpoll" REFFIELDS="id"/>
+        <KEY NAME="questionid" TYPE="foreign" FIELDS="questionid" REFTABLE="classpoll_questions" REFFIELDS="id"/>
       </KEYS>
     </TABLE>
-    <TABLE NAME="livepoll_responses" COMMENT="Raw answers, removed by the clean-up policy">
+    <TABLE NAME="classpoll_responses" COMMENT="Raw answers, removed by the clean-up policy">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="sessionid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Session"/>
@@ -72,14 +72,14 @@
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="sessionid" TYPE="foreign" FIELDS="sessionid" REFTABLE="livepoll_sessions" REFFIELDS="id"/>
+        <KEY NAME="sessionid" TYPE="foreign" FIELDS="sessionid" REFTABLE="classpoll_sessions" REFFIELDS="id"/>
         <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
       </KEYS>
       <INDEXES>
         <INDEX NAME="voter" UNIQUE="true" FIELDS="sessionid, round, voterkey"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="livepoll_participation" COMMENT="How many questions each student answered, kept after answers are purged">
+    <TABLE NAME="classpoll_participation" COMMENT="How many questions each student answered, kept after answers are purged">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="pollid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Room"/>
@@ -89,7 +89,7 @@
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="pollid" TYPE="foreign" FIELDS="pollid" REFTABLE="livepoll" REFFIELDS="id"/>
+        <KEY NAME="pollid" TYPE="foreign" FIELDS="pollid" REFTABLE="classpoll" REFFIELDS="id"/>
         <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
       </KEYS>
       <INDEXES>

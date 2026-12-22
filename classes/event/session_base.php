@@ -16,16 +16,16 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\event;
+namespace mod_classpoll\event;
 
-use mod_livepoll\local\room;
+use mod_classpoll\local\room;
 
 /**
  * Base of the events about a question asked in class.
  *
  * Votes are not logged: an entry per vote would fill the log and undo anonymous sessions.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -35,7 +35,7 @@ abstract class session_base extends \core\event\base {
     protected function init() {
         $this->data['crud'] = 'u';
         $this->data['edulevel'] = self::LEVEL_TEACHING;
-        $this->data['objecttable'] = 'livepoll_sessions';
+        $this->data['objecttable'] = 'classpoll_sessions';
     }
 
     /**
@@ -51,11 +51,11 @@ abstract class session_base extends \core\event\base {
 
     #[\Override]
     public function get_url() {
-        return new \moodle_url('/mod/livepoll/view.php', ['id' => $this->contextinstanceid]);
+        return new \moodle_url('/mod/classpoll/view.php', ['id' => $this->contextinstanceid]);
     }
 
     #[\Override]
     public static function get_objectid_mapping() {
-        return ['db' => 'livepoll_sessions', 'restore' => \core\event\base::NOT_MAPPED];
+        return ['db' => 'classpoll_sessions', 'restore' => \core\event\base::NOT_MAPPED];
     }
 }

@@ -16,12 +16,12 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\local;
+namespace mod_classpoll\local;
 
 /**
  * What the projector shows about a session.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -40,7 +40,7 @@ final class results {
     /**
      * Results of a session.
      *
-     * @param \stdClass|null $session Record of livepoll_sessions, null if no question was asked.
+     * @param \stdClass|null $session Record of classpoll_sessions, null if no question was asked.
      * @return array Keys: status, sessionid, round, revealed, prompt, total and bars. Each bar has key, label, count,
      *     percent and previous, the percentage of the round before or -1 in the first round.
      */
@@ -52,7 +52,7 @@ final class results {
                 'bars' => [],
             ];
         }
-        $question = $DB->get_record('livepoll_questions', ['id' => $session->questionid], '*', MUST_EXIST);
+        $question = $DB->get_record('classpoll_questions', ['id' => $session->questionid], '*', MUST_EXIST);
         $round = (int) $session->round;
         $counts = tally::for_session($session);
         $now = $counts[$round] ?? [];

@@ -16,12 +16,12 @@
 
 declare(strict_types=1);
 
-namespace mod_livepoll\event;
+namespace mod_classpoll\event;
 
 /**
  * A question was ended.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -29,7 +29,7 @@ namespace mod_livepoll\event;
 final class session_ended extends session_base {
     #[\Override]
     public static function get_name() {
-        return get_string('event:sessionended', 'mod_livepoll');
+        return get_string('event:sessionended', 'mod_classpoll');
     }
 
     #[\Override]

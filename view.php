@@ -17,34 +17,34 @@
 /**
  * Course page of a poll room: the projector console for lecturers, the answer screen for students.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use mod_livepoll\local\room;
-use mod_livepoll\output\console;
-use mod_livepoll\output\responder;
+use mod_classpoll\local\room;
+use mod_classpoll\output\console;
+use mod_classpoll\output\responder;
 
 require(__DIR__ . '/../../config.php');
 
 $room = room::from_cmid(required_param('id', PARAM_INT));
 require_login($room->cm->get_course(), true, $room->cm);
-require_capability('mod/livepoll:view', $room->context);
+require_capability('mod/classpoll:view', $room->context);
 
-$PAGE->set_url('/mod/livepoll/view.php', ['id' => $room->cm->id]);
+$PAGE->set_url('/mod/classpoll/view.php', ['id' => $room->cm->id]);
 $PAGE->set_title($room->name());
 $PAGE->set_heading(format_string($room->cm->get_course()->fullname));
 $room->mark_viewed();
 
 echo $OUTPUT->header();
-if (has_capability('mod/livepoll:control', $room->context)) {
-    echo $OUTPUT->render_from_template('mod_livepoll/console', (new console($room))->export_for_template($OUTPUT));
-} else if (has_capability('mod/livepoll:vote', $room->context)) {
+if (has_capability('mod/classpoll:control', $room->context)) {
+    echo $OUTPUT->render_from_template('mod_classpoll/console', (new console($room))->export_for_template($OUTPUT));
+} else if (has_capability('mod/classpoll:vote', $room->context)) {
     $responder = new responder($room, (int) $USER->id);
-    echo $OUTPUT->render_from_template('mod_livepoll/responder', $responder->export_for_template($OUTPUT));
+    echo $OUTPUT->render_from_template('mod_classpoll/responder', $responder->export_for_template($OUTPUT));
 } else {
-    echo $OUTPUT->notification(get_string('cannotvote', 'mod_livepoll'), 'info');
+    echo $OUTPUT->notification(get_string('cannotvote', 'mod_classpoll'), 'info');
 }
 echo $OUTPUT->footer();

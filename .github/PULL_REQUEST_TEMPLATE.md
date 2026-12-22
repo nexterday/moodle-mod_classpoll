@@ -12,5 +12,5 @@ Closes #
 - [ ] `version.php` bumped if this goes into a release
 - [ ] `CHANGELOG.md` updated
 - [ ] `UPGRADING.md` updated for API or schema changes
-- [ ] New language strings added to `lang/en/livepoll.php` in alphabetical order
+- [ ] New language strings added to `lang/en/classpoll.php` in alphabetical order
 - [ ] `amd/build` rebuilt if `amd/src` changed

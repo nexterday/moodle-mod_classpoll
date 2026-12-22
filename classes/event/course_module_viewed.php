@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_livepoll\event;
+namespace mod_classpoll\event;
 
 /**
  * Somebody opened a poll room.
  *
- * @package    mod_livepoll
+ * @package    mod_classpoll
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -29,11 +29,11 @@ class course_module_viewed extends \core\event\course_module_viewed {
     protected function init() {
         $this->data['crud'] = 'r';
         $this->data['edulevel'] = self::LEVEL_PARTICIPATING;
-        $this->data['objecttable'] = 'livepoll';
+        $this->data['objecttable'] = 'classpoll';
     }
 
     #[\Override]
     public static function get_objectid_mapping() {
-        return ['db' => 'livepoll', 'restore' => 'livepoll'];
+        return ['db' => 'classpoll', 'restore' => 'classpoll'];
     }
 }
