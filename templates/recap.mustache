@@ -20,7 +20,7 @@
     Questions that have ended, with the answers of a student.
 
     Context variables required for this template:
-    * entries - questions, each with time, prompt, anonymous, answer, right, wrong and solution
+    * entries - questions, each with time, prompt, anonymous, purged, answer, right, wrong and solution
     * hasentries - whether there are any
     * roomurl - address of the room
 
@@ -30,6 +30,7 @@
             "time": "22/12/26, 10:15",
             "prompt": "Is a virus alive?",
             "anonymous": false,
+            "purged": false,
             "answer": "Your answer: Yes",
             "right": false,
             "wrong": true,
@@ -56,7 +57,12 @@
                                 {{#wrong}}<span class="clp-tag">{{#str}}recap:incorrect, mod_classpoll{{/str}}</span>{{/wrong}}
                             </p>
                         {{/answer}}
-                        {{^answer}}<p>{{#str}}noanswer, mod_classpoll{{/str}}</p>{{/answer}}
+                        {{^answer}}
+                            <p>
+                                {{#purged}}{{#str}}recap:purged, mod_classpoll{{/str}}{{/purged}}
+                                {{^purged}}{{#str}}noanswer, mod_classpoll{{/str}}{{/purged}}
+                            </p>
+                        {{/answer}}
                     {{/anonymous}}
                     {{#solution}}<p>{{solution}}</p>{{/solution}}
                 </li>

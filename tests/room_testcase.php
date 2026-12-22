@@ -47,11 +47,12 @@ abstract class room_testcase extends \core_external\tests\externallib_testcase {
      * Create a room and make the lecturer the current user.
      *
      * @param array $settings Settings of the room.
+     * @param array $course Settings of the course.
      */
-    protected function create_room(array $settings = []): void {
+    protected function create_room(array $settings = [], array $course = []): void {
         $this->resetAfterTest();
         $generator = $this->getDataGenerator();
-        $course = $generator->create_course();
+        $course = $generator->create_course($course);
         $poll = $generator->create_module('classpoll', ['course' => $course->id] + $settings);
         $this->teacher = $generator->create_and_enrol($course, 'editingteacher');
         $this->students = [];
@@ -61,6 +62,19 @@ abstract class room_testcase extends \core_external\tests\externallib_testcase {
         $this->room = room::from_id((int) $poll->id);
         $this->manager = new session_manager($this->room);
         $this->setUser($this->teacher);
+    }
+
+    /**
+     * Delete the room. The global function for this is deprecated since Moodle 5.2, its replacement is new there.
+     */
+    protected function delete_room(): void {
+        $cmid = (int) $this->room->cm->id;
+        $actions = \core_courseformat\formatactions::cm($this->room->cm->get_course());
+        if (method_exists($actions, 'delete')) {
+            $actions->delete($cmid);
+        } else {
+            course_delete_module($cmid);
+        }
     }
 
     /**

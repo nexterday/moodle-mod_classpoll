@@ -20,6 +20,7 @@ namespace mod_classpoll\local;
 
 use mod_classpoll\event\session_ended;
 use mod_classpoll\event\session_started;
+use mod_classpoll\task\update_grades;
 
 /**
  * Runs the questions of a room: ask, pause, reveal, ask again, end.
@@ -134,6 +135,27 @@ final class session_manager {
     }
 
     /**
+     * End the running session if it was forgotten.
+     *
+     * @param int $before Time. Sessions that started later are left alone.
+     */
+    public function end_abandoned(int $before): void {
+        $old = fn(?\stdClass $session): bool => $session && $session->timestarted <= $before;
+        if (!$old(self::find_active($this->room->id()))) {
+            return;
+        }
+        $this->room->exclusive(
+            function () use ($old): void {
+                $session = self::find_active($this->room->id());
+                if ($old($session)) {
+                    $this->close($session);
+                }
+            },
+            fn() => (new live_state())->publish($this->room->id())
+        );
+    }
+
+    /**
      * Start a session.
      *
      * @param int $questionid Question.
@@ -189,15 +211,21 @@ final class session_manager {
      */
     private function close(\stdClass $session): void {
         global $DB;
-        $tallies = tally::count((int) $session->id, question::find((int) $session->questionid));
-        participation::record($this->room, $session);
+        $question = question::find((int) $session->questionid);
+        $tallies = tally::count((int) $session->id, $question);
+        $scored = $tallies && participation::is_scored($session, $question);
+        participation::record($this->room, $session, $scored);
         $session->status = self::CLOSED;
         $session->timeended = $this->clock->time();
         $session->tallies = json_encode($tallies, JSON_FORCE_OBJECT);
         $session->counted = $tallies ? 1 : 0;
+        $session->scored = $scored ? 1 : 0;
         $session->salt = null;
         $DB->update_record('classpoll_sessions', $session);
         session_ended::from_session($this->room, (int) $session->id)->trigger();
+        if ($tallies) {
+            update_grades::queue($this->room->id(), (int) $session->id);
+        }
     }
 
     /**

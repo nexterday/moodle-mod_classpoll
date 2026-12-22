@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Grades for participation and, if wanted, for correct answers. Each has its own points, category and grade to pass.
+- Completion rule: answer a number of questions.
+- Clean-up after class: delete answers, hide the activity, or both, after a delay. Grades are saved first.
+- A question that was never ended ends by itself after a day.
+- Backup, restore, duplication and course reset.
+
 ## 0.2.0
 
 - Question deck: prepare questions with correct answers, put them in order and ask them one after the other.

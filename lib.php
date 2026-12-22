@@ -23,8 +23,10 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use mod_classpoll\local\gradebook;
 use mod_classpoll\local\join_code;
 use mod_classpoll\local\live_state;
+use mod_classpoll\local\reset;
 
 /**
  * Features the activity supports.
@@ -34,7 +36,8 @@ use mod_classpoll\local\live_state;
  */
 function classpoll_supports($feature) {
     return match ($feature) {
-        FEATURE_MOD_INTRO, FEATURE_SHOW_DESCRIPTION, FEATURE_COMPLETION_TRACKS_VIEWS => true,
+        FEATURE_MOD_INTRO, FEATURE_SHOW_DESCRIPTION, FEATURE_BACKUP_MOODLE2, FEATURE_GRADE_HAS_GRADE,
+        FEATURE_COMPLETION_TRACKS_VIEWS, FEATURE_COMPLETION_HAS_RULES => true,
         FEATURE_GROUPS, FEATURE_GROUPINGS => false,
         FEATURE_MOD_PURPOSE => MOD_PURPOSE_COMMUNICATION,
         default => null,
@@ -52,7 +55,9 @@ function classpoll_add_instance(stdClass $data, ?mod_classpoll_mod_form $mform =
     global $DB;
     $data->joincode = join_code::generate();
     $data->timecreated = $data->timemodified = \core\di::get(\core\clock::class)->time();
-    return $DB->insert_record('classpoll', $data);
+    $data->id = $DB->insert_record('classpoll', $data);
+    classpoll_grade_item_update($DB->get_record('classpoll', ['id' => $data->id], '*', MUST_EXIST));
+    return $data->id;
 }
 
 /**
@@ -67,7 +72,14 @@ function classpoll_update_instance(stdClass $data, ?mod_classpoll_mod_form $mfor
     $data->id = $data->instance;
     $data->timemodified = \core\di::get(\core\clock::class)->time();
     unset($data->joincode);
-    return $DB->update_record('classpoll', $data);
+    $DB->update_record('classpoll', $data);
+    // The form does not hold every column, and grades need all of them.
+    $poll = $DB->get_record('classpoll', ['id' => $data->id], '*', MUST_EXIST);
+    if (isset($data->cmidnumber)) {
+        $poll->cmidnumber = $data->cmidnumber;
+    }
+    classpoll_update_grades($poll);
+    return true;
 }
 
 /**
@@ -78,7 +90,8 @@ function classpoll_update_instance(stdClass $data, ?mod_classpoll_mod_form $mfor
  */
 function classpoll_delete_instance(int $id): bool {
     global $DB;
-    if (!$DB->record_exists('classpoll', ['id' => $id])) {
+    $poll = $DB->get_record('classpoll', ['id' => $id]);
+    if (!$poll) {
         return false;
     }
     $DB->delete_records_subquery(
@@ -91,6 +104,7 @@ function classpoll_delete_instance(int $id): bool {
     foreach (['classpoll_sessions', 'classpoll_questions', 'classpoll_participation'] as $table) {
         $DB->delete_records($table, ['pollid' => $id]);
     }
+    (new gradebook($poll))->delete_items();
     $DB->delete_records('classpoll', ['id' => $id]);
     (new live_state())->forget($id);
     return true;
@@ -109,4 +123,102 @@ function classpoll_extend_settings_navigation(settings_navigation $settings, nav
         $text = get_string('deck', 'mod_classpoll');
         $node->add($text, $url, navigation_node::TYPE_SETTING, null, 'mod_classpoll_deck');
     }
+}
+
+/**
+ * Course module information that is kept in the course cache.
+ *
+ * @param stdClass $coursemodule Record of course_modules.
+ * @return cached_cm_info|false False if the room does not exist.
+ */
+function classpoll_get_coursemodule_info($coursemodule) {
+    global $DB;
+    $fields = 'id, name, intro, introformat, completionanswers';
+    $poll = $DB->get_record('classpoll', ['id' => $coursemodule->instance], $fields);
+    if (!$poll) {
+        return false;
+    }
+    $info = new cached_cm_info();
+    $info->name = $poll->name;
+    if ($coursemodule->showdescription) {
+        $info->content = format_module_intro('classpoll', $poll, $coursemodule->id, false);
+    }
+    if ($coursemodule->completion == COMPLETION_TRACKING_AUTOMATIC) {
+        $info->customdata['customcompletionrules']['completionanswers'] = (int) $poll->completionanswers;
+    }
+    return $info;
+}
+
+/**
+ * Create or update the grade items of a room.
+ *
+ * @param stdClass $poll Record of the classpoll table.
+ * @param mixed $grades The word reset to delete all grades. Grades themselves are sent by {@see classpoll_update_grades()}.
+ * @return int GRADE_UPDATE_OK or GRADE_UPDATE_FAILED.
+ */
+function classpoll_grade_item_update($poll, $grades = null): int {
+    return (new gradebook($poll))->update_items($grades === 'reset') ? GRADE_UPDATE_OK : GRADE_UPDATE_FAILED;
+}
+
+/**
+ * Send grades of a room to the gradebook.
+ *
+ * @param stdClass $poll Record of the classpoll table.
+ * @param int $userid Student, 0 for all.
+ * @param bool $nullifnone Not used, students without a grade always get an empty one.
+ */
+function classpoll_update_grades($poll, $userid = 0, $nullifnone = true): void {
+    (new gradebook($poll))->update_grades((int) $userid);
+}
+
+/**
+ * Delete the grades of all rooms of a course.
+ *
+ * @param int $courseid Course.
+ * @param string $type Not used.
+ */
+function classpoll_reset_gradebook($courseid, $type = ''): void {
+    reset::grades((int) $courseid);
+}
+
+/**
+ * Options in the form that resets a course.
+ *
+ * @param MoodleQuickForm $mform Form.
+ */
+function classpoll_reset_course_form_definition(&$mform): void {
+    $mform->addElement('header', 'classpollheader', get_string('modulenameplural', 'mod_classpoll'));
+    $mform->addElement('advcheckbox', 'reset_classpoll', get_string('reset:answers', 'mod_classpoll'));
+    $mform->addHelpButton('reset_classpoll', 'reset:answers', 'mod_classpoll');
+}
+
+/**
+ * Defaults of the form that resets a course.
+ *
+ * @param stdClass $course Course.
+ * @return array
+ */
+function classpoll_reset_course_form_defaults($course): array {
+    return ['reset_classpoll' => 1];
+}
+
+/**
+ * Reset the rooms of a course.
+ *
+ * @param stdClass $data Data of the reset form.
+ * @return array[] What was done, each with component, item and error.
+ */
+function classpoll_reset_userdata($data): array {
+    if (empty($data->reset_classpoll)) {
+        return [];
+    }
+    reset::answers((int) $data->courseid);
+    if (empty($data->reset_gradebook_grades)) {
+        reset::grades((int) $data->courseid);
+    }
+    return [[
+        'component' => get_string('modulenameplural', 'mod_classpoll'),
+        'item' => get_string('reset:answers', 'mod_classpoll'),
+        'error' => false,
+    ]];
 }

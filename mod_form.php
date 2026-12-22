@@ -23,6 +23,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use mod_classpoll\local\cleanup;
 use mod_classpoll\local\recap;
 
 defined('MOODLE_INTERNAL') || die();
@@ -63,7 +64,123 @@ class mod_classpoll_mod_form extends moodleform_mod {
         $mform->setDefault('recap', recap::SOLUTIONS);
         $mform->addHelpButton('recap', 'recapsetting', 'mod_classpoll');
 
+        $this->add_cleanup_elements();
+        $this->add_grade_elements();
+
         $this->standard_coursemodule_elements();
         $this->add_action_buttons();
+    }
+
+    /**
+     * What happens after class.
+     */
+    private function add_cleanup_elements(): void {
+        $mform = $this->_form;
+        $mform->addElement('header', 'cleanupheader', get_string('cleanup', 'mod_classpoll'));
+        $mform->addElement('select', 'cleanup', get_string('cleanupmode', 'mod_classpoll'), [
+            cleanup::KEEP => get_string('cleanupmode:keep', 'mod_classpoll'),
+            cleanup::PURGE => get_string('cleanupmode:purge', 'mod_classpoll'),
+            cleanup::HIDE => get_string('cleanupmode:hide', 'mod_classpoll'),
+            cleanup::PURGE_AND_HIDE => get_string('cleanupmode:both', 'mod_classpoll'),
+        ]);
+        $mform->setDefault('cleanup', cleanup::KEEP);
+        $mform->addHelpButton('cleanup', 'cleanupmode', 'mod_classpoll');
+
+        $delays = [];
+        foreach (cleanup::DELAYS as $delay) {
+            $delays[$delay] = $delay ? format_time($delay) : get_string('cleanupdelay:none', 'mod_classpoll');
+        }
+        $mform->addElement('select', 'cleanupdelay', get_string('cleanupdelay', 'mod_classpoll'), $delays);
+        $mform->setDefault('cleanupdelay', cleanup::DEFAULTDELAY);
+        $mform->hideIf('cleanupdelay', 'cleanup', 'eq', cleanup::KEEP);
+    }
+
+    /**
+     * Points, category and grade to pass of both grades. The standard elements know only one grade.
+     */
+    private function add_grade_elements(): void {
+        global $CFG, $COURSE;
+        $mform = $this->_form;
+        $mform->addElement('header', 'modstandardgrade', get_string('gradenoun'));
+        $categories = grade_get_categories_menu($COURSE->id, $this->_outcomesused);
+        foreach (['' => $CFG->gradepointdefault, '_correctness' => 0] as $suffix => $default) {
+            $grade = 'grade' . $suffix;
+            $label = $suffix ? 'gradecorrectness' : 'gradeparticipation';
+            $mform->addElement('text', $grade, get_string($label, 'mod_classpoll'), ['size' => 4]);
+            $mform->setType($grade, PARAM_INT);
+            $mform->setDefault($grade, $default);
+            $mform->addHelpButton($grade, $label, 'mod_classpoll');
+
+            $mform->addElement('select', 'gradecat' . $suffix, get_string('gradecategoryonmodform', 'grades'), $categories);
+            $mform->addHelpButton('gradecat' . $suffix, 'gradecategoryonmodform', 'grades');
+            $mform->hideIf('gradecat' . $suffix, $grade, 'eq', 0);
+
+            $mform->addElement('float', 'gradepass' . $suffix, get_string('gradepass', 'grades'));
+            $mform->addHelpButton('gradepass' . $suffix, 'gradepass', 'grades');
+            $mform->setDefault('gradepass' . $suffix, '');
+            $mform->hideIf('gradepass' . $suffix, $grade, 'eq', 0);
+        }
+    }
+
+    #[\Override]
+    public function add_completion_rules() {
+        $mform = $this->_form;
+        $suffix = $this->get_suffix();
+        $label = get_string('completionanswers', 'mod_classpoll');
+        $unit = get_string('questions', 'mod_classpoll');
+        $group = [
+            $mform->createElement('checkbox', 'completionanswersenabled' . $suffix, '', $label),
+            $mform->createElement('text', 'completionanswers' . $suffix, $unit, ['size' => 3]),
+            $mform->createElement('static', 'completionanswersunit' . $suffix, '', $unit),
+        ];
+        $mform->setType('completionanswers' . $suffix, PARAM_INT);
+        $mform->addGroup($group, 'completionanswersgroup' . $suffix, '', ' ', false);
+        $mform->hideIf('completionanswers' . $suffix, 'completionanswersenabled' . $suffix, 'notchecked');
+        return ['completionanswersgroup' . $suffix];
+    }
+
+    #[\Override]
+    public function completion_rule_enabled($data) {
+        $suffix = $this->get_suffix();
+        return !empty($data['completionanswersenabled' . $suffix]) && (int) $data['completionanswers' . $suffix] > 0;
+    }
+
+    #[\Override]
+    public function data_preprocessing(&$defaultvalues) {
+        parent::data_preprocessing($defaultvalues);
+        $suffix = $this->get_suffix();
+        $needed = (int) ($defaultvalues['completionanswers' . $suffix] ?? 0);
+        $defaultvalues['completionanswersenabled' . $suffix] = $needed > 0 ? 1 : 0;
+        $defaultvalues['completionanswers' . $suffix] = $needed ?: 1;
+    }
+
+    #[\Override]
+    public function data_postprocessing($data) {
+        parent::data_postprocessing($data);
+        if (isset($data->gradepass_correctness)) {
+            $data->gradepass_correctness = unformat_float($data->gradepass_correctness);
+        }
+        // Without the unlock button these fields are not part of the form data and must stay as they are.
+        if (!empty($data->completionunlocked)) {
+            $suffix = $this->get_suffix();
+            $automatic = ($data->{'completion' . $suffix} ?? 0) == COMPLETION_TRACKING_AUTOMATIC;
+            if (!$automatic || empty($data->{'completionanswersenabled' . $suffix})) {
+                $data->{'completionanswers' . $suffix} = 0;
+            }
+        }
+    }
+
+    #[\Override]
+    public function validation($data, $files) {
+        global $CFG;
+        $pointerrors = [];
+        foreach (['grade', 'grade_correctness'] as $field) {
+            if ($data[$field] < 0 || $data[$field] > $CFG->gradepointmax) {
+                $pointerrors[$field] = get_string('error:points', 'mod_classpoll', $CFG->gradepointmax);
+                // Moodle would look for a scale with the number of a negative grade.
+                $data[$field] = 0;
+            }
+        }
+        return $pointerrors + parent::validation($data, $files);
     }
 }

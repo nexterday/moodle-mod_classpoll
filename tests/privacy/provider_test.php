@@ -57,7 +57,7 @@ final class provider_test extends room_testcase {
      */
     public function test_metadata(): void {
         $items = provider::get_metadata(new collection('mod_classpoll'))->get_collection();
-        $this->assertCount(2, $items);
+        $this->assertCount(3, $items);
         foreach ($items as $item) {
             foreach ([$item->get_summary(), ...array_values($item->get_privacy_fields())] as $string) {
                 $this->assertTrue(get_string_manager()->string_exists($string, 'mod_classpoll'), $string);
@@ -89,7 +89,7 @@ final class provider_test extends room_testcase {
         $list = new approved_contextlist($this->students[1], 'mod_classpoll', [$this->room->context->id]);
         provider::export_user_data($list);
         $data = writer::with_context($this->room->context)->get_data([]);
-        $this->assertSame(1, $data->attended);
+        $this->assertSame([1, 0, 0], [$data->attended, $data->scored, $data->correct]);
         $this->assertSame('Is water wet?', $data->answers[0]['question']);
         $this->assertSame(get_string('choice:false', 'mod_classpoll'), $data->answers[0]['answer']);
     }

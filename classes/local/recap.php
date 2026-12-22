@@ -74,8 +74,8 @@ final class recap {
      *
      * @param int $userid Student.
      * @param int $page Page, starting at 0.
-     * @return array[] Each with prompt, time, anonymous, answer (empty if there is none), correct (null if unknown or not to be
-     *     told) and solution (empty if there is none or it is not to be told).
+     * @return array[] Each with prompt, time, anonymous, purged, answer (empty if there is none), correct (null if unknown or not
+     *     to be told) and solution (empty if there is none or it is not to be told).
      */
     public function entries(int $userid, int $page = 0): array {
         global $DB;
@@ -83,7 +83,7 @@ final class recap {
             'classpoll_sessions',
             ['pollid' => $this->room->id(), 'counted' => 1],
             'timestarted DESC, id DESC',
-            'id, questionid, anonymous, timestarted',
+            'id, questionid, anonymous, timestarted, timepurged',
             $page * self::PERPAGE,
             self::PERPAGE
         );
@@ -127,6 +127,7 @@ final class recap {
             'prompt' => $question->prompt,
             'time' => (int) $session->timestarted,
             'anonymous' => (bool) $session->anonymous,
+            'purged' => (bool) $session->timepurged,
             'answer' => $answer === null ? '' : $type->describe($answer),
             'correct' => $tell && $answer !== null ? $type->is_correct($answer) : null,
             'solution' => $tell ? $type->solution() : '',

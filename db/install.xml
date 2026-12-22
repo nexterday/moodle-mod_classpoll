@@ -14,6 +14,12 @@
         <FIELD NAME="joincode" TYPE="char" LENGTH="6" NOTNULL="true" SEQUENCE="false" COMMENT="PIN students enter to join"/>
         <FIELD NAME="anonymous" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether new questions are asked anonymously"/>
         <FIELD NAME="recap" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="2" SEQUENCE="false" COMMENT="What students see after class: 0 nothing, 1 own answers, 2 own and correct answers"/>
+        <FIELD NAME="grade" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Points for full participation, 0 for no grade"/>
+        <FIELD NAME="grade_correctness" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Points if all answers are correct, 0 for no grade"/>
+        <FIELD NAME="cleanup" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="What happens after class: 0 nothing, 1 hide the activity, 2 delete answers, 3 both"/>
+        <FIELD NAME="cleanupdelay" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="2592000" SEQUENCE="false" COMMENT="Seconds between the end of a question and the clean-up"/>
+        <FIELD NAME="completionanswers" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Questions a student must answer to complete the activity, 0 if this does not matter"/>
+        <FIELD NAME="timehidden" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the clean-up last hid the activity"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
       </FIELDS>
@@ -53,10 +59,12 @@
         <FIELD NAME="anonymous" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether answers were taken anonymously"/>
         <FIELD NAME="salt" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="Key for anonymous voter hashes, erased when the session closes"/>
         <FIELD NAME="counted" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether the session counts towards participation"/>
+        <FIELD NAME="scored" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Whether the session counts towards correctness"/>
         <FIELD NAME="tallies" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON of the final counts per round, kept after answers are purged"/>
         <FIELD NAME="timestarted" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="timefrozen" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When voting was last paused"/>
         <FIELD NAME="timeended" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the session closed, 0 while it runs"/>
+        <FIELD NAME="timepurged" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the answers were deleted by the clean-up, 0 if they were not"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
@@ -89,6 +97,8 @@
         <FIELD NAME="pollid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Room"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Student"/>
         <FIELD NAME="attended" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Number of counted sessions the student answered"/>
+        <FIELD NAME="scored" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Number of scored sessions the student answered"/>
+        <FIELD NAME="correct" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Number of scored sessions the student answered correctly"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
       </FIELDS>
       <KEYS>

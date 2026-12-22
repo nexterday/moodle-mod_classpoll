@@ -53,8 +53,11 @@ final class provider implements
         $collection->add_database_table('classpoll_participation', [
             'userid' => 'privacy:metadata:classpoll_participation:userid',
             'attended' => 'privacy:metadata:classpoll_participation:attended',
+            'scored' => 'privacy:metadata:classpoll_participation:scored',
+            'correct' => 'privacy:metadata:classpoll_participation:correct',
             'timemodified' => 'privacy:metadata:classpoll_participation:timemodified',
         ], 'privacy:metadata:classpoll_participation');
+        $collection->add_subsystem_link('core_grades', [], 'privacy:metadata:core_grades');
         return $collection;
     }
 
@@ -106,11 +109,10 @@ final class provider implements
                 continue;
             }
             $data = helper::get_context_data($context, $user);
-            $data->attended = (int) $DB->get_field(
-                'classpoll_participation',
-                'attended',
-                ['pollid' => $pollid, 'userid' => $user->id]
-            );
+            $counts = $DB->get_record('classpoll_participation', ['pollid' => $pollid, 'userid' => $user->id]);
+            foreach (['attended', 'scored', 'correct'] as $field) {
+                $data->$field = (int) ($counts->$field ?? 0);
+            }
             $rows = $DB->get_records_sql(
                 'SELECT r.id, s.questionid, r.round, r.answer, r.timemodified
                    FROM {classpoll_responses} r

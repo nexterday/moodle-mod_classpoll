@@ -29,6 +29,11 @@ class mod_classpoll_generator extends testing_module_generator {
         $record = (object) (array) $record;
         $record->anonymous ??= 0;
         $record->recap ??= 2;
+        $record->grade ??= 100;
+        $record->grade_correctness ??= 0;
+        $record->cleanup ??= 0;
+        $record->cleanupdelay ??= 30 * DAYSECS;
+        $record->completionanswers ??= 0;
         $joincode = $record->joincode ?? '';
         $instance = parent::create_instance($record, $options);
         // New rooms get a random PIN. Tests that type it need a known one.

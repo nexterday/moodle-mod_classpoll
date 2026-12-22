@@ -57,5 +57,37 @@ function xmldb_classpoll_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122201, 'classpoll');
     }
 
+    if ($oldversion < 2026122202) {
+        $number = fn(string $name, string $length, string $default, string $previous): xmldb_field =>
+            new xmldb_field($name, XMLDB_TYPE_INTEGER, $length, null, XMLDB_NOTNULL, null, $default, $previous);
+        $fields = [
+            'classpoll' => [
+                $number('grade', '10', '0', 'recap'),
+                $number('grade_correctness', '10', '0', 'grade'),
+                $number('cleanup', '1', '0', 'grade_correctness'),
+                $number('cleanupdelay', '10', '2592000', 'cleanup'),
+                $number('completionanswers', '10', '0', 'cleanupdelay'),
+                $number('timehidden', '10', '0', 'completionanswers'),
+            ],
+            'classpoll_sessions' => [
+                $number('scored', '1', '0', 'counted'),
+                $number('timepurged', '10', '0', 'timeended'),
+            ],
+            'classpoll_participation' => [
+                $number('scored', '10', '0', 'attended'),
+                $number('correct', '10', '0', 'scored'),
+            ],
+        ];
+        foreach ($fields as $tablename => $newfields) {
+            $table = new xmldb_table($tablename);
+            foreach ($newfields as $field) {
+                if (!$dbman->field_exists($table, $field)) {
+                    $dbman->add_field($table, $field);
+                }
+            }
+        }
+        upgrade_mod_savepoint(true, 2026122202, 'classpoll');
+    }
+
     return true;
 }
