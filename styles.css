@@ -491,6 +491,76 @@
     margin-bottom: 1rem;
 }
 
+/* Participation and results for lecturers. */
+.clp-figures {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+}
+
+.clp-figures dt {
+    font-weight: 400;
+}
+
+.clp-figures dd {
+    font-size: 1.75rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    margin: 0;
+}
+
+.clp-options {
+    align-items: flex-end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 1rem 0;
+}
+
+.clp-options select,
+.clp-options input {
+    max-width: 100%;
+    width: auto;
+}
+
+.clp-analytics .clp-controls {
+    margin: 1rem 0;
+}
+
+.clp-analytics .clp-controls [aria-current] {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.clp-breakdown {
+    list-style: none;
+    margin: 0.5rem 0;
+    max-width: 40rem;
+    padding: 0;
+}
+
+.clp-breakdown li {
+    margin-bottom: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+.clp-meter {
+    border: 1px solid var(--bs-border-color, #ced4da);
+    border-radius: 0.25rem;
+    display: block;
+    height: 0.625rem;
+    margin-top: 0.25rem;
+    min-width: 6rem;
+    overflow: hidden;
+}
+
+.clp-meter span {
+    background: #0e8a7a;
+    display: block;
+    height: 100%;
+}
+
 /* Link to a running question on course pages. It is centred, because Moodle has buttons in both lower corners. */
 .clp-pill {
     inset-block-end: 1.5rem;

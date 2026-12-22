@@ -2,6 +2,13 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.5.0
+
+- Nothing to set up. The analytics also cover questions asked before the upgrade.
+- Whoever has the capability `mod/classpoll:control` can now open the analytics and download the participation of named students.
+  Email addresses and other identity fields follow the site setting "Show user identity" and the capability
+  `moodle/site:viewuseridentity`.
+
 ## 0.4.0
 
 - Existing rooms keep working as before. Turn on the "I am lost" button, the discussion timer and the changing PIN in their

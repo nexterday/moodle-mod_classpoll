@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Analytics for lecturers: average participation, students with low participation, and the results of every question.
+- Second rounds are compared with the first by their share of correct answers.
+- Download participation or results as CSV, Excel, ODS or JSON.
+- Printable PDF report with the results of all questions and without names of students.
+
 ## 0.4.0
 
 - "I am lost" button for students. The projector shows when a recap would help, but not who asked for it.

@@ -1,0 +1,227 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_classpoll/analytics
+
+    Participation and results of a room.
+
+    Context variables required for this template:
+    * figures - figures at the top, each with label and value
+    * hasquestions - whether any question has ended
+    * cmid - course module
+    * exporturl, reporturl, roomurl, pageurl, studentsurl, questionsurl - addresses
+    * formats - formats of the export, each with value and name
+    * students - list of students, null while questions are shown: rows, hasrows, identity (names of columns), scoring (whether
+      there are correct answers), threshold, all, nobody (text for an empty list) and paging (HTML)
+    * questions - list of questions, null while students are shown: rows, hardest, newesturl, hardesturl and paging (HTML)
+
+    Example context (json):
+    {
+        "figures": [{"label": "Questions", "value": 12}, {"label": "Average participation", "value": "74%"}],
+        "hasquestions": true,
+        "cmid": 2,
+        "exporturl": "https://moodle.example.edu/mod/classpoll/export.php",
+        "reporturl": "https://moodle.example.edu/mod/classpoll/report.php?id=2",
+        "roomurl": "https://moodle.example.edu/mod/classpoll/view.php?id=2",
+        "pageurl": "https://moodle.example.edu/mod/classpoll/analytics.php",
+        "studentsurl": "https://moodle.example.edu/mod/classpoll/analytics.php?id=2&tab=students",
+        "questionsurl": "https://moodle.example.edu/mod/classpoll/analytics.php?id=2&tab=questions",
+        "formats": [{"value": "csv", "name": "Comma separated values (.csv)"}],
+        "students": {
+            "rows": [{
+                "url": "https://moodle.example.edu/user/view.php?id=3&course=2",
+                "name": "Sam Student",
+                "identity": ["sam@example.edu"],
+                "answered": "3 of 12",
+                "percent": 25,
+                "low": true,
+                "rightanswers": "1 of 2 (50%)"
+            }],
+            "hasrows": true,
+            "identity": ["Email address"],
+            "scoring": true,
+            "threshold": 60,
+            "all": false,
+            "nobody": "Nobody is below 60%.",
+            "paging": ""
+        },
+        "questions": {
+            "rows": [{
+                "prompt": "Is a virus alive?",
+                "time": "22/12/26, 10:15",
+                "kind": "Choice",
+                "anonymous": false,
+                "rounds": ["Round 1: 40 answered, 45% correct", "Round 2: 38 answered, 79% correct"],
+                "gain": "Change: +34 points",
+                "solution": "Correct answer: No",
+                "bars": [{"label": "Yes", "count": 8, "percent": 21, "correct": false}],
+                "words": [],
+                "note": "",
+                "hasdetails": true,
+                "detailslabel": "Results: Is a virus alive?"
+            }],
+            "hardest": false,
+            "newesturl": "https://moodle.example.edu/mod/classpoll/analytics.php?id=2&tab=questions&hardest=0",
+            "hardesturl": "https://moodle.example.edu/mod/classpoll/analytics.php?id=2&tab=questions&hardest=1",
+            "paging": ""
+        }
+    }
+}}
+<div class="clp-analytics" data-region="clp-analytics">
+    <h2>{{#str}}analytics, mod_classpoll{{/str}}</h2>
+    {{^hasquestions}}
+        <p>{{#str}}analytics:empty, mod_classpoll{{/str}}</p>
+    {{/hasquestions}}
+    {{#hasquestions}}
+        <p>{{#str}}analytics:desc, mod_classpoll{{/str}}</p>
+        <dl class="clp-figures">
+            {{#figures}}
+                <div class="clp-card">
+                    <dt>{{label}}</dt>
+                    <dd>{{value}}</dd>
+                </div>
+            {{/figures}}
+        </dl>
+
+        <h3>{{#str}}download{{/str}}</h3>
+        <form class="clp-options" action="{{exporturl}}" method="get">
+            <input type="hidden" name="id" value="{{cmid}}">
+            <div>
+                <label for="clp-table-{{uniqid}}">{{#str}}export:content, mod_classpoll{{/str}}</label>
+                <select class="form-select" name="table" id="clp-table-{{uniqid}}">
+                    <option value="students">{{#str}}export:students, mod_classpoll{{/str}}</option>
+                    <option value="questions">{{#str}}export:questions, mod_classpoll{{/str}}</option>
+                </select>
+            </div>
+            <div>
+                <label for="clp-format-{{uniqid}}">{{#str}}export:format, mod_classpoll{{/str}}</label>
+                <select class="form-select" name="format" id="clp-format-{{uniqid}}">
+                    {{#formats}}<option value="{{value}}">{{name}}</option>{{/formats}}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-secondary">{{#str}}export:download, mod_classpoll{{/str}}</button>
+        </form>
+        <p><a href="{{reporturl}}">{{#str}}report:download, mod_classpoll{{/str}}</a> {{#str}}report:desc, mod_classpoll{{/str}}</p>
+
+        <nav aria-label="{{#str}}analytics, mod_classpoll{{/str}}">
+            <ul class="nav nav-tabs">
+                <li class="nav-item">
+                    <a class="nav-link{{#students}} active{{/students}}" href="{{studentsurl}}"{{#students}} aria-current="page"{{/students}}>{{#str}}tab:students, mod_classpoll{{/str}}</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link{{#questions}} active{{/questions}}" href="{{questionsurl}}"{{#questions}} aria-current="page"{{/questions}}>{{#str}}tab:questions, mod_classpoll{{/str}}</a>
+                </li>
+            </ul>
+        </nav>
+
+        {{#students}}
+            <h3 class="visually-hidden">{{#str}}tab:students, mod_classpoll{{/str}}</h3>
+            <form class="clp-options" action="{{pageurl}}" method="get">
+                <input type="hidden" name="id" value="{{cmid}}">
+                <input type="hidden" name="tab" value="students">
+                <div>
+                    <label for="clp-all-{{uniqid}}">{{#str}}show{{/str}}</label>
+                    <select class="form-select" name="all" id="clp-all-{{uniqid}}">
+                        <option value="0">{{#str}}filter:low, mod_classpoll{{/str}}</option>
+                        <option value="1"{{#all}} selected{{/all}}>{{#str}}filter:all, mod_classpoll{{/str}}</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="clp-threshold-{{uniqid}}">{{#str}}threshold, mod_classpoll{{/str}}</label>
+                    <input type="number" class="form-control" name="threshold" id="clp-threshold-{{uniqid}}" min="1" max="100" required value="{{threshold}}">
+                </div>
+                <button type="submit" class="btn btn-secondary">{{#str}}apply, mod_classpoll{{/str}}</button>
+            </form>
+            {{#hasrows}}
+                <div class="table-responsive">
+                    <table class="table">
+                        <caption class="visually-hidden">{{#str}}tab:students, mod_classpoll{{/str}}</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">{{#str}}fullname{{/str}}</th>
+                                {{#identity}}<th scope="col">{{.}}</th>{{/identity}}
+                                <th scope="col">{{#str}}column:answered, mod_classpoll{{/str}}</th>
+                                <th scope="col">{{#str}}tab:students, mod_classpoll{{/str}}</th>
+                                {{#scoring}}<th scope="col">{{#str}}column:correct, mod_classpoll{{/str}}</th>{{/scoring}}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#rows}}
+                                <tr>
+                                    <th scope="row"><a href="{{url}}">{{name}}</a></th>
+                                    {{#identity}}<td>{{.}}</td>{{/identity}}
+                                    <td>{{answered}}</td>
+                                    <td>
+                                        {{percent}}%
+                                        {{#low}}<span class="clp-tag">{{#str}}low, mod_classpoll{{/str}}</span>{{/low}}
+                                        <span class="clp-meter" aria-hidden="true"><span style="inline-size: {{percent}}%"></span></span>
+                                    </td>
+                                    {{#scoring}}<td>{{rightanswers}}</td>{{/scoring}}
+                                </tr>
+                            {{/rows}}
+                        </tbody>
+                    </table>
+                </div>
+            {{/hasrows}}
+            {{^hasrows}}<p>{{nobody}}</p>{{/hasrows}}
+            {{{paging}}}
+        {{/students}}
+
+        {{#questions}}
+            <h3 class="visually-hidden">{{#str}}tab:questions, mod_classpoll{{/str}}</h3>
+            <p class="clp-controls">
+                <a href="{{newesturl}}"{{^hardest}} aria-current="true"{{/hardest}}>{{#str}}sort:newest, mod_classpoll{{/str}}</a>
+                <a href="{{hardesturl}}"{{#hardest}} aria-current="true"{{/hardest}}>{{#str}}sort:hardest, mod_classpoll{{/str}}</a>
+            </p>
+            <ul class="clp-recap">
+                {{#rows}}
+                    <li class="clp-card">
+                        <p class="clp-time">{{time}}</p>
+                        <p class="clp-deckprompt">{{prompt}}</p>
+                        <p class="clp-tags">
+                            <span class="clp-tag">{{kind}}</span>
+                            {{#anonymous}}<span class="clp-tag">{{#str}}anonymoustag, mod_classpoll{{/str}}</span>{{/anonymous}}
+                        </p>
+                        <ul>
+                            {{#rounds}}<li>{{.}}</li>{{/rounds}}
+                        </ul>
+                        {{#gain}}<p>{{gain}}</p>{{/gain}}
+                        {{#solution}}<p>{{solution}}</p>{{/solution}}
+                        {{#hasdetails}}
+                            <details>
+                                <summary aria-label="{{detailslabel}}">{{#str}}results, mod_classpoll{{/str}}</summary>
+                                <ul class="clp-breakdown">
+                                    {{#bars}}
+                                        <li>
+                                            {{label}}: {{count}} ({{percent}}%)
+                                            {{#correct}}<span class="clp-tag clp-right">{{#str}}correcttag, mod_classpoll{{/str}}</span>{{/correct}}
+                                            <span class="clp-meter" aria-hidden="true"><span style="inline-size: {{percent}}%"></span></span>
+                                        </li>
+                                    {{/bars}}
+                                    {{#words}}<li>{{text}}: {{count}}</li>{{/words}}
+                                </ul>
+                                {{#note}}<p>{{note}}</p>{{/note}}
+                            </details>
+                        {{/hasdetails}}
+                    </li>
+                {{/rows}}
+            </ul>
+            {{{paging}}}
+        {{/questions}}
+    {{/hasquestions}}
+    <p><a href="{{roomurl}}">{{#str}}backtoroom, mod_classpoll{{/str}}</a></p>
+</div>

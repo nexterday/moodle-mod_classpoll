@@ -3,7 +3,7 @@
 A Moodle activity for asking your class a question and watching the answers come in. Students scan a QR code or type a
 short PIN and answer on their phones. Everything runs on your own Moodle server.
 
-**Status:** development version 0.4.0, not ready for production.
+**Status:** development version 0.5.0, not ready for production.
 
 This is a hobby project, built and maintained in spare time. Support and fixes come as time allows.
 
@@ -25,6 +25,8 @@ This is a hobby project, built and maintained in spare time. Support and fixes c
 - **Something to take home.** After a question has ended, students can look up their own and the correct answer. Each room
   decides how much they see.
 - **Grades without effort.** Participation goes to the gradebook by itself, correct answers too if you like.
+- **See who drops out.** The analytics list students with low participation and show the results of all questions. Download
+  them as a table or as a PDF report.
 - **Tidy afterwards.** Answers can be deleted and the activity hidden some time after class. Participation and grades stay.
 
 ## Requirements
@@ -111,6 +113,24 @@ To offer extra material to students who got many questions wrong, open the setti
 access > Add restriction > Grade**. Select the grade for correct answers and set the highest percentage that still gets the
 material.
 
+## Analytics and export
+
+Open the room and choose **Analytics**. The page can show names of students, so don't open it while the projector is on.
+
+- **Participation:** students who answered less than 60% of the questions, or any other percentage you enter. Students who joined
+  the course late count from the first question on, as in the grade. Students whose enrolment has ended or is suspended are not
+  listed.
+- **Questions:** answers and the share of correct answers for each round, newest or hardest questions first. Questions nobody
+  answered are not listed.
+- **Tables:** participation of all students, or the results of all questions, in every format your site offers for data, by
+  default CSV, Excel, ODS, JSON and others. Text that looks like a formula gets an apostrophe in front of it. The JSON format has
+  the same field names in every language.
+- **PDF report:** the results of all questions without names of students, so you can share it. Words from word clouds appear
+  in it as they were typed. Characters that the PDF font of Moodle lacks, such as Chinese ones, need another font on your server.
+
+Single answers are not exported. The figures come from the final counts, so they stay after the clean-up has deleted the
+answers. Opening the analytics and downloading files is logged.
+
 ## Clean-up after class
 
 By default everything is kept. In the settings of a room you can have answers deleted, the activity hidden, or both, some time
@@ -135,7 +155,7 @@ A course reset deletes answers, results and participation. Question decks, setti
 | `mod/classpoll:addinstance` | Teacher, manager | Add a poll room to a course |
 | `mod/classpoll:view` | Everybody in the course | Open the room |
 | `mod/classpoll:vote` | Student | Answer questions |
-| `mod/classpoll:control` | Non-editing teacher, teacher, manager | Prepare and ask questions, see results |
+| `mod/classpoll:control` | Non-editing teacher, teacher, manager | Prepare and ask questions, see and export results and participation |
 
 To try the student side as a teacher, switch your role to student.
 

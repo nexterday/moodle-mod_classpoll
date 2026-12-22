@@ -80,6 +80,7 @@ final class console implements renderable, templatable {
             'decksize' => count($questions),
             'next' => $deck->next(),
             'deckurl' => (new \moodle_url('/mod/classpoll/deck.php', ['id' => $this->room->cm->id]))->out(false),
+            'analyticsurl' => (new \moodle_url('/mod/classpoll/analytics.php', ['id' => $this->room->cm->id]))->out(false),
             'results' => json_encode(results::current($this->room)),
             'presets' => array_map(
                 fn(string $name): array => ['name' => $name, 'label' => get_string('preset:' . $name, 'mod_classpoll')],

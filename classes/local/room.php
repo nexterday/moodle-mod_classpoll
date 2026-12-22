@@ -111,6 +111,15 @@ final class room {
     }
 
     /**
+     * Name of the room as plain text, for files.
+     *
+     * @return string
+     */
+    public function plain_name(): string {
+        return format_string($this->poll->name, true, ['context' => $this->context, 'escape' => false]);
+    }
+
+    /**
      * PIN as the projector shows it.
      *
      * @return string With a space before the part that changes, if there is one.

@@ -112,7 +112,7 @@ function classpoll_delete_instance(int $id): bool {
 }
 
 /**
- * Add the question deck to the navigation of a room.
+ * Add the pages for lecturers to the navigation of a room.
  *
  * @param settings_navigation $settings Settings navigation.
  * @param navigation_node $node Node of the room.
@@ -120,9 +120,11 @@ function classpoll_delete_instance(int $id): bool {
 function classpoll_extend_settings_navigation(settings_navigation $settings, navigation_node $node): void {
     $page = $settings->get_page();
     if (has_capability('mod/classpoll:control', $page->context)) {
-        $url = new moodle_url('/mod/classpoll/deck.php', ['id' => $page->cm->id]);
-        $text = get_string('deck', 'mod_classpoll');
-        $node->add($text, $url, navigation_node::TYPE_SETTING, null, 'mod_classpoll_deck');
+        foreach (['deck', 'analytics'] as $name) {
+            $url = new moodle_url("/mod/classpoll/$name.php", ['id' => $page->cm->id]);
+            $text = get_string($name, 'mod_classpoll');
+            $node->add($text, $url, navigation_node::TYPE_SETTING, null, 'mod_classpoll_' . $name);
+        }
     }
 }
 

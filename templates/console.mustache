@@ -36,6 +36,7 @@
     * hasdeck, decksize - whether there are any and how many
     * next - prepared question that comes next, 0 at the end
     * deckurl - address of the page to prepare questions
+    * analyticsurl - address of the page with participation and results
 
     Example context (json):
     {
@@ -55,7 +56,8 @@
         "hasdeck": true,
         "decksize": 1,
         "next": 1,
-        "deckurl": "https://moodle.example.edu/mod/classpoll/deck.php?id=2"
+        "deckurl": "https://moodle.example.edu/mod/classpoll/deck.php?id=2",
+        "analyticsurl": "https://moodle.example.edu/mod/classpoll/analytics.php?id=2"
     }
 }}
 <div class="clp-console" id="clp-console-{{uniqid}}" data-pollid="{{pollid}}" data-results="{{results}}" data-next="{{next}}"
@@ -140,7 +142,10 @@
                 {{#anonymous}}
                     <p class="clp-hint">{{#str}}anonymousnote, mod_classpoll{{/str}}</p>
                 {{/anonymous}}
-                <p><a class="clp-link" href="{{deckurl}}">{{#str}}editdeck, mod_classpoll{{/str}}</a></p>
+                <p class="clp-controls">
+                    <a class="clp-link" href="{{deckurl}}">{{#str}}editdeck, mod_classpoll{{/str}}</a>
+                    <a class="clp-link" href="{{analyticsurl}}">{{#str}}analytics, mod_classpoll{{/str}}</a>
+                </p>
             </section>
         </div>
 
