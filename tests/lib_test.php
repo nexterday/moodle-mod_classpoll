@@ -89,6 +89,21 @@ final class lib_test extends room_testcase {
     }
 
     /**
+     * Administrators see the risks of the capabilities when they assign them.
+     */
+    public function test_capability_risks(): void {
+        $risks = [
+            'addinstance' => RISK_XSS,
+            'view' => 0,
+            'vote' => RISK_SPAM,
+            'control' => RISK_SPAM | RISK_PERSONAL,
+        ];
+        foreach ($risks as $name => $risk) {
+            $this->assertSame($risk, (int) get_capability_info("mod/classpoll:$name")->riskbitmask, $name);
+        }
+    }
+
+    /**
      * Opening a room is logged.
      */
     public function test_view_is_logged(): void {
