@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Moodle now shows the risks of two permissions where administrators assign them: asking questions and seeing results gives access
+  to personal data, and typed answers appear on the projector. Who may do what stays the same.
+
 ## 1.0.0
 
 - First stable release. No changes to the functions since 1.0.0-rc2.

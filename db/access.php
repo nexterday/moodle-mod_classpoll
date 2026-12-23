@@ -47,15 +47,18 @@ $capabilities = [
             'manager' => CAP_ALLOW,
         ],
     ],
-    // Only students vote, so staff never show up in participation figures.
+    // Only students vote, so staff never show up in participation figures. Typed answers appear on the projector.
     'mod/classpoll:vote' => [
+        'riskbitmask' => RISK_SPAM,
         'captype' => 'write',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes' => [
             'student' => CAP_ALLOW,
         ],
     ],
+    // Covers the questions students see, and the participation and exports with names.
     'mod/classpoll:control' => [
+        'riskbitmask' => RISK_SPAM | RISK_PERSONAL,
         'captype' => 'write',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes' => [

@@ -2,6 +2,12 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 1.0.1
+
+- Nothing to set up. The upgrade adds the risks "personal" and "spam" to `mod/classpoll:control` and "spam" to `mod/classpoll:vote`.
+  Roles and permissions do not change. If you gave `mod/classpoll:control` to a role of your own, check who has it: it shows the
+  participation of named students.
+
 ## 1.0.0
 
 - Nothing to set up. The database tables, the web services and their fields are the same as in 1.0.0-rc2.
