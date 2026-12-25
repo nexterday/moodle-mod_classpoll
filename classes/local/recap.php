@@ -95,7 +95,7 @@ final class recap {
         [$insql, $params] = $DB->get_in_or_equal(array_keys($sessions));
         $rows = $DB->get_records_select(
             'classpoll_responses',
-            "sessionid $insql AND userid = ?",
+            "sessionid $insql AND userid = ? AND counted = 1",
             [...$params, $userid],
             'round, id',
             'id, sessionid, answer'

@@ -99,6 +99,28 @@ final class session_manager_test extends room_testcase {
     }
 
     /**
+     * An answer that missed the count, because its request broke off, shows up nowhere.
+     */
+    public function test_uncounted_answers_are_left_out(): void {
+        global $DB;
+        $this->create_room();
+        $deck = new deck($this->room);
+        $deck->add([new question('text', 'Why?')]);
+        $id = (int) $this->manager->ask(array_key_first($deck->questions()))->id;
+        $this->vote(0, 'Counted');
+        $this->manager->act($id, 'finish');
+        $late = (int) $this->students[1]->id;
+        $DB->insert_record('classpoll_responses', [
+            'sessionid' => $id, 'round' => 1, 'voterkey' => "u$late", 'userid' => $late, 'answer' => 'Late',
+        ]);
+        $session = $DB->get_record('classpoll_sessions', ['id' => $id]);
+        $this->assertSame(['Counted'], results::for_session($session)['texts']);
+        $recap = new recap($this->room);
+        $this->assertSame('Counted', $recap->entries((int) $this->students[0]->id)[0]['answer']);
+        $this->assertSame('', $recap->entries($late)[0]['answer']);
+    }
+
+    /**
      * A purge of all caches during a lecture does not end the question.
      */
     public function test_state_survives_a_cache_purge(): void {

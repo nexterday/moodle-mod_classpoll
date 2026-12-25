@@ -260,6 +260,27 @@ final class session_manager {
     }
 
     /**
+     * Mark the answers that count. From now on they cannot change, and answers without the mark are not part of the result.
+     *
+     * An answer that was on its way when voting stopped may be written at any moment while the session is being closed. The mark
+     * decides for the result, the participation and the message to the student alike. See also {@see ballot::submit()}.
+     *
+     * The rows are found first and then changed by their ID. Changing them by session would lock the index as well, and the
+     * database could then end this transaction because of a late answer that is being deleted.
+     *
+     * @param int $sessionid Session that takes no more answers.
+     */
+    private function fix_answers(int $sessionid): void {
+        global $DB;
+        $ids = $DB->get_fieldset('classpoll_responses', 'id', ['sessionid' => $sessionid]);
+        sort($ids, SORT_NUMERIC);
+        foreach (array_chunk($ids, 500) as $chunk) {
+            [$insql, $params] = $DB->get_in_or_equal($chunk);
+            $DB->set_field_select('classpoll_responses', 'counted', 1, "id $insql", $params);
+        }
+    }
+
+    /**
      * End a session: keep the final counts, credit participation and forget who is behind anonymous answers.
      *
      * @param \stdClass $session Session, updated in place.
@@ -267,7 +288,8 @@ final class session_manager {
     private function close(\stdClass $session): void {
         global $DB;
         $question = question::find((int) $session->questionid);
-        $tallies = tally::count((int) $session->id, $question);
+        $this->fix_answers((int) $session->id);
+        $tallies = tally::count((int) $session->id, $question, true);
         $scored = $tallies && participation::is_scored($session, $question);
         participation::record($this->room, $session, $scored);
         $session->status = self::CLOSED;

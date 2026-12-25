@@ -61,7 +61,9 @@ class backup_classpoll_activity_structure_step extends backup_activity_structure
             'timefrozen', 'timeended', 'timepurged',
         ]);
         $responses = new backup_nested_element('responses');
-        $response = new backup_nested_element('response', ['id'], ['round', 'voterkey', 'userid', 'answer', 'timemodified']);
+        $response = new backup_nested_element('response', ['id'], [
+            'round', 'voterkey', 'userid', 'answer', 'counted', 'timemodified',
+        ]);
         $participations = new backup_nested_element('participations');
         $participation = new backup_nested_element('participation', ['id'], [
             'userid', 'attended', 'scored', 'correct', 'timemodified',
@@ -89,7 +91,7 @@ class backup_classpoll_activity_structure_step extends backup_activity_structure
             );
             // The key of a named answer is made of the user ID, which changes when the backup is restored.
             $response->set_source_sql(
-                "SELECT id, round, CASE WHEN userid > 0 THEN '' ELSE voterkey END AS voterkey, userid, answer, timemodified
+                "SELECT id, round, CASE WHEN userid > 0 THEN '' ELSE voterkey END AS voterkey, userid, answer, counted, timemodified
                    FROM {classpoll_responses}
                   WHERE sessionid = ?
                ORDER BY id",

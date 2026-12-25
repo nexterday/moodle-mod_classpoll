@@ -20,6 +20,7 @@ namespace mod_classpoll\local;
 
 use mod_classpoll\room_testcase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -90,51 +91,118 @@ final class ballot_test extends room_testcase {
     }
 
     /**
-     * An answer that is being saved while the question ends is refused and not kept, because it was not counted.
+     * What a student reads about an answer that is being saved while the question ends is what the result says.
+     *
+     * @param string|null $before Answer the student gave earlier, null for none.
+     * @param string $answer Answer that is on its way.
+     * @param int $moment Which look at the clock ends the question: 2 before the answer is written, 3 after it.
+     * @param string|null $counted Answer in the result, null for none.
+     * @param bool $saved Whether the student is told that the answer was saved.
+     * @dataProvider end_provider
      */
-    public function test_answer_during_the_end_is_refused(): void {
+    #[DataProvider('end_provider')]
+    public function test_answer_during_the_end(?string $before, string $answer, int $moment, ?string $counted, bool $saved): void {
+        global $DB;
+        $this->create_room();
+        $id = (int) $this->manager->start('abcd')->id;
+        $this->vote(1, 'D');
+        if ($before !== null) {
+            $this->vote(0, $before);
+        }
+        // During the seconds after a pause the clock is read three times: at the check, before the write and after it.
+        $DB->update_record('classpoll_sessions', ['id' => $id, 'status' => session_manager::FROZEN, 'timefrozen' => 1000]);
+        $manager = $this->manager;
+        \core\di::set(\core\clock::class, new class ($moment, fn() => $manager->act($id, 'finish')) implements \core\clock {
+            /** @var int How often the time was read. */
+            private int $reads = 0;
+
+            /**
+             * Constructor.
+             *
+             * @param int $moment Which reading runs the action.
+             * @param \Closure $action Action.
+             */
+            public function __construct(
+                /** @var int Which reading runs the action. */
+                private readonly int $moment,
+                /** @var \Closure Action. */
+                private readonly \Closure $action
+            ) {
+            }
+
+            #[\Override]
+            public function now(): \DateTimeImmutable {
+                return new \DateTimeImmutable('@' . $this->time());
+            }
+
+            #[\Override]
+            public function time(): int {
+                if (++$this->reads === $this->moment) {
+                    ($this->action)();
+                }
+                return $this->reads < $this->moment ? 1000 : 1001 + ballot::GRACE;
+            }
+        });
+        $student = (int) $this->students[0]->id;
+        try {
+            (new ballot($this->room))->submit($id, 1, $answer, $student);
+            $told = true;
+        } catch (\moodle_exception $e) {
+            $this->assertSame('error:votingclosed', $e->errorcode);
+            $told = false;
+        }
+        $this->assertSame($saved, $told);
+
+        $session = $DB->get_record('classpoll_sessions', ['id' => $id]);
+        $this->assertSame(session_manager::CLOSED, $session->status);
+        $expected = array_count_values(array_filter([$counted, 'D']));
+        $this->assertEquals([1 => $expected], json_decode($session->tallies, true));
+        $this->assertSame((string) $counted, ballot::current_answer($session, $student));
+        $this->assertSame($counted === null ? 0 : 1, participation::attended($this->room->id(), $student));
+        $this->assertSame(0, $DB->count_records('classpoll_responses', ['counted' => 0]));
+    }
+
+    /**
+     * New and changed answers on both sides of the count.
+     *
+     * @return array[]
+     */
+    public static function end_provider(): array {
+        return [
+            'new, written before the count' => [null, 'B', 3, 'B', true],
+            'new, written after the count' => [null, 'B', 2, null, false],
+            'changed before the count' => ['A', 'B', 3, 'B', true],
+            'changed after the count' => ['A', 'B', 2, 'A', false],
+            'sent again after the count' => ['A', 'A', 2, 'A', true],
+        ];
+    }
+
+    /**
+     * An answer that comes too late after a pause is taken back, and the question can go on.
+     */
+    public function test_late_answer_is_taken_back(): void {
         global $DB;
         $this->create_room();
         $id = (int) $this->manager->start('abcd')->id;
         $this->vote(1, 'A');
-        foreach ([0 => null, 1 => 'A'] as $student => $before) {
-            // The time is read between the check of the session and the write.
-            \core\di::set(\core\clock::class, new class ($DB, $id) implements \core\clock {
-                /**
-                 * Constructor.
-                 *
-                 * @param \moodle_database $db Database.
-                 * @param int $id Session.
-                 */
-                public function __construct(
-                    /** @var \moodle_database Database. */
-                    private readonly \moodle_database $db,
-                    /** @var int Session. */
-                    private readonly int $id
-                ) {
-                }
-
-                #[\Override]
-                public function now(): \DateTimeImmutable {
-                    return new \DateTimeImmutable('@' . $this->time());
-                }
-
-                #[\Override]
-                public function time(): int {
-                    $this->db->set_field('classpoll_sessions', 'status', session_manager::CLOSED, ['id' => $this->id]);
-                    return 1;
-                }
-            });
+        $DB->update_record('classpoll_sessions', ['id' => $id, 'status' => session_manager::FROZEN, 'timefrozen' => 1000]);
+        foreach ([0 => '', 1 => 'A'] as $student => $before) {
+            $clock = $this->createStub(\core\clock::class);
+            $clock->method('time')->willReturnOnConsecutiveCalls(1000, 1000, 1001 + ballot::GRACE);
+            \core\di::set(\core\clock::class, $clock);
             try {
-                (new ballot($this->room))->submit($id, 1, 'B', (int) $this->students[$student]->id);
+                $this->vote($student, 'B');
                 $this->fail('The answer was confirmed.');
             } catch (\moodle_exception $e) {
                 $this->assertSame('error:votingclosed', $e->errorcode);
             }
-            $answer = $DB->get_field('classpoll_responses', 'answer', ['userid' => $this->students[$student]->id]);
-            $this->assertSame($before, $answer === false ? null : $answer);
-            $DB->set_field('classpoll_sessions', 'status', session_manager::OPEN, ['id' => $id]);
+            $session = session_manager::find_active($this->room->id());
+            $this->assertSame($before, ballot::current_answer($session, (int) $this->students[$student]->id));
         }
+        \core\di::set(\core\clock::class, new \core\system_clock());
+        $this->manager->act($id, 'resume');
+        $this->vote(1, 'C');
+        $this->assertSame('C', ballot::current_answer($session, (int) $this->students[1]->id));
     }
 
     /**
