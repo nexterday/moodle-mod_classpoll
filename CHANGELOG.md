@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.2 (2026-12-25)
+
+- Votes sent at the very moment a question ends are counted or refused. Before, students could read "saved" although their vote was
+  missing in the result.
+- Separate groups: teachers who may not see all groups find only the students of their own groups in the participation table, its
+  downloads and the report. Before, they saw the names and email addresses of all students. Results of questions still count everybody.
+- Questions typed on the console may contain characters such as "<". Before, a question like "Is n<30 enough?" was refused.
+- Long answers stand below each other on the answer screen, not in narrow columns. On the console they stand above the bars on phones
+  and tablets, so the bars stay readable.
+- A refused action, such as a click on a question that another tab has already ended, no longer leaves a database transaction open
+  and an entry in the error log.
+- The links to the question deck and the analytics no longer touch the buttons above them.
+- The list of questions to import no longer touches the category field, and the deck leaves room between labels and answers.
+
 ## 1.0.1
 
 - Moodle now shows the risks of two permissions where administrators assign them: asking questions and seeing results gives access

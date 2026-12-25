@@ -21,6 +21,7 @@
 
     Context variables required for this template:
     * style - colours of the site as CSS, may be empty
+    * limited - whether the current user sees only the students of the own groups
     * figures - figures at the top, each with label and value
     * hasquestions - whether any question has ended
     * cmid - course module
@@ -33,6 +34,7 @@
     Example context (json):
     {
         "style": "",
+        "limited": false,
         "figures": [{"label": "Questions", "value": 12}, {"label": "Average participation", "value": "74%"}],
         "hasquestions": true,
         "cmid": 2,
@@ -90,6 +92,7 @@
     {{/hasquestions}}
     {{#hasquestions}}
         <p>{{#str}}analytics:desc, mod_classpoll{{/str}}</p>
+        {{#limited}}<p>{{#str}}owngroups, mod_classpoll{{/str}}</p>{{/limited}}
         <dl class="clp-figures">
             {{#figures}}
                 <div class="clp-card">

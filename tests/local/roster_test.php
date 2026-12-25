@@ -87,6 +87,50 @@ final class roster_test extends room_testcase {
     }
 
     /**
+     * With separate groups, lecturers without access to all groups see only the students of their own ones.
+     */
+    public function test_separate_groups(): void {
+        $this->create_room([], ['groupmode' => SEPARATEGROUPS]);
+        $this->lecture();
+        $generator = $this->getDataGenerator();
+        $course = $this->room->cm->get_course();
+        $mine = $generator->create_group(['courseid' => $course->id]);
+        $other = $generator->create_group(['courseid' => $course->id]);
+        $tutor = $generator->create_and_enrol($course, 'teacher');
+        $loner = $generator->create_and_enrol($course, 'teacher');
+        groups_add_member($mine, $tutor);
+        groups_add_member($mine, $this->students[1]);
+        groups_add_member($other, $this->students[0]);
+        [$all, $some, $none] = array_map(fn(\stdClass $student): int => (int) $student->id, $this->students);
+
+        $this->assertSame([$none, $some, $all], $this->ids());
+        $this->assertFalse((new roster($this->room))->is_limited());
+
+        $this->setUser($tutor);
+        $roster = new roster($this->room);
+        $this->assertTrue($roster->is_limited());
+        $this->assertSame([$some], $this->ids());
+        $this->assertSame([], $this->ids(50));
+        $this->assertSame(1, $roster->count_below(100));
+        $this->assertSame(['students' => 1, 'percent' => 67], $roster->summary());
+        $this->assertCount(1, iterator_to_array((new export($this->room, export::STUDENTS))->rows(), false));
+
+        // In no group means nobody, not everybody.
+        $this->setUser($loner);
+        $this->assertSame([], $this->ids());
+        $this->assertSame([0, 0], [(new roster($this->room))->summary()['students'], (new roster($this->room))->count_below(100)]);
+    }
+
+    /**
+     * Without separate groups everybody who runs the room sees all students.
+     */
+    public function test_visible_groups(): void {
+        $this->create_room([], ['groupmode' => VISIBLEGROUPS]);
+        $this->setUser($this->getDataGenerator()->create_and_enrol($this->room->cm->get_course(), 'teacher'));
+        $this->assertCount(3, $this->ids());
+    }
+
+    /**
      * Before the first question nobody has low participation.
      */
     public function test_empty_room(): void {

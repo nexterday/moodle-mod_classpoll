@@ -3,7 +3,7 @@
 A Moodle activity for asking your class a question and watching the answers come in. Students scan a QR code or type a
 short PIN and answer on their phones. Everything runs on your own Moodle server.
 
-**Status:** stable, version 1.0.1. Tested on an iPhone and an Android phone, in the browser and in the Moodle App.
+**Status:** stable, version 1.0.2. Version 1.0.1 was tested on an iPhone and an Android phone, in the browser and in the Moodle App.
 
 This is a hobby project, built and maintained in spare time. Support and fixes come as time allows.
 
@@ -257,7 +257,8 @@ answer page work with a keyboard. Screen readers announce new questions and save
 
 - The filter for offensive words cannot catch everything. An administrator can turn off open answers and word clouds.
 - Questions about a picture need sight, even with a description and keyboard control. Offer another way to take part if needed.
-- Groups are not supported.
+- A question always goes to everybody in the room, and its result counts all answers. If the course has separate groups, lecturers
+  who may not access all groups see and export the participation of their own groups only.
 
 ## Contributing
 

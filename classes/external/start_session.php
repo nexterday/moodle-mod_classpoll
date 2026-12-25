@@ -44,7 +44,7 @@ final class start_session extends external_api {
         return new external_function_parameters([
             'pollid' => new external_value(PARAM_INT, 'Room'),
             'preset' => new external_value(PARAM_ALPHANUM, 'abcd, abcde, truefalse, yesno, scale5, numeric, wordcloud or text'),
-            'prompt' => new external_value(PARAM_TEXT, 'Question text', VALUE_DEFAULT, ''),
+            'prompt' => new external_value(PARAM_RAW, 'Question text, plain text', VALUE_DEFAULT, ''),
         ]);
     }
 

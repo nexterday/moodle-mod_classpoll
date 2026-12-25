@@ -43,6 +43,9 @@ final class roster {
     /** @var bool Whether any question counts towards correctness. */
     public readonly bool $scored;
 
+    /** @var int[]|null Groups the current user is limited to, null if there is no limit. */
+    private readonly ?array $groups;
+
     /** @var fields Names, and what the current user may see to tell students apart. */
     private readonly fields $fields;
 
@@ -58,7 +61,35 @@ final class roster {
         global $DB;
         $this->total = $DB->count_records('classpoll_sessions', ['pollid' => $room->id(), 'counted' => 1]);
         $this->scored = $DB->record_exists('classpoll_sessions', ['pollid' => $room->id(), 'scored' => 1]);
+        $this->groups = self::own_groups($room);
         $this->fields = fields::for_identity($room->context)->with_name();
+    }
+
+    /**
+     * Whether the current user sees only the students of the own groups.
+     *
+     * @return bool
+     */
+    public function is_limited(): bool {
+        return $this->groups !== null;
+    }
+
+    /**
+     * Groups whose students the current user may see.
+     *
+     * Rooms have no group mode of their own, so the one of the course counts, as in its list of participants.
+     *
+     * @param room $room Room.
+     * @return int[]|null Null for all students. An empty list means nobody.
+     */
+    private static function own_groups(room $room): ?array {
+        global $USER;
+        $course = $room->cm->get_course();
+        $separate = (int) groups_get_course_groupmode($course) === SEPARATEGROUPS;
+        if (!$separate || has_capability('moodle/site:accessallgroups', $room->context)) {
+            return null;
+        }
+        return array_keys(groups_get_all_groups($course->id, $USER->id, $course->defaultgroupingid, 'g.*', false, true));
     }
 
     /**
@@ -172,11 +203,12 @@ final class roster {
      * @return array SQL that starts with FROM, and its parameters.
      */
     private function from(?int $threshold = null, string $joins = ''): array {
-        [$enrolled, $params] = get_enrolled_sql($this->room->context, 'mod/classpoll:vote', 0, true);
+        [$enrolled, $params] = get_enrolled_sql($this->room->context, 'mod/classpoll:vote', $this->groups ?? 0, true);
         $params['clppollid'] = $this->room->id();
-        $where = '';
+        // Moodle takes an empty list of groups for no limit.
+        $where = $this->groups === [] ? 'WHERE 1 = 0' : 'WHERE 1 = 1';
         if ($threshold !== null) {
-            $where = 'WHERE COALESCE(p.attended, 0) < :clpneeded';
+            $where .= ' AND COALESCE(p.attended, 0) < :clpneeded';
             $params['clpneeded'] = $this->needed($threshold);
         }
         $sql = "FROM ($enrolled) e
