@@ -155,18 +155,27 @@ final class room {
      *
      * @param callable $change Makes the change and returns a result.
      * @param callable|null $publish Runs after the change was saved, before anybody else can make the next one.
+     * @param callable|null $prepare Runs before the transaction starts, so everybody sees at once what it saves.
      * @return mixed What the change returned.
      * @throws \moodle_exception If another change takes too long.
      */
-    public function exclusive(callable $change, ?callable $publish = null): mixed {
+    public function exclusive(callable $change, ?callable $publish = null, ?callable $prepare = null): mixed {
         global $DB;
         $lock = \core\lock\lock_config::get_lock_factory('mod_classpoll')->get_lock('room' . $this->id(), 5);
         if (!$lock) {
             throw new \moodle_exception('error:busy', 'mod_classpoll');
         }
         try {
+            if ($prepare) {
+                $prepare();
+            }
             $transaction = $DB->start_delegated_transaction();
-            $result = $change();
+            try {
+                $result = $change();
+            } catch (\Throwable $e) {
+                // Throws the exception again.
+                $transaction->rollback($e);
+            }
             $transaction->allow_commit();
             if ($publish) {
                 $publish();

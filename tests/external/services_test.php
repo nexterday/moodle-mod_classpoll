@@ -58,13 +58,13 @@ final class services_test extends room_testcase {
         $pollid = $this->room->id();
         $started = external_api::clean_returnvalue(
             start_session::execute_returns(),
-            start_session::execute($pollid, 'yesno', 'Is 2 < 3 & 3 > 2?')
+            start_session::execute($pollid, 'yesno', 'Is n<3 & <b> a tag?')
         );
         $this->assertSame('open', $started['status']);
 
         $this->setUser($this->students[0]);
         $state = external_api::clean_returnvalue(get_state::execute_returns(), get_state::execute($pollid));
-        $this->assertSame('Is 2 < 3 & 3 > 2?', $state['prompt']);
+        $this->assertSame('Is n<3 & <b> a tag?', $state['prompt']);
         $this->assertNotEmpty($state['ticket']);
         $vote = submit_vote::execute($pollid, $state['sessionid'], $state['round'], 'yes');
         $this->assertSame(['answer' => 'yes'], external_api::clean_returnvalue(submit_vote::execute_returns(), $vote));

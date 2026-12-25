@@ -72,6 +72,33 @@ final class session_manager_test extends room_testcase {
     }
 
     /**
+     * Voting ends before the answers are counted, and only if the request is valid.
+     */
+    public function test_voting_stops_before_the_count(): void {
+        global $DB;
+        $this->preventResetByRollback();
+        $this->create_room();
+        $id = (int) $this->manager->start('abcd')->id;
+        foreach ([fn() => $this->manager->ask(0), fn() => $this->manager->act($id + 1, 'finish')] as $wrong) {
+            try {
+                $wrong();
+                $this->fail('A wrong request was accepted.');
+            } catch (\moodle_exception $e) {
+                $this->assertSame('open', $DB->get_field('classpoll_sessions', 'status', ['id' => $id]));
+            }
+        }
+        $order = [];
+        $status = function () use ($DB, $id, &$order): void {
+            $order[] = $DB->get_field('classpoll_sessions', 'status', ['id' => $id]);
+        };
+        $stop = new \ReflectionMethod($this->manager, 'stop_voting');
+        $this->room->exclusive($status, $status, fn() => $stop->invoke($this->manager));
+        $this->assertSame(['frozen', 'frozen'], $order);
+        $this->expectExceptionMessage(get_string('error:votingclosed', 'mod_classpoll'));
+        $this->vote(0, 'A');
+    }
+
+    /**
      * A purge of all caches during a lecture does not end the question.
      */
     public function test_state_survives_a_cache_purge(): void {
@@ -244,6 +271,26 @@ final class session_manager_test extends room_testcase {
         $this->manager->start('abcd');
         $this->expectExceptionMessage(get_string('error:sessionover', 'mod_classpoll'));
         $this->manager->act($old, 'finish');
+    }
+
+    /**
+     * A refused action leaves no transaction open and the running question as it is.
+     */
+    public function test_refused_action_ends_the_transaction(): void {
+        global $DB;
+        $this->preventResetByRollback();
+        $this->create_room();
+        $old = (int) $this->manager->start('abcd')->id;
+        $new = (int) $this->manager->start('abcd')->id;
+        try {
+            $this->manager->act($old, 'reveal');
+            $this->fail('The session is over.');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('error:sessionover', $e->errorcode);
+        }
+        $this->assertFalse($DB->is_transaction_started());
+        $this->manager->act($new, 'freeze');
+        $this->assertEquals(session_manager::FROZEN, $DB->get_field('classpoll_sessions', 'status', ['id' => $new]));
     }
 
     /**

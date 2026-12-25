@@ -37,6 +37,9 @@ const SCALE = 1000;
 const STEP = 20;
 const LARGE_STEP = 100;
 
+/** Labels with more characters are sentences and get a line of their own. */
+const LONGLABEL = 30;
+
 /** Direction of the arrow keys. */
 const ARROWS = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
 
@@ -162,6 +165,7 @@ class Responder {
             button.textContent = label;
             return button;
         }));
+        this.region('choices').classList.toggle('clp-choices-long', state.choices.some(({label}) => label.length > LONGLABEL));
         const typed = state.maxlength > 0;
         const input = this.region('input');
         this.region('choices').hidden = typed || state.picture !== '';

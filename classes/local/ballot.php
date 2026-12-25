@@ -109,24 +109,56 @@ final class ballot {
      * @param string $answer Answer that has been checked.
      * @param int $userid Student, 0 for visitors.
      * @param string $voterkey Key of the voter.
+     * @throws \moodle_exception If voting ended while the answer was being saved.
      */
     private function save(\stdClass $session, string $answer, int $userid, string $voterkey): void {
         global $DB;
         $key = ['sessionid' => $session->id, 'round' => $session->round, 'voterkey' => $voterkey];
         $values = ['answer' => $answer, 'timemodified' => $session->anonymous ? 0 : $this->clock->time()];
-        $id = $DB->get_field('classpoll_responses', 'id', $key);
-        if (!$id) {
+        $old = $DB->get_record('classpoll_responses', $key, 'id, answer, timemodified');
+        $id = (int) ($old->id ?? 0);
+        if (!$old) {
             try {
-                $DB->insert_record('classpoll_responses', $key + $values + ['userid' => $session->anonymous ? 0 : $userid]);
-                return;
+                $id = $DB->insert_record('classpoll_responses', $key + $values + ['userid' => $session->anonymous ? 0 : $userid]);
             } catch (\dml_write_exception $e) {
                 // A second tap may have been saved in the meantime. The unique index keeps one answer per person.
-                $id = $DB->get_field('classpoll_responses', 'id', $key);
-                if (!$id) {
+                $old = $DB->get_record('classpoll_responses', $key, 'id, answer, timemodified');
+                if (!$old) {
                     throw $e;
                 }
+                $id = (int) $old->id;
             }
         }
-        $DB->update_record('classpoll_responses', ['id' => $id] + $values);
+        if ($old) {
+            $DB->update_record('classpoll_responses', ['id' => $id] + $values);
+        }
+        if (!$this->is_in_time($id, (int) $session->round)) {
+            if ($old) {
+                $DB->update_record('classpoll_responses', $old);
+            } else {
+                $DB->delete_records('classpoll_responses', ['id' => $id]);
+            }
+            throw new \moodle_exception('error:votingclosed', 'mod_classpoll');
+        }
+    }
+
+    /**
+     * Whether voting was still possible after an answer had been saved. Only then it is certain to be counted.
+     *
+     * @param int $id Record of classpoll_responses. Joining the table that was just written keeps the query away from read
+     *     replicas, which may be behind.
+     * @param int $round Round.
+     * @return bool
+     */
+    private function is_in_time(int $id, int $round): bool {
+        global $DB;
+        $session = $DB->get_record_sql(
+            'SELECT s.id, s.status, s.round, s.timefrozen
+               FROM {classpoll_responses} r
+               JOIN {classpoll_sessions} s ON s.id = r.sessionid
+              WHERE r.id = ?',
+            [$id]
+        );
+        return $session && $this->accepts($session, $round);
     }
 }

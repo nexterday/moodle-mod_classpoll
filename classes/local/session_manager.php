@@ -97,7 +97,10 @@ final class session_manager {
     public function start(string $preset, string $prompt = ''): \stdClass {
         $question = presets::question($preset, $prompt);
         features::require_kind($question->qtype);
-        return $this->locked(fn(): \stdClass => $this->open($question->insert($this->room->id())));
+        return $this->locked(
+            fn(): \stdClass => $this->open($question->insert($this->room->id())),
+            fn() => $this->stop_voting()
+        );
     }
 
     /**
@@ -108,11 +111,13 @@ final class session_manager {
      * @throws \moodle_exception If the deck does not contain the question or the site does not allow its kind.
      */
     public function ask(int $questionid): \stdClass {
-        return $this->locked(function () use ($questionid): \stdClass {
-            $question = (new deck($this->room))->get($questionid);
-            features::require_kind($question->qtype);
-            return $this->open($question->id);
-        });
+        return $this->locked(
+            fn(): \stdClass => $this->open($questionid),
+            function () use ($questionid): void {
+                features::require_kind((new deck($this->room))->get($questionid)->qtype);
+                $this->stop_voting();
+            }
+        );
     }
 
     /**
@@ -146,6 +151,10 @@ final class session_manager {
             }
             $DB->update_record('classpoll_sessions', $session);
             return $session;
+        }, function () use ($sessionid, $action): void {
+            if ($action === 'finish') {
+                $this->stop_voting(fn(\stdClass $session): bool => (int) $session->id === $sessionid);
+            }
         });
     }
 
@@ -166,8 +175,26 @@ final class session_manager {
                     $this->close($session);
                 }
             },
-            fn() => (new live_state())->publish($this->room->id())
+            fn() => (new live_state())->publish($this->room->id()),
+            fn() => $this->stop_voting($old)
         );
+    }
+
+    /**
+     * Refuse further answers to the running session, because it is about to be counted.
+     *
+     * This has to be saved before the counting starts and not together with its result. Otherwise an answer that arrives in
+     * between is confirmed to the student but never counted. See also {@see ballot::submit()}.
+     *
+     * @param callable|null $which Takes the running session and tells whether it is meant, null for any session.
+     */
+    private function stop_voting(?callable $which = null): void {
+        global $DB;
+        $session = self::find_active($this->room->id());
+        if ($session && (!$which || $which($session))) {
+            // Without the time of the pause there is no grace period.
+            $DB->update_record('classpoll_sessions', ['id' => $session->id, 'status' => self::FROZEN, 'timefrozen' => 0]);
+        }
     }
 
     /**
@@ -261,9 +288,10 @@ final class session_manager {
      * Run a change alone, then tell the students.
      *
      * @param callable $change Makes the change and returns the session.
+     * @param callable $prepare Checks the request and stops the voting if the change ends a session.
      * @return \stdClass The session.
      */
-    private function locked(callable $change): \stdClass {
-        return $this->room->exclusive($change, fn() => (new live_state())->publish($this->room->id()));
+    private function locked(callable $change, callable $prepare): \stdClass {
+        return $this->room->exclusive($change, fn() => (new live_state())->publish($this->room->id()), $prepare);
     }
 }

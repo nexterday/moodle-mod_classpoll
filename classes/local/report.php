@@ -96,11 +96,15 @@ final class report {
      * @param analytics $analytics Figures.
      */
     private function overview(analytics $analytics): void {
-        $summary = (new roster($this->room))->summary();
+        $roster = new roster($this->room);
+        $summary = $roster->summary();
         $this->pdf->Ln(3);
         $this->figure('figure:questions', (string) count($analytics->questions()));
         $this->figure('figure:students', (string) $summary['students']);
         $this->figure('figure:participation', $summary['percent'] . '%');
+        if ($roster->is_limited()) {
+            $this->text(get_string('owngroups', 'mod_classpoll'));
+        }
         $gain = $analytics->gain();
         if ($gain['questions']) {
             $this->figure('figure:gain', sprintf('%+d', $gain['points']));

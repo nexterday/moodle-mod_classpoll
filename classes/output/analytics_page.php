@@ -89,6 +89,7 @@ final class analytics_page implements renderable, templatable {
             'style' => branding::style(),
             'figures' => $this->figures($summary, $low),
             'hasquestions' => $this->roster->total > 0,
+            'limited' => $this->roster->is_limited(),
             'cmid' => (int) $this->room->cm->id,
             'exporturl' => (new \moodle_url('/mod/classpoll/export.php'))->out(false),
             'formats' => $this->formats(),
@@ -163,6 +164,7 @@ final class analytics_page implements renderable, templatable {
     private function students(renderer_base $output, int $count): array {
         $rows = [];
         $threshold = $this->all ? null : $this->threshold;
+        $nobody = $this->roster->is_limited() ? 'nostudents_groups' : 'nostudents';
         foreach ($this->roster->students($threshold, $this->page, roster::PERPAGE) as $student) {
             $rows[] = [
                 'url' => (new \moodle_url('/user/view.php', [
@@ -188,7 +190,7 @@ final class analytics_page implements renderable, templatable {
             'scoring' => $this->roster->scored,
             'threshold' => $this->threshold,
             'all' => $this->all,
-            'nobody' => get_string($this->all ? 'nostudents' : 'nobodybelow', 'mod_classpoll', $this->threshold),
+            'nobody' => get_string($this->all ? $nobody : 'nobodybelow', 'mod_classpoll', $this->threshold),
             'paging' => $output->paging_bar($count, $this->page, roster::PERPAGE, $this->url()),
         ];
     }

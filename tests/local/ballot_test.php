@@ -90,6 +90,54 @@ final class ballot_test extends room_testcase {
     }
 
     /**
+     * An answer that is being saved while the question ends is refused and not kept, because it was not counted.
+     */
+    public function test_answer_during_the_end_is_refused(): void {
+        global $DB;
+        $this->create_room();
+        $id = (int) $this->manager->start('abcd')->id;
+        $this->vote(1, 'A');
+        foreach ([0 => null, 1 => 'A'] as $student => $before) {
+            // The time is read between the check of the session and the write.
+            \core\di::set(\core\clock::class, new class ($DB, $id) implements \core\clock {
+                /**
+                 * Constructor.
+                 *
+                 * @param \moodle_database $db Database.
+                 * @param int $id Session.
+                 */
+                public function __construct(
+                    /** @var \moodle_database Database. */
+                    private readonly \moodle_database $db,
+                    /** @var int Session. */
+                    private readonly int $id
+                ) {
+                }
+
+                #[\Override]
+                public function now(): \DateTimeImmutable {
+                    return new \DateTimeImmutable('@' . $this->time());
+                }
+
+                #[\Override]
+                public function time(): int {
+                    $this->db->set_field('classpoll_sessions', 'status', session_manager::CLOSED, ['id' => $this->id]);
+                    return 1;
+                }
+            });
+            try {
+                (new ballot($this->room))->submit($id, 1, 'B', (int) $this->students[$student]->id);
+                $this->fail('The answer was confirmed.');
+            } catch (\moodle_exception $e) {
+                $this->assertSame('error:votingclosed', $e->errorcode);
+            }
+            $answer = $DB->get_field('classpoll_responses', 'answer', ['userid' => $this->students[$student]->id]);
+            $this->assertSame($before, $answer === false ? null : $answer);
+            $DB->set_field('classpoll_sessions', 'status', session_manager::OPEN, ['id' => $id]);
+        }
+    }
+
+    /**
      * Only choices of the question are accepted.
      */
     public function test_unknown_choice_is_refused(): void {

@@ -44,6 +44,10 @@ const TOLERANCE = 1500;
 /** Actions that undo each other. Their buttons take turns. */
 const OPPOSITES = {freeze: 'resume', resume: 'freeze', reveal: 'hide', hide: 'reveal'};
 
+/** Labels with more characters are words or sentences. They get a line of their own on phones, sentences also on tablets. */
+const WORD = 5;
+const SENTENCE = 30;
+
 /** Where the browser remembers the theme of the projector. */
 const THEME_KEY = 'mod_classpoll/theme';
 
@@ -451,6 +455,9 @@ class Console {
         if (this.rows !== id) {
             this.rows = id;
             list.replaceChildren(...results.bars.map((bar) => this.createRow(bar)));
+            const longest = Math.max(0, ...results.bars.map(({label}) => label.length));
+            list.classList.toggle('clp-bars-words', longest > WORD);
+            list.classList.toggle('clp-bars-long', longest > SENTENCE);
         }
         results.bars.forEach((bar, i) => {
             const row = list.children[i];
