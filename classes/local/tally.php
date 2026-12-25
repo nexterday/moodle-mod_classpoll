@@ -58,11 +58,13 @@ final class tally {
      *
      * @param int $sessionid Session.
      * @param question $question Question of the session.
+     * @param bool $final Whether to count only the answers that belong to the result, once the session is being closed.
      * @return array Round => answer => number of students. What counts as the same answer depends on the kind of question.
      */
-    public static function count(int $sessionid, question $question): array {
+    public static function count(int $sessionid, question $question, bool $final = false): array {
         global $DB;
-        $rows = $DB->get_recordset('classpoll_responses', ['sessionid' => $sessionid], 'round, answer', 'id, round, answer');
+        $which = ['sessionid' => $sessionid] + ($final ? ['counted' => 1] : []);
+        $rows = $DB->get_recordset('classpoll_responses', $which, 'round, answer', 'id, round, answer');
         $counts = [];
         foreach ($rows as $row) {
             $round = (int) $row->round;

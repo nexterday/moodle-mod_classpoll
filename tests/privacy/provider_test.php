@@ -118,6 +118,7 @@ final class provider_test extends room_testcase {
         $this->assertSame([1, 0, 0], [$data->attended, $data->scored, $data->correct]);
         $this->assertSame('Is water wet?', $data->answers[0]['question']);
         $this->assertSame(get_string('choice:false', 'mod_classpoll'), $data->answers[0]['answer']);
+        $this->assertSame(get_string('yes'), $data->answers[0]['counted']);
     }
 
     /**

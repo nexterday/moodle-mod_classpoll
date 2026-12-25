@@ -90,10 +90,11 @@ final class restore_test extends room_testcase {
      * Back up the course and restore it as a new one.
      *
      * @param bool $users Whether to include users.
+     * @param bool $old Whether to make the file look like one of version 1.0.2, which did not mark counted answers.
      * @return room The room of the new course.
      */
-    private function copy_course(bool $users): room {
-        global $DB, $USER;
+    private function copy_course(bool $users, bool $old = false): room {
+        global $CFG, $DB, $USER;
         $this->setAdminUser();
         $courseid = (int) $this->room->poll->course;
         $mode = $users ? \backup::MODE_GENERAL : \backup::MODE_IMPORT;
@@ -112,6 +113,12 @@ final class restore_test extends room_testcase {
         if (isset($results['backup_destination'])) {
             $path = make_backup_temp_directory($id);
             $results['backup_destination']->extract_to_pathname(get_file_packer('application/vnd.moodle.backup'), $path);
+        }
+        if ($old) {
+            [$file] = glob("$CFG->tempdir/backup/$id/activities/classpoll_*/classpoll.xml");
+            $xml = preg_replace('~(</answer>\s*)<counted>1</counted>~', '$1', file_get_contents($file), -1, $changed);
+            $this->assertSame(3, $changed);
+            file_put_contents($file, $xml);
         }
 
         $newid = \restore_dbops::create_new_course('Copy', 'copy', get_course($courseid)->category);
@@ -167,6 +174,29 @@ final class restore_test extends room_testcase {
         $this->assertEquals([1, 1], [$counts->scored, $counts->correct]);
         $keys = $DB->get_fieldset('classpoll_responses', 'voterkey', ['userid' => $student]);
         $this->assertSame(["u$student", "u$student"], $keys);
+        $this->check_counted($copy);
+    }
+
+    /**
+     * All answers of a backup from an earlier version count.
+     */
+    public function test_backup_of_an_earlier_version(): void {
+        $this->prepare();
+        $this->check_counted($this->copy_course(true, true));
+    }
+
+    /**
+     * All restored answers belong to the results.
+     *
+     * @param room $copy Restored room.
+     */
+    private function check_counted(room $copy): void {
+        global $DB;
+        $counted = $DB->get_fieldset_sql(
+            'SELECT r.counted FROM {classpoll_responses} r JOIN {classpoll_sessions} s ON s.id = r.sessionid WHERE s.pollid = ?',
+            [$copy->id()]
+        );
+        $this->assertEquals([1, 1, 1], $counted);
     }
 
     /**

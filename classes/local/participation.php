@@ -30,7 +30,7 @@ namespace mod_classpoll\local;
  */
 final class participation {
     /**
-     * Credit everybody who answered a session. Call once, while the session is being closed.
+     * Credit everybody whose answer to a session counts. Call once, while the session is being closed.
      *
      * @param room $room Room.
      * @param \stdClass $session Session, still with its salt.
@@ -138,7 +138,7 @@ final class participation {
     }
 
     /**
-     * Users who answered a session. Visitors are not among them.
+     * Users whose answers to a session count. Visitors are not among them.
      *
      * @param room $room Room.
      * @param \stdClass $session Session.
@@ -147,10 +147,14 @@ final class participation {
     private static function voters(room $room, \stdClass $session): array {
         global $DB;
         if (!$session->anonymous) {
-            $sql = 'SELECT DISTINCT userid FROM {classpoll_responses} WHERE sessionid = ? AND userid > 0 ORDER BY userid';
+            $sql = 'SELECT DISTINCT userid
+                      FROM {classpoll_responses}
+                     WHERE sessionid = ? AND counted = 1 AND userid > 0
+                  ORDER BY userid';
             return array_map('intval', $DB->get_fieldset_sql($sql, [$session->id]));
         }
-        $keys = $DB->get_fieldset_sql('SELECT DISTINCT voterkey FROM {classpoll_responses} WHERE sessionid = ?', [$session->id]);
+        $sql = 'SELECT DISTINCT voterkey FROM {classpoll_responses} WHERE sessionid = ? AND counted = 1';
+        $keys = $DB->get_fieldset_sql($sql, [$session->id]);
         $keys = array_flip($keys);
         $users = get_enrolled_users($room->context, 'mod/classpoll:vote', 0, 'u.id', 'u.id');
         return array_values(array_filter(
@@ -170,7 +174,7 @@ final class participation {
         $type = question::find((int) $session->questionid)->type();
         $rows = $DB->get_records_select(
             'classpoll_responses',
-            'sessionid = ? AND userid > 0',
+            'sessionid = ? AND counted = 1 AND userid > 0',
             [$session->id],
             'round, id',
             'id, userid, answer'

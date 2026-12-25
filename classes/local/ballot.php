@@ -130,16 +130,37 @@ final class ballot {
             }
         }
         if ($old) {
-            $DB->update_record('classpoll_responses', ['id' => $id] + $values);
+            $this->change($id, $values);
         }
-        if (!$this->is_in_time($id, (int) $session->round)) {
-            if ($old) {
-                $DB->update_record('classpoll_responses', $old);
-            } else {
-                $DB->delete_records('classpoll_responses', ['id' => $id]);
-            }
+        if ($this->is_in_time($id, (int) $session->round)) {
+            return;
+        }
+        // Too late. The answer is taken back, unless the end of the question has already counted it.
+        if ($old) {
+            $this->change($id, ['answer' => $old->answer, 'timemodified' => $old->timemodified]);
+        } else {
+            $DB->delete_records('classpoll_responses', ['id' => $id, 'counted' => 0]);
+        }
+        $final = $DB->get_record('classpoll_responses', ['id' => $id], 'answer, counted');
+        if (!$final || !$final->counted || $final->answer !== $answer) {
             throw new \moodle_exception('error:votingclosed', 'mod_classpoll');
         }
+    }
+
+    /**
+     * Change an answer, unless it has already been counted. See {@see session_manager::fix_answers()}.
+     *
+     * The check and the change have to be one statement. Otherwise the answer could be counted in between.
+     *
+     * @param int $id Record of classpoll_responses.
+     * @param array $values Keys: answer and timemodified.
+     */
+    private function change(int $id, array $values): void {
+        global $DB;
+        $DB->execute(
+            'UPDATE {classpoll_responses} SET answer = ?, timemodified = ? WHERE id = ? AND counted = 0',
+            [$values['answer'], $values['timemodified'], $id]
+        );
     }
 
     /**

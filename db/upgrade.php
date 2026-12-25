@@ -138,5 +138,17 @@ function xmldb_classpoll_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122206, 'classpoll');
     }
 
+    if ($oldversion < 2026122501) {
+        $table = new xmldb_table('classpoll_responses');
+        $field = new xmldb_field('counted', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0', 'answer');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        // Answers to questions that have ended belong to their results.
+        $ended = 'sessionid IN (SELECT id FROM {classpoll_sessions} WHERE status = ?)';
+        $DB->set_field_select('classpoll_responses', 'counted', 1, $ended, ['closed']);
+        upgrade_mod_savepoint(true, 2026122501, 'classpoll');
+    }
+
     return true;
 }

@@ -48,6 +48,7 @@ final class provider implements
             'userid' => 'privacy:metadata:classpoll_responses:userid',
             'voterkey' => 'privacy:metadata:classpoll_responses:voterkey',
             'answer' => 'privacy:metadata:classpoll_responses:answer',
+            'counted' => 'privacy:metadata:classpoll_responses:counted',
             'timemodified' => 'privacy:metadata:classpoll_responses:timemodified',
         ], 'privacy:metadata:classpoll_responses');
         $collection->add_database_table('classpoll_participation', [
@@ -122,7 +123,7 @@ final class provider implements
                 $data->$field = (int) ($counts->$field ?? 0);
             }
             $rows = $DB->get_records_sql(
-                'SELECT r.id, s.questionid, r.round, r.answer, r.timemodified
+                'SELECT r.id, s.questionid, r.round, r.answer, r.counted, r.timemodified
                    FROM {classpoll_responses} r
                    JOIN {classpoll_sessions} s ON s.id = r.sessionid
                   WHERE s.pollid = ? AND r.userid = ?
@@ -137,6 +138,7 @@ final class provider implements
                 'question' => $questions[$row->questionid]->prompt,
                 'round' => (int) $row->round,
                 'answer' => $questions[$row->questionid]->type()->describe($row->answer),
+                'counted' => transform::yesno($row->counted),
                 'time' => transform::datetime($row->timemodified),
             ], array_values($rows));
             $lost = $DB->get_field('classpoll_confusion', 'timecreated', ['pollid' => $pollid, 'userid' => $user->id]);

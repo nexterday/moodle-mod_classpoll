@@ -2,6 +2,12 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 1.0.3
+
+- Nothing to set up. New column `counted` in `classpoll_responses`. It is 1 for answers that are part of the final result. The upgrade
+  sets it for all questions that have ended, which can take a moment on sites with very many answers.
+- Backups of earlier versions can be restored as before.
+
 ## 1.0.1
 
 - Nothing to set up. The upgrade adds the risks "personal" and "spam" to `mod/classpoll:control` and "spam" to `mod/classpoll:vote`.

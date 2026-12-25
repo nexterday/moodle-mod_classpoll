@@ -106,6 +106,8 @@ class restore_classpoll_activity_structure_step extends restore_activity_structu
         global $DB;
         $data = (object) $data;
         $data->sessionid = $this->get_new_parentid('classpoll_session');
+        // Backups made before 1.0.3 do not say it. They contain only questions that have ended, so all answers count.
+        $data->counted = ($data->counted ?? 1) ? 1 : 0;
         if ($data->userid) {
             $data->userid = $this->get_mappingid('user', $data->userid);
             if (!$data->userid) {

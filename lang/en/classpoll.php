@@ -270,6 +270,7 @@ $string['privacy:metadata:classpoll_participation:timemodified'] = 'When the num
 $string['privacy:metadata:classpoll_participation:userid'] = 'The student.';
 $string['privacy:metadata:classpoll_responses'] = 'Answers given in class.';
 $string['privacy:metadata:classpoll_responses:answer'] = 'The answer.';
+$string['privacy:metadata:classpoll_responses:counted'] = 'Whether the answer is part of the final result of the question.';
 $string['privacy:metadata:classpoll_responses:timemodified'] = 'When the answer was last changed. Not stored for anonymous questions.';
 $string['privacy:metadata:classpoll_responses:userid'] = 'The student who answered. Not stored for anonymous questions.';
 $string['privacy:metadata:classpoll_responses:voterkey'] = 'Keeps one answer per student. For anonymous questions this is a hash whose key is erased when the question ends.';

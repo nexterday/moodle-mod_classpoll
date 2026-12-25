@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3 (2026-12-25)
+
+- The result, the participation and the message on the phone always agree at the moment a question ends. Before, a student could in
+  rare cases read "Voting is paused or has ended" although the answer was counted, or see the previous answer in the review although the new one
+  was counted.
+
 ## 1.0.2 (2026-12-25)
 
 - Votes sent at the very moment a question ends are counted or refused. Before, students could read "saved" although their vote was

@@ -118,9 +118,13 @@ final class results {
      */
     private static function texts(\stdClass $session): array {
         global $DB;
+        $which = ['sessionid' => $session->id, 'round' => $session->round];
+        if ($session->status === session_manager::CLOSED) {
+            $which['counted'] = 1;
+        }
         $all = $DB->get_records_menu(
             'classpoll_responses',
-            ['sessionid' => $session->id, 'round' => $session->round],
+            $which,
             'voterkey',
             'id, answer',
             0,
