@@ -260,6 +260,17 @@ answer page work with a keyboard. Screen readers announce new questions and save
 - A question always goes to everybody in the room, and its result counts all answers. If the course has separate groups, lecturers
   who may not access all groups see and export the participation of their own groups only.
 
+## Quality
+
+| What | How much (version 1.0.3) |
+| --- | --- |
+| Unit tests | 250 tests with 1,063 checks, on Moodle 4.5 with MariaDB, 5.0 and 5.3 with PostgreSQL |
+| Browser tests | 24 scenarios with 513 steps in Chrome, on Moodle 4.5, 5.0 and 5.3 |
+| Votes at the closing moment | 288 votes sent while a question ended: message, result and stored votes agree |
+| Load | 100 simulated students on one laptop: a new question reaches half of them within 1.1 seconds, the last one after 2.8 |
+
+Not tested in this version: a real lecture with more than 100 people, MySQL. These numbers do not replace a trial on your own site. The [test plan](docs/TEST_PLAN.md) says how to repeat the tests.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as described in [SECURITY.md](SECURITY.md).
