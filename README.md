@@ -6,7 +6,7 @@ A lecturer asks a question, and the students answer on their phones. They join b
 The lecturer decides when the class sees the results. Participation can count in the Moodle gradebook. All data stays on your own Moodle
 server.
 
-![Figure 1. An answer goes from a phone in the lecture hall to the Moodle server. The projector shows only the number of answers.](docs/images/figure-1.svg)
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-1-dark.svg"><img src="docs/images/figure-1-light.svg" width="100%" alt="Figure 1. Three boxes from left to right. Phones: Lea, Tom, Ines and nine more students choose an answer. Moodle server: it counts 4 for A, 7 for B, 1 for C and 0 for D, hidden for now. Projector: the question and only the number, 12 answers."></picture>
 
 *Figure 1. The projector shows only how many have answered, until the lecturer shows the results.*
 
