@@ -22,12 +22,7 @@ Pictures of the pages are in the [reference](docs/reference.md#pictures).
 
 ## Design
 
-| Decision | Reason | Cost |
-|:--|:--|:--|
-| Results are hidden at first | Early answers do not influence others | The lecturer needs one more click |
-| Phones ask for news every 2 seconds | No extra server software is needed | About 150 requests per second with 300 phones |
-| Anonymous answers lose their link to a person when the question ends | Nobody can look it up later | They cannot be graded as correct |
-| Participation is graded separately | Taking part counts, even with a wrong answer | Teachers set two grades |
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/table-design-dark.svg"><img src="docs/images/table-design-light.svg" width="100%" alt="Design decisions. Results are hidden at first, so early answers do not influence others; the lecturer needs one more click. Phones ask for news every 2 seconds, so no extra server software is needed; this makes about 150 requests per second with 300 phones. Anonymous answers lose their link to a person when the question ends, so nobody can look it up later; they cannot be graded as correct. Participation is graded separately, because taking part counts, even with a wrong answer; teachers set two grades."></picture>
 
 ## Scope
 

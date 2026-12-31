@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 358" role="img" aria-labelledby="t">
+<title id="t">Design decisions. Results are hidden at first, so early answers do not influence others; the lecturer needs one more click. Phones ask for news every 2 seconds, so no extra server software is needed; this makes about 150 requests per second with 300 phones. Anonymous answers lose their link to a person when the question ends, so nobody can look it up later; they cannot be graded as correct. Participation is graded separately, because taking part counts, even with a wrong answer; teachers set two grades.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="896" height="338" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="16" y="4" width="78" height="24" fill="#0d1117"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">design</text>
+<text x="24" y="62" font-size="17" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">decision</text>
+<text x="324" y="62" font-size="17" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">reason</text>
+<text x="614" y="62" font-size="17" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">cost</text>
+<path d="M24 78H876" fill="none" stroke="#6e7681" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="104" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Results are hidden</text>
+<text x="24" y="126" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">at first</text>
+<text x="324" y="104" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Early answers do not</text>
+<text x="324" y="126" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">influence others</text>
+<text x="614" y="104" font-size="17" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">The lecturer needs</text>
+<text x="614" y="126" font-size="17" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">one more click</text>
+<path d="M24 140H876" fill="none" stroke="#6e7681" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="166" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Phones ask for news</text>
+<text x="24" y="188" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">every 2 seconds</text>
+<text x="324" y="166" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">No extra server software</text>
+<text x="324" y="188" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">is needed</text>
+<text x="614" y="166" font-size="17" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">About 150 requests per</text>
+<text x="614" y="188" font-size="17" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">second with 300 phones</text>
+<path d="M24 202H876" fill="none" stroke="#6e7681" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="228" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Anonymous answers lose</text>
+<text x="24" y="250" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">their link to a person</text>
+<text x="24" y="272" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">when the question ends</text>
+<text x="324" y="228" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Nobody can look it up</text>
+<text x="324" y="250" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">later</text>
+<text x="614" y="228" font-size="17" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">They cannot be graded</text>
+<text x="614" y="250" font-size="17" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">as correct</text>
+<path d="M24 286H876" fill="none" stroke="#6e7681" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="312" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Participation is graded</text>
+<text x="24" y="334" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">separately</text>
+<text x="324" y="312" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Taking part counts,</text>
+<text x="324" y="334" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">even with a wrong answer</text>
+<text x="614" y="312" font-size="17" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">Teachers set two grades</text>
+</g>
+</svg>
