@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. A student does not follow and presses the button I am lost on the phone. When enough students do so, the projector shows: Recap wanted, 3. It names nobody. The lecturer explains the step again.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="150" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">1 a hard step</text>
+<rect x="22" y="56" width="74" height="112" rx="10" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<path d="M50.0 159h18" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="59.0" y="104.5" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle" xml:space="preserve">I am</text>
+<text x="59.0" y="123.5" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle" xml:space="preserve">lost</text>
+<path d="M110 60H272" fill="none" stroke="#8c959f" stroke-width="4"/>
+<rect x="116" y="60" width="150" height="96" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="191" y="103" font-size="15" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">Pace is</text>
+<text x="191" y="127" font-size="15" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">fine</text>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Some students press</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">a button.</text>
+<path d="M303 147l-12-9v18z" fill="#59636e"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="322" y="4" width="170" height="24" fill="#ffffff"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">2 enough say so</text>
+<rect x="328" y="56" width="74" height="112" rx="10" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<path d="M356.0 159h18" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="365.0" y="114.0" font-size="14" font-weight="700" fill="#59636e" text-anchor="middle" xml:space="preserve">sent</text>
+<path d="M416 60H578" fill="none" stroke="#0f766e" stroke-width="4"/>
+<rect x="422" y="60" width="150" height="96" fill="none" stroke="#0f766e" stroke-width="2.4"/>
+<text x="497" y="103" font-size="17" font-weight="700" fill="#0f766e" text-anchor="middle" xml:space="preserve">Recap</text>
+<text x="497" y="127" font-size="17" font-weight="700" fill="#0f766e" text-anchor="middle" xml:space="preserve">wanted: 3</text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The projector suggests</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">a recap. No names.</text>
+<path d="M609 147l-12-9v18z" fill="#59636e"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="628" y="4" width="170" height="24" fill="#ffffff"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">3 explain again</text>
+<rect x="634" y="56" width="74" height="112" rx="10" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<path d="M662.0 159h18" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="671.0" y="114.0" font-size="14" font-weight="700" fill="#59636e" text-anchor="middle" xml:space="preserve">sent</text>
+<path d="M722 60H884" fill="none" stroke="#8c959f" stroke-width="4"/>
+<rect x="728" y="60" width="150" height="96" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="803" y="103" font-size="15" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">Pace is</text>
+<text x="803" y="127" font-size="15" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">fine</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The lecturer goes back</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">one step.</text>
+</g>
+</svg>

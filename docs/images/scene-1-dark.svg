@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. In the first round only 4 of 12 students choose B, the right answer. The lecturer pauses voting, and a clock runs while the students discuss. In the second round 9 of 12 choose B.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="16" y="4" width="150" height="24" fill="#0d1117"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">1 first round</text>
+<rect x="22" y="56" width="74" height="112" rx="10" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<path d="M50.0 159h18" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="59.0" y="114.0" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">A</text>
+<path d="M110 60H272" fill="none" stroke="#6e7681" stroke-width="4"/>
+<rect x="116" y="60" width="150" height="96" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="128" y="88" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">A</text>
+<rect x="146" y="76" width="45" height="14" fill="#6e7681"/>
+<text x="197" y="88" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">5</text>
+<text x="128" y="114" font-size="15" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">B</text>
+<rect x="146" y="102" width="36" height="14" fill="#5eead4"/>
+<text x="188" y="114" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">4</text>
+<text x="128" y="140" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">C</text>
+<rect x="146" y="128" width="27" height="14" fill="#6e7681"/>
+<text x="179" y="140" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">3</text>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">4 of 12 choose B,</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">the right answer.</text>
+<path d="M303 147l-12-9v18z" fill="#9198a1"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="322" y="4" width="109" height="24" fill="#0d1117"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">2 discuss</text>
+<rect x="328" y="56" width="74" height="112" rx="10" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<path d="M356.0 159h18" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="365.0" y="104.5" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">voting</text>
+<text x="365.0" y="123.5" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" xml:space="preserve">paused</text>
+<path d="M416 60H578" fill="none" stroke="#6e7681" stroke-width="4"/>
+<rect x="422" y="60" width="150" height="96" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="497" y="103" font-size="30" font-weight="700" fill="#5eead4" text-anchor="middle" xml:space="preserve">1:45</text>
+<text x="497" y="127" font-size="15" font-weight="700" fill="#9198a1" text-anchor="middle" xml:space="preserve">discuss</text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Voting stops. Students</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">talk to each other.</text>
+<path d="M609 147l-12-9v18z" fill="#9198a1"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="628" y="4" width="160" height="24" fill="#0d1117"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">3 second round</text>
+<rect x="634" y="56" width="74" height="112" rx="10" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<path d="M662.0 159h18" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="671.0" y="114.0" font-size="14" font-weight="700" fill="#5eead4" text-anchor="middle" xml:space="preserve">B</text>
+<path d="M722 60H884" fill="none" stroke="#6e7681" stroke-width="4"/>
+<rect x="728" y="60" width="150" height="96" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="740" y="88" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">A</text>
+<rect x="758" y="76" width="18" height="14" fill="#6e7681"/>
+<text x="782" y="88" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">2</text>
+<text x="740" y="114" font-size="15" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">B</text>
+<rect x="758" y="102" width="81" height="14" fill="#5eead4"/>
+<text x="845" y="114" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">9</text>
+<text x="740" y="140" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">C</text>
+<rect x="758" y="128" width="9" height="14" fill="#6e7681"/>
+<text x="773" y="140" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">1</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">The same question again.</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Now 9 choose B.</text>
+</g>
+</svg>

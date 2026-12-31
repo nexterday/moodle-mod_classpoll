@@ -195,6 +195,15 @@ twice. People who are not enrolled are stored with a random key of their browser
 Open answers and word clouds appear on the projector without names. A final count is kept with every question. For word clouds it
 contains the words that were shown, for pictures the marked places, for open answers only their number.
 
+## Design decisions
+
+| Decision | Reason | Cost |
+| --- | --- | --- |
+| Results are hidden at first | Early answers do not influence others | The lecturer needs one more click |
+| Phones ask for news every 2 seconds | No extra server software is needed | About 150 requests per second with 300 phones |
+| Anonymous answers lose their link to a person when the question ends | Nobody can look it up later | They cannot be graded as correct |
+| Participation is graded separately | Taking part counts, even with a wrong answer | Teachers set two grades |
+
 ## Large classes
 
 Phones ask for news every two seconds. Such a request takes three small database queries, all of them for Moodle's own
