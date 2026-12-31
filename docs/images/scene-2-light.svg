@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. A phone loses the network, and says that the answer was not saved. It tries to connect again by itself. When the network is back, the student taps once more and the answer is saved.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="191" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">1 network is gone</text>
+<rect x="22" y="56" width="74" height="112" rx="10" fill="none" stroke="#b42318" stroke-width="2.4"/>
+<path d="M50.0 159h18" fill="none" stroke="#b42318" stroke-width="2.4"/>
+<text x="59.0" y="95.0" font-size="14" font-weight="700" fill="#b42318" text-anchor="middle" xml:space="preserve">answer</text>
+<text x="59.0" y="114.0" font-size="14" font-weight="700" fill="#b42318" text-anchor="middle" xml:space="preserve">not</text>
+<text x="59.0" y="133.0" font-size="14" font-weight="700" fill="#b42318" text-anchor="middle" xml:space="preserve">saved</text>
+<path d="M110 60H272" fill="none" stroke="#8c959f" stroke-width="4"/>
+<rect x="116" y="60" width="150" height="96" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="191" y="103" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">A  B  C</text>
+<text x="191" y="127" font-size="14" font-weight="700" fill="#59636e" text-anchor="middle" xml:space="preserve">voting open</text>
+<path d="M22 180H48.0M70.0 180H96" fill="none" stroke="#b42318" stroke-width="3"/>
+<path d="M52.0 171l14 18m0-18l-14 18" fill="none" stroke="#b42318" stroke-width="3"/>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The phone says that</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">the answer is missing.</text>
+<path d="M303 147l-12-9v18z" fill="#59636e"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="322" y="4" width="212" height="24" fill="#ffffff"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">2 phone tries again</text>
+<rect x="328" y="56" width="74" height="112" rx="10" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<path d="M356.0 159h18" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="365.0" y="104.5" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">trying</text>
+<text x="365.0" y="123.5" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">again</text>
+<path d="M416 60H578" fill="none" stroke="#8c959f" stroke-width="4"/>
+<rect x="422" y="60" width="150" height="96" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="497" y="103" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">A  B  C</text>
+<text x="497" y="127" font-size="14" font-weight="700" fill="#59636e" text-anchor="middle" xml:space="preserve">voting open</text>
+<path d="M328 180H402" fill="none" stroke="#8c959f" stroke-width="3" stroke-dasharray="5 6"/>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">It connects by itself.</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The page stays open.</text>
+<path d="M609 147l-12-9v18z" fill="#59636e"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="628" y="4" width="170" height="24" fill="#ffffff"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">3 tap once more</text>
+<rect x="634" y="56" width="74" height="112" rx="10" fill="none" stroke="#0f766e" stroke-width="2.4"/>
+<path d="M662.0 159h18" fill="none" stroke="#0f766e" stroke-width="2.4"/>
+<text x="671.0" y="104.5" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle" xml:space="preserve">saved:</text>
+<text x="671.0" y="123.5" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle" xml:space="preserve">B</text>
+<path d="M722 60H884" fill="none" stroke="#8c959f" stroke-width="4"/>
+<rect x="728" y="60" width="150" height="96" fill="none" stroke="#8c959f" stroke-width="2.4"/>
+<text x="803" y="103" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">A  B  C</text>
+<text x="803" y="127" font-size="14" font-weight="700" fill="#59636e" text-anchor="middle" xml:space="preserve">voting open</text>
+<path d="M634 180H698" fill="none" stroke="#0f766e" stroke-width="3"/>
+<path d="M708 180l-13-8v16z" fill="#0f766e"/>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The student answers</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">again. Now it counts.</text>
+</g>
+</svg>
